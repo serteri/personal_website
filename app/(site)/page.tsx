@@ -5,6 +5,8 @@ import ProductShowcase from "@/components/ProductShowcase";
 import WhatWeDo from "@/components/WhatWeDo";
 import FaqAccordion from "@/components/FaqAccordion";
 import CallToAction from "@/components/CallToAction";
+import SelectedBuilds from "@/components/SelectedBuilds";
+import GoLiveProcess from "@/components/GoLiveProcess";
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -60,6 +62,10 @@ export default function Home() {
         <ProductShowcase />
 
         <WhatWeDo />
+
+        <SelectedBuilds />
+
+        <GoLiveProcess />
 
         {/* AI Receptionist CTA (live demo lives on its own gated page) */}
         <section className="bg-white px-4 py-20">
