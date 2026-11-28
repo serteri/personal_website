@@ -187,6 +187,87 @@ export const tradeLandings: TradeLanding[] = [
             '24/7 AI voice and chat receptionist for Brisbane and South East Queensland electricians. Answers after-hours calls and calls while on-site, triages power outages, switchboard trips and safety switch faults, captures quote requests, and sends an instant job summary.',
         keywords: ['AI receptionist for Brisbane electricians', 'after-hours electrical call answering Brisbane', 'electrician answering service Brisbane', 'electrician missed calls Brisbane'],
     },
+    {
+        slug: 'ai-receptionist-brisbane-air-conditioning',
+        trade: 'air conditioning technicians',
+        tradeSingular: 'air conditioning technician',
+        title: 'AI Receptionist for Brisbane Air Conditioning Techs',
+        description:
+            'Never miss an AC breakdown call in a Brisbane heatwave. A 24/7 AI receptionist for Brisbane and South East Queensland air conditioning and HVAC businesses: answers while you’re in a roof cavity, triages urgent calls, and captures suburb, system type and callback number.',
+        eyebrow: 'For Brisbane & South East Queensland air conditioning businesses',
+        h1: 'Don’t lose the AC breakdown call while you’re in a 50°C roof cavity.',
+        subhead:
+            'When Brisbane hits 35°C+, every dead air conditioner calls at once, and nobody leaves a voicemail. Sam, our AI receptionist, answers every call 24/7, finds out what’s wrong, what system it is and how urgent, and sends you the details so you can return the right calls first.',
+        scenariosTitle: 'Built around Brisbane summer HVAC calls',
+        scenariosIntro: 'Peak season means breakdowns, quote requests and install enquiries landing together. Sam sorts them before they reach you.',
+        scenarios: [
+            {
+                title: 'Breakdowns on hot days',
+                text: 'Not cooling, blowing warm air, ice on the unit, a water leak from the indoor head or an error code on the remote: Sam captures the symptom, how long it’s been running badly and whether the home or business is hot right now.',
+            },
+            {
+                title: 'Split-system quotes & installs',
+                text: 'It asks how many rooms or units, whether it’s a replacement or a new install, the brand if they have a preference, and the suburb, so you can price from the ute instead of ringing back a pile of cold leads.',
+            },
+            {
+                title: 'Ducted systems',
+                text: 'Ducted calls tend to be bigger and slower to quote. Sam notes the age and brand of the existing system if known, the size of the home, zoning wishes and whether it’s a repair or a replacement, so you know what you’re walking into.',
+            },
+            {
+                title: 'Commercial vs residential triage',
+                text: 'A café with a dead system in the lunch rush or a server room running hot is not the same job as a bedroom unit. Sam asks whether it’s a home or a business and flags the business-critical ones for a fast callback.',
+            },
+            {
+                title: 'Servicing, cleaning & rental compliance',
+                text: 'Routine servicing, filter cleans and property-manager requests get logged with the system type, suburb and access details, ready for you to schedule between breakdowns.',
+            },
+        ],
+        triageTitle: 'Urgent now vs can wait until morning',
+        urgent: [
+            'No cooling during a heatwave for babies, elderly or unwell people',
+            'Commercial or business-critical failures: server rooms, cool rooms, shops and offices mid-trading-day',
+            'Burning smell, sparking or a tripping breaker from the unit: you can set Sam to tell callers to switch it off at the wall or main and call 000 if there’s fire or danger',
+            'Water pouring from an indoor unit or ceiling',
+        ],
+        routine: [
+            'Quotes for split-system installs and replacements',
+            'Ducted system quotes and upgrades',
+            'Scheduled servicing, filter cleans and maintenance plans',
+            'Rental and property-manager compliance or inspection requests',
+        ],
+        captured: ['Caller name and best callback number', 'Suburb and property type (home or business)', 'System type: split, ducted, multi-head or commercial', 'What’s wrong, in their words', 'Urgency level and whether anyone is at risk from the heat', 'A short call summary and recording'],
+        steps: [
+            { title: 'Forward missed and after-hours calls', text: 'Keep your existing business number. Forward calls you can’t pick up (in a roof cavity, on an install or after hours); it takes about 10 seconds from your phone settings.' },
+            { title: 'Sam answers in friendly Australian English', text: 'It greets callers by your business name, runs the breakdown triage or takes quote details for installs, and captures everything you need to call back with confidence.' },
+            { title: 'You get an instant job summary', text: 'The fault, suburb, system type, urgency and callback number reach you straight away, so you can return the no-cooling call first and quote the ducted job when you’re off the tools.' },
+        ],
+        faqs: [
+            {
+                q: 'How much does an AI receptionist for an air conditioning business cost?',
+                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync. Overage is $0.60/min on Starter and $0.50/min on Growth.',
+            },
+            {
+                q: 'Can it handle the summer rush when everyone calls at once?',
+                a: 'Yes, that’s where it helps most. Sam can answer calls while you’re on a job, so a heatwave morning doesn’t turn into a pile of voicemails. If you expect a very busy season, check the voice-minute allowance on your plan: overage is $0.60/min on Starter and $0.50/min on Growth.',
+            },
+            {
+                q: 'Does it sound Australian, and will customers know it’s an AI?',
+                a: 'Sam speaks in natural, friendly Australian English and uses local suburb names. It doesn’t pretend to be a person if asked. Judge the voice yourself with the live voice demo on this page before you commit to anything.',
+            },
+            {
+                q: 'How does it tell an urgent breakdown from a quote request?',
+                a: 'It asks what you would: is anyone at risk from the heat, is it a home or a business, is anything business-critical like a server room or cool room, and is there a burning smell or water leak. Those answers set the urgency on your summary. Quotes for installs and ducted systems are captured as routine enquiries. You choose the rules, including telling callers to call 000 for fire or danger.',
+            },
+            {
+                q: 'Can I keep my existing phone number?',
+                a: 'Yes. Customers keep ringing the number on your van and website. You forward missed or after-hours calls to your AI receptionist, and you can switch forwarding off whenever you like.',
+            },
+        ],
+        serviceName: 'AI receptionist for air conditioning and HVAC businesses',
+        serviceDescription:
+            '24/7 AI voice and chat receptionist for Brisbane and South East Queensland air conditioning and HVAC businesses. Answers calls while technicians are on the job, triages breakdowns and commercial vs residential urgency, captures split-system and ducted quote enquiries, and sends an instant job summary with suburb, system type and callback number.',
+        keywords: ['AI receptionist for Brisbane air conditioning', 'air conditioning call answering Brisbane', 'HVAC answering service Brisbane', 'after-hours air conditioning calls Brisbane'],
+    },
 ];
 
 export const getTradeLanding = (slug: string) => tradeLandings.find((t) => t.slug === slug);

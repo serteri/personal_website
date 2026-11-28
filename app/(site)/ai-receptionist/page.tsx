@@ -111,6 +111,21 @@ export default function AiReceptionistPage() {
           </div>
         </section>
 
+        {/* After-hours positioning */}
+        <section className="bg-white px-4 pt-4">
+          <div className="mx-auto max-w-6xl">
+            <div className="rounded-3xl border border-blue-200 bg-blue-50/60 p-8 md:p-10">
+              <p className="text-sm font-semibold text-blue-600">Already have someone on the phones?</p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">Use it for after-hours only. Keep your daytime receptionist.</h2>
+              <p className="mt-3 max-w-3xl text-slate-600">
+                If your office team answers the phones during the day, you don&apos;t need to replace anyone. Forward just your{" "}
+                <strong className="text-slate-900">after-hours calls (5 PM–9 AM), weekends and overflow calls</strong> when the line is busy, and Sam catches everything
+                that would have gone to voicemail.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Pricing */}
         <section id="pricing" className="scroll-mt-24 bg-white px-4 py-20">
           <div className="mx-auto max-w-6xl">
@@ -175,6 +190,47 @@ export default function AiReceptionistPage() {
                 </div>
               ))}
             </div>
+
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <div className="flex flex-col rounded-3xl border border-slate-900 bg-slate-900 p-8 text-white shadow-sm">
+                <span className="w-fit rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">Bundle</span>
+                <h3 className="mt-4 text-xl font-semibold">Trade Website + AI Receptionist</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                  A fast, mobile-first local SEO website for your trade, plus the 24/7 AI voice receptionist and online booking, set up together so
+                  your website brings the calls in and Sam catches every one.
+                </p>
+                <ul className="mt-5 flex-1 space-y-2 text-sm text-slate-200">
+                  {["Mobile-first local SEO website for your trade", "24/7 AI voice receptionist on your number", "Online booking set up and connected"].map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <span className="text-blue-400" aria-hidden="true">✓</span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-5 text-xs text-slate-400">Custom one-off setup plus a simple monthly care plan. Quoted to your business.</p>
+                <Link
+                  href="/booking"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  Book a call about the bundle
+                </Link>
+              </div>
+
+              <div className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+                <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Optional add-on</span>
+                <h3 className="mt-4 text-xl font-semibold text-slate-900">Automated Quote Follow-Up (Quote Chaser)</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+                  Quotes go quiet, and jobs slip away. We can set up polite, automated follow-ups for unanswered quotes, for example 2 and 5 days
+                  after you send them, so fewer jobs fall through the cracks without you chasing each one by hand.
+                </p>
+                <Link
+                  href="/booking"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  Book a call to discuss setup
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -186,7 +242,7 @@ export default function AiReceptionistPage() {
               title="Built for Brisbane trades"
               description="See how the AI receptionist handles the calls your trade actually gets, from after-hours emergencies to quote requests."
             />
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {tradeLandings.map((t) => (
                 <Link
                   key={t.slug}
