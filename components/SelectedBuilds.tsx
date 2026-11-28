@@ -40,14 +40,6 @@ const builds: Build[] = [
         external: true,
         caseStudy: "provider-shield",
     },
-    {
-        name: "PylonChat",
-        tag: "B2B AI Chatbot SaaS",
-        text: "Website enquiries go cold without a fast reply. A multilingual chatbot qualifies leads and passes them to your CRM through webhook integrations.",
-        href: "https://pylonchat.com",
-        linkLabel: "pylonchat.com",
-        external: true,
-    },
 ];
 
 const cardClass =
@@ -62,7 +54,7 @@ export default function SelectedBuilds() {
                     title="Selected Software & Web Builds"
                     description="Real production software built and shipped from Brisbane, not mockups."
                 />
-                <div className="grid gap-6 md:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-3">
                     {builds.map((b) => (
                         <article key={b.name} className={cardClass}>
                             <div className="flex items-center justify-between gap-3">
