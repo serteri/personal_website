@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { NAV_CTA, NAV_LINKS } from '@/lib/navLinks';
 
 interface MobileNavProps {
     isOpen: boolean;
@@ -28,11 +29,26 @@ export default function MobileNav({ isOpen, closeMenu }: MobileNavProps) {
                     className="absolute top-full left-0 w-full bg-white border-b border-slate-200/80 text-slate-900 z-40 md:hidden"
                 >
                     <ul className="flex flex-col items-center py-6 space-y-4">
-                        <li><Link href="/about" className="block py-3 text-base font-medium hover:text-blue-600" onClick={closeMenu}>About</Link></li>
-                        <li><Link href="/#services" className="block py-3 text-base font-medium hover:text-blue-600" onClick={closeMenu}>What We Do</Link></li>
-                        <li><Link href="/ai-receptionist" className="block py-3 text-base font-semibold text-blue-600" onClick={closeMenu}>AI Receptionist</Link></li>
-                        <li><Link href="/dashboard" className="block py-3 text-base font-medium hover:text-blue-600" onClick={closeMenu}>Client Login</Link></li>
-                        <li><Link href="/contact" className="block py-3 text-base font-medium hover:text-blue-600" onClick={closeMenu}>Contact</Link></li>
+                        {NAV_LINKS.map((l) => (
+                            <li key={l.href}>
+                                <Link
+                                    href={l.href}
+                                    className={`block py-3 text-base hover:text-blue-600 ${'highlight' in l && l.highlight ? 'font-semibold text-blue-600' : 'font-medium'}`}
+                                    onClick={closeMenu}
+                                >
+                                    {l.label}
+                                </Link>
+                            </li>
+                        ))}
+                        <li>
+                            <Link
+                                href={NAV_CTA.href}
+                                className="inline-flex items-center rounded-full bg-slate-900 px-8 py-3 text-base font-semibold text-white"
+                                onClick={closeMenu}
+                            >
+                                {NAV_CTA.label}
+                            </Link>
+                        </li>
                     </ul>
                 </motion.div>
             )}

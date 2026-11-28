@@ -1,119 +1,111 @@
-'use client';
+'use client'
 
-import {useForm,SubmitHandler} from "react-hook-form";
-import {zodResolver} from "@hookform/resolvers/zod";
-import { z } from 'zod';
-import {useState} from "react";
-import countryCodes from "@/lib/countryCodes.json";
-
-//Zod ile form validasyon semasini olusturuyoruz (API deki ile ayni)
+import { useState } from 'react'
+import { useForm, type SubmitHandler } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Check } from 'lucide-react'
 
 const FormSchema = z.object({
-    firstName:z.string().min(2,"First name required."),
-    lastName:z.string().min(2,"Last name required."),
-    email:z.string().min(1,"Email required.").email("Please enter a valid email address."),
-    countryCode: z.string(),
-    phone:z.string().min(10, "Phone number is required."),
-    message:z.string().min(10, "Message must be at least 10 characters long."),
+    name: z.string().trim().min(2, 'Please enter your name.'),
+    email: z.string().trim().min(1, 'Email is required.').email('Please enter a valid email address.'),
+    business: z.string().trim().max(120).optional(),
+    phone: z.string().trim().regex(/^(\+?[\d\s()-]{6,30})?$/, 'Please enter a valid phone number.').optional(),
+    message: z.string().trim().min(10, 'Please write at least a sentence or two.').max(2000),
+    website: z.string().optional(), // honeypot
 })
+type FormValues = z.infer<typeof FormSchema>
 
-type FormValues = z.infer<typeof FormSchema>;
+const field = 'mt-1 block w-full rounded-xl border border-slate-200 bg-white p-3 text-slate-900 focus:border-blue-600 focus:outline-none'
+const label = 'block text-sm font-medium text-slate-700'
 
-export default function ContactForm(){
-    const [isSubmitting,setIsSubmitting]=useState(false);
-    const [submitMessage,setSubmitMessage]=useState('');
+export default function ContactForm() {
+    const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+    const [error, setError] = useState('')
+    const {
+        register,
+        handleSubmit,
+        reset,
+        formState: { errors },
+    } = useForm<FormValues>({ resolver: zodResolver(FormSchema) })
 
-    const {register,handleSubmit,formState:{errors},reset} = useForm<FormValues>({
-        resolver:zodResolver(FormSchema),
-        defaultValues:{countryCode: "+61"}
-    })
-
-    const onSubmit:SubmitHandler<FormValues>= async (data) => {
-        setIsSubmitting(true);
-        setSubmitMessage('');
-
+    const onSubmit: SubmitHandler<FormValues> = async (data) => {
+        setStatus('sending')
+        setError('')
         try {
-            const response = await fetch('/api/contact', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
-
-            if (!response.ok) {
-                // ...sunucudan gelen detaylı hata mesajını JSON olarak okuyoruz.
-                const errorData = await response.json();
-                // Hatayı ve detaylarını konsola yazdırıyoruz.
-                console.error("Server responded with an error:", response.status, errorData);
-                // Yakaladığımız bu detaylı mesajla yeni bir hata fırlatıyoruz.
-                throw new Error(errorData.message || 'An unknown error occurred on the server.');
-            }
-
-            setSubmitMessage('Thank you! Your message has been sent successfully.');
-            reset(); // Formu sıfırla
-
-        } catch (error) {
-            console.error('Submission error:', error);
-            setSubmitMessage('An error occurred. Please try again later.');
-        } finally {
-            setIsSubmitting(false);
+            const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+            const body = await res.json().catch(() => ({}))
+            if (!res.ok) throw new Error(body.message || 'Something went wrong. Please try again.')
+            reset()
+            setStatus('sent')
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.')
+            setStatus('error')
         }
-
-
     }
-return(
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-2xl mx-auto " noValidate>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div>
-                <label htmlFor="firstName" className="block text-sm font-medium font-mono text-xs uppercase tracking-wider text-muted">First Name</label>
-                <input {...register('firstName')} id="firstName" type="text" placeholder="First Name"
-                className="mt-1 block w-full bg-white border border-line rounded-xl p-3 text-ink focus:outline-none focus:ring-0 focus:border-cobalt"/>
-                {errors.firstName && <p className="mt-1 text-red-500 text-sm">{errors.firstName.message}</p>}
+
+    if (status === 'sent') {
+        return (
+            <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                    <Check className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h2 className="mt-4 text-xl font-bold text-slate-900">Message sent</h2>
+                <p className="mt-2 text-sm text-slate-700">Thanks for getting in touch. We’ll reply by email, usually within one business day.</p>
+                <button type="button" onClick={() => setStatus('idle')} className="mt-5 text-sm font-semibold text-blue-700 hover:underline">
+                    Send another message
+                </button>
             </div>
-            <div>
-                <label htmlFor="lastName" className="block text-sm font-medium font-mono text-xs uppercase tracking-wider text-muted">Last Name</label>
-                <input {...register('lastName')} id="lastName" type="text" placeholder="Last Name"
-                       className="mt-1 block w-full bg-white border border-line rounded-xl p-3 text-ink focus:outline-none focus:ring-0 focus:border-cobalt"/>
-                {errors.lastName && <p className="mt-1 text-red-500 text-sm">{errors.lastName.message}</p>}
+        )
+    }
+
+    return (
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+            {/* Honeypot: hidden from people, bots tend to fill it */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                <label>Website <input type="text" tabIndex={-1} autoComplete="off" {...register('website')} /></label>
             </div>
-        </div>
-            <div>
-                <label htmlFor="email" className="block text-sm font-medium font-mono text-xs uppercase tracking-wider text-muted">Email</label>
-                <input {...register('email')} id="email" type="email" placeholder="Email address"
-                       className="mt-1 block w-full bg-white border border-line rounded-xl p-3 text-ink focus:outline-none focus:ring-0 focus:border-cobalt"/>
-                {errors.email && <p className="mt-1 text-red-500 text-sm">{errors.email.message}</p>}
-            </div>
-            <div>
-                <label htmlFor="phone" className="block text-sm font-medium font-mono text-xs uppercase tracking-wider text-muted">Phone Number</label>
-                <div className="mt-1 flex flex-col sm:flex-row">
-                    <select {...register('countryCode')} id="countryCode" className="block bg-white border border-line rounded-xl p-3 text-ink focus:outline-none focus:ring-0 focus:border-cobalt mb-2 sm:mb-0">
-                        {countryCodes.map(c => <option key={c.code} value={c.dial_code}>{c.name} ({c.dial_code})</option>)}
-                    </select>
-                    <input {...register('phone')} id="phone" placeholder="Phone Number" type="tel" className="flex-1 block w-full bg-white border border-line rounded-xl p-3 text-ink focus:outline-none focus:ring-0 focus:border-cobalt" />
+
+            <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label htmlFor="c-name" className={label}>Name</label>
+                    <input id="c-name" autoComplete="name" {...register('name')} className={field} />
+                    {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>}
                 </div>
-                {errors.phone && <p className="mt-1 text-red-500 text-sm">{errors.phone.message}</p>}
+                <div>
+                    <label htmlFor="c-email" className={label}>Email</label>
+                    <input id="c-email" type="email" autoComplete="email" {...register('email')} className={field} />
+                    {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+                </div>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label htmlFor="c-business" className={label}>Business <span className="font-normal text-slate-400">(optional)</span></label>
+                    <input id="c-business" autoComplete="organization" {...register('business')} className={field} />
+                </div>
+                <div>
+                    <label htmlFor="c-phone" className={label}>Phone <span className="font-normal text-slate-400">(optional)</span></label>
+                    <input id="c-phone" type="tel" autoComplete="tel" {...register('phone')} className={field} />
+                    {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>}
+                </div>
+            </div>
+            <div>
+                <label htmlFor="c-message" className={label}>Message</label>
+                <textarea id="c-message" rows={6} placeholder="What are you looking to build or fix?" {...register('message')} className={field} />
+                {errors.message && <p className="mt-1 text-sm text-red-600">{errors.message.message}</p>}
             </div>
 
-        <div>
-            <label htmlFor="message" className="block text-sm font-medium font-mono text-xs uppercase tracking-wider text-muted">Message</label>
-            <textarea {...register('message')} placeholder="Enter your message" id="message" rows={5} className="mt-1 block w-full bg-white border border-line rounded-xl p-3 text-ink focus:outline-none focus:ring-0 focus:border-cobalt"></textarea>
-            {errors.message && <p className="mt-1 text-red-500 text-sm">{errors.message.message}</p>}
-        </div>
-        <div>
-            <button type="submit" disabled={isSubmitting} className="w-full rounded-full py-3 px-4 text-lg font-semibold text-white bg-slate-900 hover:bg-slate-800 focus:outline-none disabled:bg-zinc-400 disabled:cursor-not-allowed">
-                {isSubmitting ? 'Sending...' : 'Send Message'}
+            {status === 'error' && (
+                <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+            )}
+
+            <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="w-full rounded-full bg-slate-900 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
+            >
+                {status === 'sending' ? 'Sending…' : 'Send message'}
             </button>
-        </div>
-        {submitMessage && <p className={`mt-4 text-center ${submitMessage.includes('error') ? 'text-red-500' : 'text-green-500'}`}>{submitMessage}</p>}
-
-
-
-
-    </form>
-
-
-
-
-)
-
-
+        </form>
+    )
 }

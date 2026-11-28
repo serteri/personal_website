@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const pages: [string, number][] = [
         ['', 1],
         ['/ai-receptionist', 0.9],
+        ['/what-we-do', 0.8],
         ['/booking', 0.8],
         ['/about', 0.6],
         ['/contact', 0.6],

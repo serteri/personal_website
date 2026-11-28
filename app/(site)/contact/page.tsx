@@ -1,24 +1,59 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
+import { BUSINESS_HOURS_LABEL } from '@/lib/slots';
 
 export const metadata: Metadata = {
     title: 'Contact',
     description: 'Talk to Altiq Design in Brisbane about custom software, web design or an AI voice receptionist for your business.',
     alternates: { canonical: '/contact' },
+    openGraph: { title: 'Contact | Altiq Design', description: 'Get in touch with Altiq Design in Albion, Brisbane.', url: '/contact', siteName: 'Altiq Design', locale: 'en_AU', type: 'website' },
 };
 
+const EMAIL = 'serter@altiqdesign.com';
 
 export default function ContactPage() {
     return (
-        <div className="bg-[#F8FAFC] min-h-screen py-24 px-4">
-            <div className="mx-auto max-w-2xl">
-                <h1 className="text-5xl font-extrabold tracking-tight text-ink">Contact Us</h1>
-                <p className="mt-4 text-lg text-muted">
-                    Have a project in mind or just want to say hello? Fill out the form below and we&apos;ll get back to you as soon as possible.
+        <div className="min-h-screen bg-slate-50/70 px-4 py-16 sm:py-20">
+            <div className="mx-auto max-w-5xl">
+                <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">Contact us</h1>
+                <p className="mt-4 max-w-2xl text-lg text-slate-600">
+                    Have a project in mind or a question about the AI receptionist? Send a message and we’ll reply by email, usually within one business day.
                 </p>
-            </div>
-            <div className="mt-12">
-                <ContactForm />
+
+                <div className="mt-10 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+                    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                        <ContactForm />
+                    </div>
+
+                    <aside className="space-y-6">
+                        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">Direct contact</h2>
+                            <dl className="mt-4 space-y-4 text-sm">
+                                <div>
+                                    <dt className="text-slate-500">Email</dt>
+                                    <dd className="mt-0.5 font-medium text-slate-900"><a href={`mailto:${EMAIL}`} className="hover:text-blue-600">{EMAIL}</a></dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Phone</dt>
+                                    <dd className="mt-0.5 font-medium text-slate-900"><a href="tel:+61432672696" className="hover:text-blue-600">0432 672 696</a></dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Location</dt>
+                                    <dd className="mt-0.5 font-medium text-slate-900">Albion, Brisbane QLD</dd>
+                                </div>
+                                <div>
+                                    <dt className="text-slate-500">Business hours</dt>
+                                    <dd className="mt-0.5 font-medium text-slate-900">{BUSINESS_HOURS_LABEL.replace(' · ', ', ')}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                        <p className="px-1 text-sm text-slate-600">
+                            Prefer to talk it through?{' '}
+                            <Link href="/booking" className="font-semibold text-blue-600 hover:underline">Book a 20-minute call</Link>.
+                        </p>
+                    </aside>
+                </div>
             </div>
         </div>
     );

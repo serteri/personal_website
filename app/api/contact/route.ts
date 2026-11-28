@@ -1,85 +1,75 @@
-import {NextResponse} from "next/server";
-import {Resend} from "resend";
-import {z} from "zod";
-import { supabase } from '@/lib/supabaseClient'; // Supabase client'ı import ediyoruz
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import prisma from '@/lib/prisma';
+import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { escapeHtml, sendMail } from '@/lib/demoInvites';
+import { ownerEmail } from '@/lib/bookingEmail';
 
-//Zod ile gelen verinin semasini (kurallarini) belirtiyoruz
-const contactFormSchema=z.object({
-firstName:z.string().min(2,"First name must be at least 2 characters."),
-lastName:z.string().min(2,"Last name must be at least 2 characters."),
-    email:z.string().email("Invalid email address"),
-    phone:z.string().min(5,"Phone number is too short"),
-    countryCode:z.string(),
-    message:z.string().min(10,"Message must be at least 10 characters.").max(1000)
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
+const isLimited = createRateLimiter(5, 10 * 60 * 1000);
 
-})
+const optional = (max: number) => z.string().trim().max(max).optional().transform((v) => v || undefined);
 
-// API anahtarının .env.local dosyasından gelip gelmediğini kontrol edelim.
-const apiKey = process.env.RESEND_API_KEY;
-if (!apiKey) {
-    throw new Error("Resend API Key is not set in environment variables.");
-}
-// Resend'i doğrulanmış anahtarla başlatalım.
-const resend = new Resend(apiKey);
+const contactSchema = z.object({
+    name: z.string().trim().min(2, 'Please enter your name.').max(100),
+    email: z.string().trim().toLowerCase().email('Please enter a valid email address.').max(254),
+    business: optional(120),
+    phone: z
+        .string()
+        .trim()
+        .regex(/^(\+?[\d\s()-]{6,30})?$/, 'Please enter a valid phone number.')
+        .optional()
+        .transform((v) => v || undefined),
+    message: z.string().trim().min(10, 'Please write at least a sentence or two.').max(2000),
+    website: z.string().max(200).optional(), // honeypot: real people never fill this
+});
 
-export async function POST(req:Request) {
-    try {
-        const body = await req.json();
-        //Gelen veriyi Zod semasi ile dogruluyoruz
-        const validateData = contactFormSchema.parse(body);
-        const {firstName, lastName, email, phone, countryCode, message} = validateData;
+const oneLine = (v: string) => v.replace(/[\r\n]+/g, ' ').trim();
 
-        // --- YENİ: VERİTABANINA KAYDETME KODU ---
-        const {  error: dbError } = await supabase
-            .from('contacts') // Tablo adımız
-            .insert([
-                {
-                    first_name: firstName,
-                    last_name: lastName,
-                    email,
-                    country_code: countryCode,
-                    phone,
-                    message
-                }
-            ]);
-
-            // Veritabanı hatası varsa, işlemi durdur ve hata döndür
-        if (dbError) {
-            console.error('Supabase Error:', dbError);
-            return NextResponse.json({ message: 'Database error', error: dbError.message }, { status: 500 });
-        }
-        //Resend ile email gönderiyoruz
-
-        const {data, error} = await resend.emails.send({
-            from: 'Contact Form <onboarding@resend.dev>',
-            to: ['serteri@hotmail.com'],
-            subject: `New contact form submission from ${firstName} ${lastName}`,
-            html: `
-            <p>You received a new message from your website's contact form:</p>
-            <ul>
-            <li><strong>Name:</strong>${firstName}${lastName}</li>
-            <li><strong>Email:</strong>${email}</li>
-            <li><strong>Phone:</strong>${countryCode} ${phone}</li>
-            </ul>
-            <p><strong>Message:</strong></p>
-            <p>${message}</p>
-                `
-        })
-
-        if (error) {
-            console.log("Resend error:", error);
-            return NextResponse.json({message: 'error sending email'}, {status: 500});
-        }
-        return NextResponse.json({message: 'Form submitted successfully!', data}, {status: 200});
-    }
-    catch(err) {
-        console.error("Validation error:", err);
-        if (err instanceof z.ZodError) {
-            return NextResponse.json({message: 'Validation failed', errors: err.errors}, {status: 400});
-        }
-        return NextResponse.json({message: 'Internal server error'}, {status: 500});
+export async function POST(req: Request) {
+    if (isLimited(clientIp(req))) {
+        return NextResponse.json({ message: 'Too many messages. Please try again in a few minutes.' }, { status: 429 });
     }
 
+    const body = await req.json().catch(() => null);
+    // Honeypot: pretend success, send nothing.
+    if (typeof body?.website === 'string' && body.website.trim() !== '') return NextResponse.json({ message: 'Message sent.' });
 
+    const parsed = contactSchema.safeParse(body);
+    if (!parsed.success) {
+        return NextResponse.json({ message: parsed.error.issues[0]?.message ?? 'Please check the form and try again.' }, { status: 400 });
+    }
+    const { name, email, business, phone, message } = parsed.data;
+
+    // Keep a copy in the database (best effort) so a mail outage never loses a lead.
+    const [firstName, ...rest] = name.split(/\s+/);
+    const saved = await prisma.contact
+        .create({ data: { firstName, lastName: rest.join(' ') || '-', email, countryCode: '', phone: phone ?? '', message: business ? `[${business}] ${message}` : message } })
+        .then(() => true)
+        .catch((error) => {
+            console.error('Contact save failed:', error);
+            return false;
+        });
+
+    const rows = [
+        ['Name', name],
+        ['Email', email],
+        ...(business ? [['Business', business]] : []),
+        ...(phone ? [['Phone', phone]] : []),
+    ];
+    const emailed = await sendMail({
+        to: ownerEmail(),
+        subject: oneLine(`New website enquiry from ${name}`),
+        replyTo: email,
+        html: `<p>New message from the website contact form.</p>
+<table>${rows.map(([k, v]) => `<tr><td style="padding:2px 12px 2px 0;color:#64748b">${k}</td><td><strong>${escapeHtml(v)}</strong></td></tr>`).join('')}</table>
+<p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
+    });
+
+    if (!emailed && !saved) {
+        return NextResponse.json({ message: 'We couldn’t send your message right now. Please email us directly or book a call.' }, { status: 502 });
+    }
+    return NextResponse.json({ message: 'Message sent.' });
 }

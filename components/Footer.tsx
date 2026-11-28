@@ -77,6 +77,7 @@ const Footer = () => {
                     <div className="lg:col-span-2 lg:border-l lg:border-slate-200/80 lg:pl-12">
                          <ul className="space-y-3">
                             <li><Link href="/privacy-policy" className="hover:text-blue-600 transition-colors">Privacy Policy</Link></li>
+                            <li><Link href="/dashboard" className="hover:text-blue-600 transition-colors">Client Login</Link></li>
                             <li className="pt-4">© {new Date().getFullYear()} All Rights Reserved by Serter Iyigunlu.</li>
 
                         </ul>
