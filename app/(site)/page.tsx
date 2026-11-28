@@ -6,7 +6,7 @@ import FaqAccordion from "@/components/FaqAccordion";
 import CallToAction from "@/components/CallToAction";
 import SelectedBuilds from "@/components/SelectedBuilds";
 import GoLiveProcess from "@/components/GoLiveProcess";
-import LiveCallCard from "@/components/LiveCallCard";
+import StudioPreview from "@/components/StudioPreview";
 import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -70,7 +70,7 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <LiveCallCard />
+            <StudioPreview />
           </div>
         </section>
 

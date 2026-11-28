@@ -75,3 +75,53 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .wave-bar { animation: none; transform: scaleY(0.6); }
 }
+
+/* Hero "Live Studio Preview": tab transition + lightweight element animations.
+   Base styles are the FINAL state, so reduced-motion (animations off) still shows a complete UI. */
+@keyframes studio-pane-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.studio-pane { animation: studio-pane-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes studio-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.studio-grow { transform-origin: bottom; animation: studio-grow 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes studio-draw {
+  from { stroke-dashoffset: 1; stroke-dasharray: 1; }
+  to { stroke-dashoffset: 0; stroke-dasharray: 1; }
+}
+.studio-draw { stroke-dasharray: 1; animation: studio-draw 1.1s ease-out 0.2s both; }
+
+@keyframes studio-ring {
+  from { stroke-dashoffset: 113.1; }
+}
+.studio-ring { animation: studio-ring 1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes studio-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+.studio-pop { animation: studio-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes studio-pulse {
+  0% { left: 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: calc(100% - 7px); opacity: 0; }
+}
+.studio-pulse { left: 0; animation: studio-pulse 1.8s ease-in-out infinite; }
+
+@keyframes studio-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.studio-blink { animation: studio-blink 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-pane, .studio-grow, .studio-draw, .studio-ring, .studio-pop, .studio-pulse, .studio-blink { animation: none; }
+  .studio-pulse { left: 45%; opacity: 1; }
+}
