@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function CallToAction() {
     return (
-        <section className="bg-slate-50 px-4 py-20">
+        <section className="border-t border-slate-200/70 bg-slate-50/70 px-4 py-20">
             <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-slate-900 px-6 py-16 text-center text-white shadow-lg sm:px-12">
                 <div
                     aria-hidden="true"

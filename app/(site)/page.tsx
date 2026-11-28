@@ -6,6 +6,8 @@ import FaqAccordion from "@/components/FaqAccordion";
 import CallToAction from "@/components/CallToAction";
 import SelectedBuilds from "@/components/SelectedBuilds";
 import GoLiveProcess from "@/components/GoLiveProcess";
+import LiveCallCard from "@/components/LiveCallCard";
+import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -20,41 +22,55 @@ export default function Home() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden bg-white">
+          {/* Soft top tint + faint dot grid that fades out downwards */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse 70% 60% at 50% -10%, rgba(37,99,235,0.10), transparent 70%), radial-gradient(ellipse 40% 40% at 90% 20%, rgba(99,102,241,0.06), transparent 70%)",
+                "radial-gradient(ellipse 70% 55% at 50% -10%, rgba(37,99,235,0.10), transparent 70%), radial-gradient(ellipse 40% 40% at 90% 20%, rgba(99,102,241,0.06), transparent 70%)",
             }}
           />
-          <div className="relative mx-auto max-w-4xl px-4 py-24 text-center md:py-32">
-            <h1 className="text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
-              {headline.map((line, i) => (
-                <span key={line} className="block overflow-hidden pb-1">
-                  <span className="reveal-line block" style={{ animationDelay: `${i * 120}ms` }}>
-                    {line}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: "radial-gradient(circle at 1px 1px, rgba(15,23,42,0.10) 1px, transparent 0)",
+              backgroundSize: "24px 24px",
+              WebkitMaskImage: "linear-gradient(to bottom, black 0%, transparent 80%)",
+              maskImage: "linear-gradient(to bottom, black 0%, transparent 80%)",
+            }}
+          />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 md:py-28 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
+            <div className="text-center lg:text-left">
+              <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+                {headline.map((line, i) => (
+                  <span key={line} className="block overflow-hidden pb-1">
+                    <span className="reveal-line block" style={{ animationDelay: `${i * 120}ms` }}>
+                      {line}
+                    </span>
                   </span>
-                </span>
-              ))}
-            </h1>
-            <p className="mx-auto mt-8 max-w-2xl text-lg text-slate-600 md:text-xl">
-              We build MVPs and SaaS products, document and workflow automations, AI-app rescues, and conversion websites that win you customers and take repetitive work off your plate.
-            </p>
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Link
-                href="/booking"
-                className="inline-flex items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-              >
-                Book a Call
-              </Link>
-              <a
-                href="#products"
-                className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-3.5 text-base font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-              >
-                Explore Our Products
-              </a>
+                ))}
+              </h1>
+              <p className="mx-auto mt-8 max-w-xl text-lg text-slate-600 md:text-xl lg:mx-0">
+                We build MVPs and SaaS products, document and workflow automations, AI-app rescues, and conversion websites that win you customers and take repetitive work off your plate.
+              </p>
+              <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
+                <Link
+                  href="/booking"
+                  className="inline-flex items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  Book a Call
+                </Link>
+                <a
+                  href="#products"
+                  className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-3.5 text-base font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  Explore Our Products
+                </a>
+              </div>
             </div>
+            <LiveCallCard />
           </div>
         </section>
 
@@ -65,8 +81,9 @@ export default function Home() {
         <GoLiveProcess />
 
         {/* AI Receptionist CTA (live demo lives on its own gated page) */}
-        <section className="bg-white px-4 py-20">
-          <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200/80 bg-slate-50 p-10 text-center shadow-sm">
+        <section className="border-t border-slate-200/70 bg-white px-4 py-20">
+          <Reveal className="mx-auto max-w-3xl">
+          <div className="rounded-3xl border border-slate-200/80 bg-slate-50 p-10 text-center shadow-sm">
             <p className="text-sm font-semibold text-blue-600">Try Our AI Receptionist</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Never miss another customer call</h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
@@ -79,11 +96,13 @@ export default function Home() {
               Explore the AI Receptionist
             </Link>
           </div>
+          </Reveal>
         </section>
 
         {/* Statement */}
-        <section className="bg-white px-4 py-20">
-          <div className="mx-auto max-w-3xl space-y-5 text-center">
+        <section className="border-t border-slate-200/70 bg-slate-50/70 px-4 py-20">
+          <Reveal className="mx-auto max-w-3xl">
+          <div className="space-y-5 text-center">
             <p className="text-2xl font-bold leading-snug tracking-tight md:text-3xl">
               We design for innovative thought leaders in all industries, and we don&apos;t stop at design: we also develop and run our own digital products.
             </p>
@@ -91,6 +110,7 @@ export default function Home() {
               Building and operating them ourselves keeps our client work grounded in what actually ships.
             </p>
           </div>
+          </Reveal>
         </section>
 
         <FaqAccordion />

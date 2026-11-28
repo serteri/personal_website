@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import SectionHeader from './SectionHeader';
+import Reveal from './Reveal';
 
 // ÇÖZÜM: 'any' yerine kullanılacak olan tip arayüzünü tanımlıyoruz.
 interface FaqItemData {
@@ -92,9 +93,11 @@ export default function FaqAccordion() {
     };
 
     return (
-        <section id="faq" className="bg-white py-20 px-4 scroll-mt-24">
+        <section id="faq" className="border-t border-slate-200/70 bg-white py-20 px-4 scroll-mt-24">
             <div className="mx-auto max-w-4xl">
-                <SectionHeader eyebrow="FAQ" title="Frequently asked questions" />
+                <Reveal>
+                    <SectionHeader eyebrow="FAQ" title="Frequently asked questions" />
+                </Reveal>
                 <div className="rounded-2xl border border-slate-200/80 bg-white px-6 shadow-sm">
                     {faqData.map((item, index) => (
                         <FaqItem
