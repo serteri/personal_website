@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from "next/link";
 
-import ProductShowcase from "@/components/ProductShowcase";
 import WhatWeDo from "@/components/WhatWeDo";
 import FaqAccordion from "@/components/FaqAccordion";
 import CallToAction from "@/components/CallToAction";
@@ -58,8 +57,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <ProductShowcase />
 
         <WhatWeDo />
 

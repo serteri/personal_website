@@ -9,6 +9,7 @@ type Build = {
     href: string;
     linkLabel: string;
     external: boolean;
+    caseStudy?: string; // slug of /case-studies/[slug], keeps those pages linked from the homepage
 };
 
 const builds: Build[] = [
@@ -28,6 +29,7 @@ const builds: Build[] = [
         href: "https://flightagent.io",
         linkLabel: "flightagent.io",
         external: true,
+        caseStudy: "flightagent",
     },
     {
         name: "ProviderShield",
@@ -36,6 +38,7 @@ const builds: Build[] = [
         href: "https://providershield.com.au",
         linkLabel: "providershield.com.au",
         external: true,
+        caseStudy: "provider-shield",
     },
     {
         name: "PylonChat",
@@ -52,7 +55,7 @@ const cardClass =
 
 export default function SelectedBuilds() {
     return (
-        <section id="selected-builds" className="bg-slate-50 px-4 py-20 scroll-mt-24">
+        <section id="products" className="bg-slate-50 px-4 py-20 scroll-mt-24">
             <div className="mx-auto max-w-6xl">
                 <SectionHeader
                     eyebrow="Selected work"
@@ -68,20 +71,27 @@ export default function SelectedBuilds() {
                             </div>
                             <h3 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">{b.name}</h3>
                             <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{b.text}</p>
-                            {b.external ? (
-                                <a
-                                    href={b.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mt-6 text-sm font-semibold text-slate-900 underline-offset-4 group-hover:text-blue-600 group-hover:underline"
-                                >
-                                    {b.linkLabel} <span aria-hidden="true">↗</span>
-                                </a>
-                            ) : (
-                                <Link href={b.href} className="mt-6 text-sm font-semibold text-slate-900 underline-offset-4 group-hover:text-blue-600 group-hover:underline">
-                                    {b.linkLabel} <span aria-hidden="true">→</span>
-                                </Link>
-                            )}
+                            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                                {b.external ? (
+                                    <a
+                                        href={b.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-sm font-semibold text-slate-900 underline-offset-4 hover:text-blue-600 hover:underline"
+                                    >
+                                        {b.linkLabel} <span aria-hidden="true">↗</span>
+                                    </a>
+                                ) : (
+                                    <Link href={b.href} className="text-sm font-semibold text-slate-900 underline-offset-4 hover:text-blue-600 hover:underline">
+                                        {b.linkLabel} <span aria-hidden="true">→</span>
+                                    </Link>
+                                )}
+                                {b.caseStudy && (
+                                    <Link href={`/case-studies/${b.caseStudy}`} className="text-sm text-slate-500 underline-offset-4 hover:text-blue-600 hover:underline">
+                                        Case study
+                                    </Link>
+                                )}
+                            </div>
                         </article>
                     ))}
                 </div>
