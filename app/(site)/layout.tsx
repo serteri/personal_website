@@ -10,7 +10,6 @@ import { Toaster } from 'react-hot-toast';
 import Footer from "@/components/Footer";
 import type { Metadata } from 'next';
 import { GoogleAnalytics } from '@next/third-parties/google'
-import ChatWidget from '@/components/ChatWidget';
 
 const SITE = 'https://www.altiqdesign.com';
 const SITE_TITLE = 'Altiq Design | Software, Web Design & AI Voice Receptionists in Brisbane';
@@ -98,7 +97,6 @@ export default async function RootLayout({
 
                 </div>
                 <Footer />
-                <ChatWidget />
             </body>
             <GoogleAnalytics gaId="G-F7R1QT46BJ" />
         </html>
