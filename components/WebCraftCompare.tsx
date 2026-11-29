@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import SectionHeader from './SectionHeader'
-import Reveal from './Reveal'
+import Rise from './Rise'
 import ScrollTilt from './ScrollTilt'
 
 type Mode = 'template' | 'custom'
@@ -111,15 +111,16 @@ export default function WebCraftCompare() {
                 }}
             />
             <div className="relative mx-auto max-w-6xl">
-                <Reveal>
+                <Rise>
                     <SectionHeader
                         eyebrow="Web design craft"
                         title="What custom web design actually changes"
                         description="Most small-business sites are templates with the logo swapped. Here’s the difference in what visitors experience."
                     />
-                </Reveal>
+                </Rise>
 
                 <ScrollTilt from={6}>
+                    <Rise>
                     <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 shadow-sm sm:p-8">
                         {/* Toggle */}
                         <div role="tablist" aria-label="Compare site types" className="relative mx-auto flex w-full max-w-md rounded-full bg-slate-200/70 p-1">
@@ -196,6 +197,7 @@ export default function WebCraftCompare() {
                             </div>
                         </div>
                     </div>
+                    </Rise>
                 </ScrollTilt>
             </div>
         </section>

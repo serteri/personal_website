@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import SectionHeader from "./SectionHeader";
-import Reveal from "./Reveal";
+import Rise from "./Rise";
 import ScrollTilt from "./ScrollTilt";
 import BuildPreview, { type PreviewId } from "./BuildPreviews";
 
@@ -87,14 +87,14 @@ export default function SelectedBuilds() {
                 style={{ background: "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(59,130,246,0.22), rgba(99,102,241,0.08) 50%, transparent 75%)" }}
             />
             <div className="relative mx-auto max-w-6xl">
-                <Reveal>
+                <Rise>
                     <SectionHeader
                         eyebrow="Selected work"
                         title="Selected Software & Web Builds"
                         description="Real production software built and shipped from Brisbane, not mockups."
                         tone="dark"
                     />
-                </Reveal>
+                </Rise>
 
                 {/* Desktop: editorial project list + sticky preview stage */}
                 <div className="hidden gap-14 lg:grid lg:grid-cols-[1fr_1.05fr]">
@@ -102,7 +102,7 @@ export default function SelectedBuilds() {
                         {builds.map((b, i) => {
                             const on = i === active;
                             return (
-                                <li key={b.name} className="border-b border-white/10">
+                                <Rise as="li" key={b.name} delay={i * 0.1} className="border-b border-white/10">
                                     <button
                                         type="button"
                                         onMouseEnter={() => setActive(i)}
@@ -145,7 +145,7 @@ export default function SelectedBuilds() {
                                             )}
                                         </AnimatePresence>
                                     </button>
-                                </li>
+                                </Rise>
                             );
                         })}
                     </ul>
@@ -184,7 +184,7 @@ export default function SelectedBuilds() {
                 {/* Mobile / tablet: each project stacked with its compact preview */}
                 <div className="space-y-6 lg:hidden">
                     {builds.map((b, i) => (
-                        <Reveal key={b.name} delay={i * 60}>
+                        <Rise key={b.name} delay={i * 0.1}>
                             <article className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
                                 <div className="flex items-center justify-between gap-3">
                                     <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold tracking-wide text-slate-200">{b.tag}</span>
@@ -207,7 +207,7 @@ export default function SelectedBuilds() {
                                     )}
                                 </div>
                             </article>
-                        </Reveal>
+                        </Rise>
                     ))}
                 </div>
             </div>

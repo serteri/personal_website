@@ -26,9 +26,17 @@ export default function Home() {
   return (
     <div className="overflow-x-clip bg-white text-slate-900">
       <ScrollProgress />
+      {/* Without JS, keep scroll-entrance content visible */}
+      <noscript><style>{`[data-rise]{opacity:1!important;transform:none!important}`}</style></noscript>
       <main>
         {/* Hero: deep midnight canvas, extends under the (dark glass) navbar */}
         <section className="relative -mt-20 overflow-hidden bg-[#060913] pt-20 text-white">
+          {/* Luminous aurora orbs (CSS-only, slow drift) */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="aurora-orb aurora-a -left-[10%] -top-[25%] h-[42rem] w-[42rem]" style={{ background: "radial-gradient(closest-side, rgba(37,99,235,0.60), rgba(37,99,235,0.18) 55%, transparent 75%)" }} />
+            <div className="aurora-orb aurora-b -right-[8%] top-[5%] h-[38rem] w-[38rem]" style={{ background: "radial-gradient(closest-side, rgba(99,102,241,0.55), rgba(99,102,241,0.16) 55%, transparent 75%)" }} />
+            <div className="aurora-orb aurora-c bottom-[-30%] left-[30%] h-[34rem] w-[34rem]" style={{ background: "radial-gradient(closest-side, rgba(34,211,238,0.34), rgba(34,211,238,0.10) 55%, transparent 75%)" }} />
+          </div>
           <HeroCanvas />
           {/* Architectural grid lines + top glow */}
           <div
@@ -68,16 +76,20 @@ export default function Home() {
                 We build MVPs and SaaS products, document and workflow automations, AI-app rescues, and conversion websites that win you customers and take repetitive work off your plate.
               </p>
               <div className="hero-rise mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start" style={{ animationDelay: "520ms" }}>
-                <Link
-                  href="/booking"
-                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-white px-8 py-3.5 text-base font-semibold text-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-slate-100 hover:shadow-lg hover:shadow-blue-500/25"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-blue-500/20 transition-transform duration-700 ease-out group-hover:translate-x-[450%] motion-reduce:hidden"
-                  />
-                  <span className="relative">Book a Call</span>
-                </Link>
+                {/* Primary CTA with a continuous gradient border sweep */}
+                <span className="relative inline-flex overflow-hidden rounded-full p-[2px]">
+                  <span aria-hidden="true" className="beam-spin-sm pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[320%] -translate-x-1/2 -translate-y-1/2" />
+                  <Link
+                    href="/booking"
+                    className="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-white px-8 py-3.5 text-base font-semibold text-slate-900 transition-all duration-300 hover:bg-slate-100 hover:shadow-lg hover:shadow-blue-500/30"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-blue-500/20 transition-transform duration-700 ease-out group-hover:translate-x-[450%] motion-reduce:hidden"
+                    />
+                    <span className="relative">Book a Call</span>
+                  </Link>
+                </span>
                 <a
                   href="#products"
                   className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-3.5 text-base font-semibold text-white backdrop-blur transition-all hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/10"

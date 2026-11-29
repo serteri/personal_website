@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Globe, LifeBuoy, Rocket, Workflow, type LucideIcon } from "lucide-react";
 import SectionHeader from "./SectionHeader";
-import Reveal from "./Reveal";
+import Rise from "./Rise";
 import BentoCard from "./BentoCard";
 import ScrollTilt from "./ScrollTilt";
 import { services } from "@/lib/services";
@@ -30,16 +30,16 @@ export default function WhatWeDo() {
                 }}
             />
             <div className="relative mx-auto max-w-6xl">
-                <Reveal>
+                <Rise>
                     <SectionHeader eyebrow="Services" title="What we do" tone="dark" />
-                </Reveal>
+                </Rise>
                 <ScrollTilt>
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
                     {services.map(({ slug, number, title, description, scope }, i) => {
                         const Icon = ICONS[slug] ?? Rocket;
                         const wide = SPANS[i % SPANS.length] === "lg:col-span-4";
                         return (
-                            <Reveal key={slug} delay={i * 80} className={`h-full ${SPANS[i % SPANS.length]}`}>
+                            <Rise key={slug} delay={i * 0.1} className={`h-full ${SPANS[i % SPANS.length]}`}>
                                 <BentoCard className="h-full">
                                 <Link
                                     href={`/services/${slug}`}
@@ -76,7 +76,7 @@ export default function WhatWeDo() {
                                     </div>
                                 </Link>
                                 </BentoCard>
-                            </Reveal>
+                            </Rise>
                         );
                     })}
                 </div>

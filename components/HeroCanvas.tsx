@@ -18,7 +18,7 @@ export default function HeroCanvas() {
         const GX = 1.15
         const GZ = 1
         const ZR = ROWS * GZ
-        const SPEED = 0.22
+        const SPEED = 0.42
 
         let w = 0
         let h = 0
@@ -50,22 +50,22 @@ export default function HeroCanvas() {
                     const z = (((j * GZ - t * SPEED) % ZR) + ZR) % ZR
                     const zz = z + 0.5
                     const x = (i - (COLS - 1) / 2) * GX
-                    const y = 0.32 * Math.sin(x * 0.7 + t * 0.5) + 0.28 * Math.cos(zz * 0.6 + t * 0.4)
+                    const y = 0.55 * Math.sin(x * 0.7 + t * 0.8) + 0.45 * Math.cos(zz * 0.6 + t * 0.6)
                     const s = f / (zz + 1.1)
                     px[k] = cx + (x - camX) * s
                     py[k] = horizon + (camY - y) * s
                     pz[k] = z
-                    pa[k] = Math.pow(1 - z / ZR, 1.5) * Math.min(1, z / 1.4) * 0.55
+                    pa[k] = Math.pow(1 - z / ZR, 1.5) * Math.min(1, z / 1.4) * 1.0
                 }
             }
-            ctx.lineWidth = 1
+            ctx.lineWidth = 1.3
             for (let j = 0; j < ROWS; j++) {
                 for (let i = 0; i < COLS; i++) {
                     const k = j * COLS + i
                     const a = pa[k]
                     if (a < 0.02) continue
                     if (i < COLS - 1) {
-                        ctx.strokeStyle = `rgba(96,165,250,${(a * 0.6).toFixed(3)})`
+                        ctx.strokeStyle = `rgba(96,165,250,${(a * 0.95).toFixed(3)})`
                         ctx.beginPath()
                         ctx.moveTo(px[k], py[k])
                         ctx.lineTo(px[k + 1], py[k + 1])
@@ -73,15 +73,15 @@ export default function HeroCanvas() {
                     }
                     const n = k + COLS
                     if (j < ROWS - 1 && pz[n] > pz[k]) {
-                        ctx.strokeStyle = `rgba(129,140,248,${(a * 0.5).toFixed(3)})`
+                        ctx.strokeStyle = `rgba(129,140,248,${(a * 0.8).toFixed(3)})`
                         ctx.beginPath()
                         ctx.moveTo(px[k], py[k])
                         ctx.lineTo(px[n], py[n])
                         ctx.stroke()
                     }
-                    ctx.fillStyle = `rgba(191,219,254,${Math.min(1, a * 1.4).toFixed(3)})`
+                    ctx.fillStyle = `rgba(219,234,254,${Math.min(1, a * 1.6).toFixed(3)})`
                     ctx.beginPath()
-                    ctx.arc(px[k], py[k], 1.2 + a * 1.8, 0, Math.PI * 2)
+                    ctx.arc(px[k], py[k], 1.5 + a * 2.8, 0, Math.PI * 2)
                     ctx.fill()
                 }
             }
@@ -138,5 +138,5 @@ export default function HeroCanvas() {
         }
     }, [])
 
-    return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+    return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full lg:[mask-image:linear-gradient(to_right,rgba(0,0,0,0.3),rgba(0,0,0,0.3)_38%,black_68%)]" />
 }

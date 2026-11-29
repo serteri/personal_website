@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ['/booking', 0.8],
         ['/about', 0.6],
         ['/contact', 0.6],
+        ['/privacy-policy', 0.3],
     ];
     return [
         ...pages.map(([path, priority]) => ({ url: `${SITE}${path}`, lastModified, priority })),

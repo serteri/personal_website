@@ -4,7 +4,9 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import SectionHeader from "./SectionHeader";
-import Reveal from "./Reveal";
+import Rise from "./Rise";
+import CountUp from "./CountUp";
+import DrawLine from "./DrawLine";
 
 const steps = [
     {
@@ -48,9 +50,9 @@ export default function GoLiveProcess() {
     return (
         <section id="process" className="bg-[#F8FAFC] px-4 py-20 scroll-mt-24">
             <div className="mx-auto max-w-6xl">
-                <Reveal>
+                <Rise>
                     <SectionHeader eyebrow="How it works" title="From first call to live in 7 days" description="No long project. A short, clear process with a person you can ring." />
-                </Reveal>
+                </Rise>
                 <ol ref={listRef} className="relative grid gap-8 pl-8 md:grid-cols-2 md:pl-0 lg:grid-cols-4 lg:gap-6">
                     {/* Progress line: vertical on mobile, horizontal on desktop */}
                     <div aria-hidden="true" className="absolute bottom-6 left-[5px] top-9 w-px bg-slate-200 md:hidden">
@@ -61,28 +63,29 @@ export default function GoLiveProcess() {
                     </div>
 
                     {steps.map((s, i) => (
-                        <li key={s.n} className="relative">
+                        <Rise as="li" key={s.n} delay={i * 0.1} className="relative">
                             <span aria-hidden="true" className={`absolute -left-8 top-9 md:hidden ${dot(isOn(i))}`} />
-                            <Reveal delay={i * 100} className="h-full">
+                            <div className="h-full">
                                 <div className={`mb-4 hidden lg:block`} aria-hidden="true">
                                     <span className={`relative z-10 block ${dot(isOn(i))}`} />
                                 </div>
                                 <div className="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+                                    <DrawLine delay={0.3 + i * 0.1} className="mb-6" />
                                     <div className="flex items-end justify-between">
                                         <span className="bg-gradient-to-b from-slate-900 to-slate-400 bg-clip-text font-mono text-6xl font-bold leading-none tracking-tighter text-transparent">
-                                            {s.n}
+                                            <CountUp to={Number(s.n)} pad={2} duration={1.3} />
                                         </span>
                                         <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-blue-700">{s.when}</span>
                                     </div>
                                     <h3 className="mt-6 text-lg font-semibold text-slate-900">{s.title}</h3>
                                     <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
                                 </div>
-                            </Reveal>
-                        </li>
+                            </div>
+                        </Rise>
                     ))}
                 </ol>
 
-                <Reveal className="mt-12">
+                <Rise className="mt-12">
                     <div className="flex flex-col items-center gap-4 text-center">
                         <p className="text-lg font-semibold text-slate-900">Want to hear it before you decide?</p>
                         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -101,7 +104,7 @@ export default function GoLiveProcess() {
                         </div>
                         <p className="text-sm text-slate-500">Based in Albion, Brisbane.</p>
                     </div>
-                </Reveal>
+                </Rise>
             </div>
         </section>
     );

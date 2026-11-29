@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
+import CountUp from './CountUp'
 import { CalendarCheck, Check, Inbox, Sparkles } from 'lucide-react'
 
 // Hero "Live Studio Preview": dark frosted-glass window with cursor-driven 3D tilt (Framer Motion springs) and
@@ -50,7 +51,7 @@ function Ring({ label, value, to, delay }: { label: string; value: string; to: n
                     <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.12)" strokeWidth="4" />
                     <circle cx="22" cy="22" r="18" stroke="#34d399" strokeWidth="4" strokeLinecap="round" strokeDasharray="113.1" strokeDashoffset={to} className="studio-ring" style={{ animationDelay: `${delay}ms` }} />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white">{value}</span>
+                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white"><CountUp to={Number(value)} immediate duration={1.1} /></span>
             </div>
             <span className="text-[11px] font-medium text-slate-400">{label}</span>
         </div>
@@ -137,8 +138,14 @@ export default function StudioPreview() {
     // Cursor-driven 3D tilt: springs on rotateX / rotateY
     const px = useMotionValue(0.5)
     const py = useMotionValue(0.5)
-    const rotateY = useSpring(useTransform(px, [0, 1], [-13, 13]), { stiffness: 110, damping: 17, mass: 0.7 })
-    const rotateX = useSpring(useTransform(py, [0, 1], [10, -10]), { stiffness: 110, damping: 17, mass: 0.7 })
+    const rotateY = useSpring(useTransform(px, [0, 1], [-22, 22]), { stiffness: 200, damping: 16, mass: 0.6 })
+    const rotateX = useSpring(useTransform(py, [0, 1], [18, -18]), { stiffness: 200, damping: 16, mass: 0.6 })
+    // Luminous glare that follows the cursor + a glow that swells on hover
+    const glow = useSpring(0, { stiffness: 140, damping: 20 })
+    const gx = useTransform(px, [0, 1], [0, 100])
+    const gy = useTransform(py, [0, 1], [0, 100])
+    const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(191,219,254,0.34), rgba(96,165,250,0.12) 38%, transparent 62%)`
+    const halo = useTransform(glow, [0, 1], ['0 30px 80px -30px rgba(59,130,246,0.55)', '0 44px 120px -18px rgba(96,165,250,0.95)'])
     const tilt = finePointer && !prefersReduced
 
     useEffect(() => {
@@ -189,16 +196,18 @@ export default function StudioPreview() {
     }
     const onLeave = () => {
         setHover(false)
+        glow.set(0)
         px.set(0.5)
         py.set(0.5)
     }
 
     return (
-        <div className="mx-auto w-full max-w-md" onMouseEnter={() => setHover(true)} onMouseMove={onMove} onMouseLeave={onLeave} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
+        <div className="mx-auto w-full max-w-md" onMouseEnter={() => { setHover(true); glow.set(1) }} onMouseMove={onMove} onMouseLeave={onLeave} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
             <div ref={frame} style={{ perspective: 1200 }}>
                 <motion.div style={tilt ? { rotateX, rotateY, transformStyle: 'preserve-3d' } : undefined} className="relative rounded-2xl">
                     {/* Frosted glass plane (kept separate: backdrop-filter would flatten the 3D layers above it) */}
-                    <div aria-hidden="true" className="absolute inset-0 rounded-2xl border border-white/15 bg-white/[0.04] shadow-[0_30px_80px_-30px_rgba(59,130,246,0.55)] backdrop-blur-xl" />
+                    <motion.div aria-hidden="true" style={{ ...(tilt ? { boxShadow: halo } : {}), background: 'linear-gradient(rgba(255,255,255,0.05), rgba(255,255,255,0.05)), rgba(6,9,19,0.58)' }} className="absolute inset-0 rounded-2xl border border-white/15 shadow-[0_30px_80px_-30px_rgba(59,130,246,0.55)] backdrop-blur-xl" />
+                    {tilt && <motion.div aria-hidden="true" style={{ background: glare, opacity: glow }} className="pointer-events-none absolute inset-0 rounded-2xl" />}
 
                     <div className="relative" style={tilt ? { transformStyle: 'preserve-3d' } : undefined}>
                         {/* Window chrome */}
