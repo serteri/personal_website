@@ -125,3 +125,21 @@ html {
   .studio-pane, .studio-grow, .studio-draw, .studio-ring, .studio-pop, .studio-pulse, .studio-blink { animation: none; }
   .studio-pulse { left: 45%; opacity: 1; }
 }
+
+/* Capability marquee: slow, pauses on hover, static + centered with reduced motion */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.marquee-track { animation: marquee 60s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-mask { -webkit-mask-image: none; mask-image: none; }
+  .marquee-track { animation: none; width: auto; justify-content: center; }
+  .marquee-track > ul { flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; padding: 0 1rem; }
+  .marquee-dup { display: none; }
+}

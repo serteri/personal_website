@@ -7,6 +7,7 @@ import CallToAction from "@/components/CallToAction";
 import SelectedBuilds from "@/components/SelectedBuilds";
 import GoLiveProcess from "@/components/GoLiveProcess";
 import StudioPreview from "@/components/StudioPreview";
+import CapabilityMarquee from "@/components/CapabilityMarquee";
 import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -46,7 +47,10 @@ export default function Home() {
               <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
                 {headline.map((line, i) => (
                   <span key={line} className="block overflow-hidden pb-1">
-                    <span className="reveal-line block" style={{ animationDelay: `${i * 120}ms` }}>
+                    <span
+                      className={`reveal-line ${i === headline.length - 1 ? "inline-block bg-gradient-to-r from-blue-700 to-indigo-500 bg-clip-text text-transparent" : "block"}`}
+                      style={{ animationDelay: `${i * 120}ms` }}
+                    >
                       {line}
                     </span>
                   </span>
@@ -58,9 +62,13 @@ export default function Home() {
               <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
                 <Link
                   href="/booking"
-                  className="inline-flex items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-lg hover:shadow-blue-600/25"
                 >
-                  Book a Call
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/25 transition-transform duration-700 ease-out group-hover:translate-x-[450%] motion-reduce:hidden"
+                  />
+                  <span className="relative">Book a Call</span>
                 </Link>
                 <a
                   href="#products"
@@ -70,9 +78,20 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <StudioPreview />
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[125%] w-[125%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{ background: "radial-gradient(closest-side, rgba(59,130,246,0.22), rgba(99,102,241,0.10) 55%, transparent 78%)" }}
+              />
+              <div className="relative">
+                <StudioPreview />
+              </div>
+            </div>
           </div>
         </section>
+
+        <CapabilityMarquee />
 
         <WhatWeDo />
 

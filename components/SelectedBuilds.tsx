@@ -52,29 +52,35 @@ const builds: Build[] = [
     },
 ];
 
-const linkClass = "inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 underline-offset-4 hover:underline";
+const linkClass = "inline-flex items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:text-blue-300 hover:underline";
 
 export default function SelectedBuilds() {
     return (
-        <section id="products" className="border-t border-slate-200/70 bg-white px-4 py-20 scroll-mt-24">
-            <div className="mx-auto max-w-6xl">
+        <section id="products" className="relative overflow-hidden bg-slate-950 px-4 py-20 text-white scroll-mt-24">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[28rem]"
+                style={{ background: "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(59,130,246,0.22), rgba(99,102,241,0.08) 50%, transparent 75%)" }}
+            />
+            <div className="relative mx-auto max-w-6xl">
                 <Reveal>
                     <SectionHeader
                         eyebrow="Selected work"
                         title="Selected Software & Web Builds"
                         description="Real production software built and shipped from Brisbane, not mockups."
+                        tone="dark"
                     />
                 </Reveal>
                 <div className="grid gap-6 md:grid-cols-2">
                     {builds.map((b, i) => (
                         <Reveal key={b.name} delay={i * 80} className="h-full">
-                            <article className="group flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-8 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg">
+                            <article className="group flex h-full flex-col rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/40 hover:bg-white/[0.07] hover:shadow-[0_18px_50px_-20px_rgba(59,130,246,0.45)]">
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold tracking-wide text-slate-700">{b.tag}</span>
-                                    {b.year && <span className="font-mono text-xs text-slate-500">{b.year}</span>}
+                                    <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold tracking-wide text-slate-200">{b.tag}</span>
+                                    {b.year && <span className="font-mono text-xs text-slate-400">{b.year}</span>}
                                 </div>
-                                <h3 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">{b.name}</h3>
-                                <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{b.text}</p>
+                                <h3 className="mt-5 text-2xl font-bold tracking-tight text-white">{b.name}</h3>
+                                <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-300">{b.text}</p>
                                 <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
                                     {b.external ? (
                                         <a href={b.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
@@ -88,7 +94,7 @@ export default function SelectedBuilds() {
                                         </Link>
                                     )}
                                     {b.caseStudy && (
-                                        <Link href={`/case-studies/${b.caseStudy}`} className="text-sm text-slate-500 underline-offset-4 hover:text-slate-900 hover:underline">
+                                        <Link href={`/case-studies/${b.caseStudy}`} className="text-sm text-slate-400 underline-offset-4 hover:text-white hover:underline">
                                             Case study
                                         </Link>
                                     )}
