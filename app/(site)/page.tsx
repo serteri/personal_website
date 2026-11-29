@@ -8,6 +8,9 @@ import SelectedBuilds from "@/components/SelectedBuilds";
 import GoLiveProcess from "@/components/GoLiveProcess";
 import StudioPreview from "@/components/StudioPreview";
 import CapabilityMarquee from "@/components/CapabilityMarquee";
+import FloatingCard from "@/components/FloatingCard";
+import Parallax from "@/components/Parallax";
+import WebCraftCompare from "@/components/WebCraftCompare";
 import Reveal from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -56,10 +59,10 @@ export default function Home() {
                   </span>
                 ))}
               </h1>
-              <p className="mx-auto mt-8 max-w-xl text-lg text-slate-600 md:text-xl lg:mx-0">
+              <p className="hero-rise mx-auto mt-8 max-w-xl text-lg text-slate-600 md:text-xl lg:mx-0" style={{ animationDelay: "380ms" }}>
                 We build MVPs and SaaS products, document and workflow automations, AI-app rescues, and conversion websites that win you customers and take repetitive work off your plate.
               </p>
-              <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
+              <div className="hero-rise mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start" style={{ animationDelay: "520ms" }}>
                 <Link
                   href="/booking"
                   className="group relative inline-flex items-center justify-center overflow-hidden rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-lg hover:shadow-blue-600/25"
@@ -84,8 +87,12 @@ export default function Home() {
                 className="pointer-events-none absolute left-1/2 top-1/2 h-[125%] w-[125%] -translate-x-1/2 -translate-y-1/2 rounded-full"
                 style={{ background: "radial-gradient(closest-side, rgba(59,130,246,0.22), rgba(99,102,241,0.10) 55%, transparent 78%)" }}
               />
-              <div className="relative">
-                <StudioPreview />
+              <div className="hero-rise relative" style={{ animationDelay: "300ms" }}>
+                <Parallax y={[0, -36]} offset={["start start", "end start"]}>
+                  <FloatingCard>
+                    <StudioPreview />
+                  </FloatingCard>
+                </Parallax>
               </div>
             </div>
           </div>
@@ -96,6 +103,8 @@ export default function Home() {
         <WhatWeDo />
 
         <SelectedBuilds />
+
+        <WebCraftCompare />
 
         <GoLiveProcess />
 

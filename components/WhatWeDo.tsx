@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Globe, LifeBuoy, Rocket, Workflow, type LucideIcon } from "lucide-react";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
+import BentoCard from "./BentoCard";
 import { services } from "@/lib/services";
 
 // Asymmetric bento layout on desktop (6-col grid: 4+2 / 2+4), stacked on mobile.
@@ -27,9 +28,10 @@ export default function WhatWeDo() {
                         const wide = SPANS[i % SPANS.length] === "lg:col-span-4";
                         return (
                             <Reveal key={slug} delay={i * 80} className={`h-full ${SPANS[i % SPANS.length]}`}>
+                                <BentoCard className="h-full">
                                 <Link
                                     href={`/services/${slug}`}
-                                    className="group relative flex h-full min-h-[260px] flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-[0_18px_50px_-20px_rgba(37,99,235,0.35)]"
+                                    className="group relative flex h-full min-h-[260px] flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition-all duration-300 hover:border-blue-300 hover:shadow-[0_18px_50px_-20px_rgba(37,99,235,0.35)]"
                                 >
                                     {/* Dot-grid corner accent */}
                                     <div
@@ -61,6 +63,7 @@ export default function WhatWeDo() {
                                         </span>
                                     </div>
                                 </Link>
+                                </BentoCard>
                             </Reveal>
                         );
                     })}
