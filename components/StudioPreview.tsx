@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import { CalendarCheck, Check, Inbox, Sparkles } from 'lucide-react'
 
-// Hero "Live Studio Preview": auto-cycling, clickable tabs for our three pillars. Pure React + CSS (no libraries,
-// no images). Illustrative UI only: the values shown are mock-ups, not live metrics.
+// Hero "Live Studio Preview": dark frosted-glass window with cursor-driven 3D tilt (Framer Motion springs) and
+// layered Z-depth, auto-cycling tabs for our three pillars. Pure React + CSS. The values shown are illustrative.
 
 const TABS = ['SaaS & MVPs', 'Web Design', 'AI Workflows'] as const
 const CYCLE_MS = 4500
@@ -16,38 +17,27 @@ function SaasPanel() {
     return (
         <div className="flex h-full flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 studio-blink" /> Production · Live
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+                    <span className="studio-blink h-1.5 w-1.5 rounded-full bg-emerald-400" /> Production · Live
                 </span>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">API 99.9%</span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">v1.0</span>
+                <span className="rounded-full bg-blue-400/10 px-2.5 py-1 text-xs font-semibold text-blue-300">API 99.9%</span>
+                <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-slate-300">v1.0</span>
             </div>
             <div className="grid flex-1 grid-cols-5 gap-3">
-                <div className="col-span-3 flex items-end gap-1.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3" aria-hidden="true">
+                <div className="col-span-3 flex items-end gap-1.5 rounded-xl border border-white/10 bg-white/5 p-3" aria-hidden="true">
                     {BARS.map((h, i) => (
-                        <span
-                            key={i}
-                            className="studio-grow w-full rounded-t bg-gradient-to-t from-blue-600 to-blue-400"
-                            style={{ height: `${h}%`, animationDelay: `${i * 45}ms` }}
-                        />
+                        <span key={i} className="studio-grow w-full rounded-t bg-gradient-to-t from-blue-600 to-blue-300" style={{ height: `${h}%`, animationDelay: `${i * 45}ms` }} />
                     ))}
                 </div>
-                <div className="col-span-2 flex flex-col justify-between rounded-xl border border-slate-100 bg-slate-50/70 p-3" aria-hidden="true">
+                <div className="col-span-2 flex flex-col justify-between rounded-xl border border-white/10 bg-white/5 p-3" aria-hidden="true">
                     <span className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Signups</span>
                     <svg viewBox="0 0 100 40" className="h-14 w-full overflow-visible" fill="none">
-                        <path
-                            d="M0 34 C 12 30, 18 33, 28 24 S 46 26, 56 16 S 78 18, 100 4"
-                            stroke="#2563eb"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            pathLength={1}
-                            className="studio-draw"
-                        />
+                        <path d="M0 34 C 12 30, 18 33, 28 24 S 46 26, 56 16 S 78 18, 100 4" stroke="#60a5fa" strokeWidth="2.5" strokeLinecap="round" pathLength={1} className="studio-draw" />
                     </svg>
-                    <span className="text-[11px] text-slate-400">trending up</span>
+                    <span className="text-[11px] text-slate-500">trending up</span>
                 </div>
             </div>
-            <span className="w-fit rounded-full bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">Shipped in weeks, not quarters</span>
+            <span className="w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-900">Shipped in weeks, not quarters</span>
         </div>
     )
 }
@@ -57,23 +47,12 @@ function Ring({ label, value, to, delay }: { label: string; value: string; to: n
         <div className="flex flex-col items-center gap-1.5">
             <div className="relative h-14 w-14">
                 <svg viewBox="0 0 44 44" className="h-14 w-14 -rotate-90" fill="none" aria-hidden="true">
-                    <circle cx="22" cy="22" r="18" stroke="#e2e8f0" strokeWidth="4" />
-                    <circle
-                        cx="22"
-                        cy="22"
-                        r="18"
-                        stroke="#10b981"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        strokeDasharray="113.1"
-                        strokeDashoffset={to}
-                        className="studio-ring"
-                        style={{ animationDelay: `${delay}ms` }}
-                    />
+                    <circle cx="22" cy="22" r="18" stroke="rgba(255,255,255,0.12)" strokeWidth="4" />
+                    <circle cx="22" cy="22" r="18" stroke="#34d399" strokeWidth="4" strokeLinecap="round" strokeDasharray="113.1" strokeDashoffset={to} className="studio-ring" style={{ animationDelay: `${delay}ms` }} />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-slate-900">{value}</span>
+                <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white">{value}</span>
             </div>
-            <span className="text-[11px] font-medium text-slate-500">{label}</span>
+            <span className="text-[11px] font-medium text-slate-400">{label}</span>
         </div>
     )
 }
@@ -81,32 +60,30 @@ function Ring({ label, value, to, delay }: { label: string; value: string; to: n
 function WebPanel() {
     return (
         <div className="flex h-full flex-col gap-3">
-            <div className="overflow-hidden rounded-xl border border-slate-200" aria-hidden="true">
-                <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-slate-300" />
-                    <span className="ml-2 flex-1 rounded-full bg-white px-3 py-0.5 text-[10px] text-slate-400">yourbusiness.com.au</span>
+            <div className="overflow-hidden rounded-xl border border-white/10" aria-hidden="true">
+                <div className="flex items-center gap-2 border-b border-white/10 bg-white/5 px-3 py-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/25" /><span className="h-1.5 w-1.5 rounded-full bg-white/25" /><span className="h-1.5 w-1.5 rounded-full bg-white/25" />
+                    <span className="ml-2 flex-1 rounded-full bg-white/10 px-3 py-0.5 text-[10px] text-slate-400">yourbusiness.com.au</span>
                 </div>
                 <div className="grid grid-cols-5 gap-3 p-3">
                     <div className="col-span-3 space-y-2">
-                        <span className="block h-3 w-4/5 rounded bg-slate-900" />
-                        <span className="block h-3 w-3/5 rounded bg-slate-900" />
-                        <span className="block h-2 w-full rounded bg-slate-200" />
-                        <span className="block h-2 w-5/6 rounded bg-slate-200" />
-                        <span className="mt-1 block h-5 w-20 rounded-full bg-blue-600" />
+                        <span className="block h-3 w-4/5 rounded bg-white/85" />
+                        <span className="block h-3 w-3/5 rounded bg-white/85" />
+                        <span className="block h-2 w-full rounded bg-white/20" />
+                        <span className="block h-2 w-5/6 rounded bg-white/20" />
+                        <span className="mt-1 block h-5 w-20 rounded-full bg-blue-500" />
                     </div>
-                    <div className="col-span-2 rounded-lg bg-gradient-to-br from-blue-100 to-indigo-100" />
+                    <div className="col-span-2 rounded-lg bg-gradient-to-br from-blue-400/30 to-indigo-400/30" />
                 </div>
             </div>
             <div className="mt-auto flex items-start justify-around">
                 <Ring label="Speed" value="99" to={1.1} delay={80} />
                 <Ring label="SEO" value="100" to={0} delay={220} />
                 <div className="flex flex-col items-center gap-1.5">
-                    <span className="studio-pop flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600" style={{ animationDelay: '360ms' }}>
+                    <span className="studio-pop flex h-14 w-14 items-center justify-center rounded-full bg-emerald-400/10 text-emerald-300" style={{ animationDelay: '360ms' }}>
                         <Check className="h-6 w-6" aria-hidden="true" />
                     </span>
-                    <span className="text-[11px] font-medium text-slate-500">Conversion-Ready</span>
+                    <span className="text-[11px] font-medium text-slate-400">Conversion-Ready</span>
                 </div>
             </div>
         </div>
@@ -125,40 +102,57 @@ function AiPanel() {
                 {nodes.map((n, i) => (
                     <div key={n.label} className="flex flex-1 items-start last:flex-none">
                         <div className="studio-pop flex w-24 flex-col items-center text-center sm:w-28" style={{ animationDelay: `${i * 140}ms` }}>
-                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-blue-600 shadow-sm">
+                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.06] text-blue-300">
                                 <n.icon className="h-5 w-5" aria-hidden="true" />
                             </span>
-                            <span className="mt-2 text-xs font-semibold text-slate-900">{n.label}</span>
-                            <span className="mt-0.5 text-[10px] leading-tight text-slate-500">{n.sub}</span>
+                            <span className="mt-2 text-xs font-semibold text-white">{n.label}</span>
+                            <span className="mt-0.5 text-[10px] leading-tight text-slate-400">{n.sub}</span>
                         </div>
                         {i < nodes.length - 1 && (
-                            <div className="relative mx-1 mt-6 h-px flex-1 bg-slate-200" aria-hidden="true">
-                                <span className="studio-pulse absolute -top-[3px] h-[7px] w-[7px] rounded-full bg-blue-500 shadow-[0_0_8px_rgba(37,99,235,0.6)]" style={{ animationDelay: `${i * 700}ms` }} />
+                            <div className="relative mx-1 mt-6 h-px flex-1 bg-white/15" aria-hidden="true">
+                                <span className="studio-pulse absolute -top-[3px] h-[7px] w-[7px] rounded-full bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.8)]" style={{ animationDelay: `${i * 700}ms` }} />
                             </div>
                         )}
                     </div>
                 ))}
             </div>
-            <p className="rounded-xl bg-slate-50 px-3 py-2 text-center text-xs text-slate-600">Repetitive intake work, automated end to end.</p>
+            <p className="rounded-xl bg-white/5 px-3 py-2 text-center text-xs text-slate-300">Repetitive intake work, automated end to end.</p>
         </div>
     )
 }
+
+const z = (px: number) => ({ transform: `translateZ(${px}px)` })
 
 export default function StudioPreview() {
     const [active, setActive] = useState(0)
     const [hover, setHover] = useState(false)
     const [hold, setHold] = useState(false)
     const [reduced, setReduced] = useState(false)
+    const [finePointer, setFinePointer] = useState(false)
     const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+    const frame = useRef<HTMLDivElement>(null)
+    const prefersReduced = useReducedMotion()
+
+    // Cursor-driven 3D tilt: springs on rotateX / rotateY
+    const px = useMotionValue(0.5)
+    const py = useMotionValue(0.5)
+    const rotateY = useSpring(useTransform(px, [0, 1], [-13, 13]), { stiffness: 110, damping: 17, mass: 0.7 })
+    const rotateX = useSpring(useTransform(py, [0, 1], [10, -10]), { stiffness: 110, damping: 17, mass: 0.7 })
+    const tilt = finePointer && !prefersReduced
 
     useEffect(() => {
         const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+        const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
         setReduced(mq.matches)
-        const onChange = () => setReduced(mq.matches)
-        mq.addEventListener('change', onChange)
+        setFinePointer(fine.matches)
+        const a = () => setReduced(mq.matches)
+        const b = () => setFinePointer(fine.matches)
+        mq.addEventListener('change', a)
+        fine.addEventListener('change', b)
         return () => {
-            mq.removeEventListener('change', onChange)
+            mq.removeEventListener('change', a)
+            fine.removeEventListener('change', b)
             if (holdTimer.current) clearTimeout(holdTimer.current)
         }
     }, [])
@@ -187,57 +181,70 @@ export default function StudioPreview() {
         tabRefs.current[next]?.focus()
     }
 
+    const onMove = (e: MouseEvent<HTMLDivElement>) => {
+        if (!tilt || !frame.current) return
+        const r = frame.current.getBoundingClientRect()
+        px.set(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)))
+        py.set(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)))
+    }
+    const onLeave = () => {
+        setHover(false)
+        px.set(0.5)
+        py.set(0.5)
+    }
+
     return (
-        <div
-            className="mx-auto w-full max-w-md"
-            onMouseEnter={() => setHover(true)}
-            onMouseLeave={() => setHover(false)}
-            onFocus={() => setHover(true)}
-            onBlur={() => setHover(false)}
-        >
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-[0_24px_60px_-24px_rgba(15,23,42,0.3)] transition-transform duration-300 ease-out hover:[transform:perspective(1100px)_rotateX(1.5deg)_rotateY(-2.5deg)_translateY(-4px)] motion-reduce:transition-none motion-reduce:hover:transform-none">
-                {/* Window chrome */}
-                <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
-                    <div className="flex gap-1.5" aria-hidden="true">
-                        <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-                    </div>
-                    <span className="flex-1 text-center text-[11px] font-medium text-slate-400">Live Studio Preview</span>
-                    <span className="w-9" aria-hidden="true" />
-                </div>
+        <div className="mx-auto w-full max-w-md" onMouseEnter={() => setHover(true)} onMouseMove={onMove} onMouseLeave={onLeave} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
+            <div ref={frame} style={{ perspective: 1200 }}>
+                <motion.div style={tilt ? { rotateX, rotateY, transformStyle: 'preserve-3d' } : undefined} className="relative rounded-2xl">
+                    {/* Frosted glass plane (kept separate: backdrop-filter would flatten the 3D layers above it) */}
+                    <div aria-hidden="true" className="absolute inset-0 rounded-2xl border border-white/15 bg-white/[0.04] shadow-[0_30px_80px_-30px_rgba(59,130,246,0.55)] backdrop-blur-xl" />
 
-                {/* Tabs */}
-                <div role="tablist" aria-label="What we build" onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5 px-4 pt-4">
-                    {TABS.map((t, i) => (
-                        <button
-                            key={t}
-                            ref={(el) => { tabRefs.current[i] = el }}
-                            role="tab"
-                            id={`studio-tab-${i}`}
-                            aria-selected={active === i}
-                            aria-controls="studio-panel"
-                            tabIndex={active === i ? 0 : -1}
-                            onClick={() => select(i)}
-                            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                                active === i ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                            }`}
-                        >
-                            {t}
-                        </button>
-                    ))}
-                </div>
+                    <div className="relative" style={tilt ? { transformStyle: 'preserve-3d' } : undefined}>
+                        {/* Window chrome */}
+                        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3" style={tilt ? z(18) : undefined}>
+                            <div className="flex gap-1.5" aria-hidden="true">
+                                <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                            </div>
+                            <span className="flex-1 text-center text-[11px] font-medium text-slate-400">Live Studio Preview</span>
+                            <span className="w-9" aria-hidden="true" />
+                        </div>
 
-                {/* Panel: fixed height so switching tabs never shifts the layout */}
-                <div id="studio-panel" role="tabpanel" aria-labelledby={`studio-tab-${active}`} className="h-72 overflow-hidden p-4 sm:h-[19rem]">
-                    <div key={active} className="studio-pane h-full">
-                        {active === 0 && <SaasPanel />}
-                        {active === 1 && <WebPanel />}
-                        {active === 2 && <AiPanel />}
+                        {/* Tabs */}
+                        <div role="tablist" aria-label="What we build" onKeyDown={onKeyDown} className="flex flex-wrap gap-1.5 px-4 pt-4" style={tilt ? z(36) : undefined}>
+                            {TABS.map((t, i) => (
+                                <button
+                                    key={t}
+                                    ref={(el) => { tabRefs.current[i] = el }}
+                                    role="tab"
+                                    id={`studio-tab-${i}`}
+                                    aria-selected={active === i}
+                                    aria-controls="studio-panel"
+                                    tabIndex={active === i ? 0 : -1}
+                                    onClick={() => select(i)}
+                                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                                        active === i ? 'bg-white text-slate-900' : 'bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white'
+                                    }`}
+                                >
+                                    {t}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Panel: fixed height so switching tabs never shifts the layout */}
+                        <div id="studio-panel" role="tabpanel" aria-labelledby={`studio-tab-${active}`} className="h-72 overflow-hidden p-4 text-white sm:h-[19rem]" style={tilt ? z(54) : undefined}>
+                            <div key={active} className="studio-pane h-full">
+                                {active === 0 && <SaasPanel />}
+                                {active === 1 && <WebPanel />}
+                                {active === 2 && <AiPanel />}
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </motion.div>
             </div>
-            <p className="mt-3 text-center text-[11px] text-slate-400">Illustrative preview</p>
+            <p className="mt-3 text-center text-[11px] text-slate-500">Illustrative preview</p>
         </div>
     )
 }

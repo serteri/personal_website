@@ -40,11 +40,25 @@ export default function BentoCard({ children, className = '' }: { children: Reac
         >
             {children}
             {!reduce && (
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 transition-opacity duration-300 group-hover/bento:opacity-100"
-                    style={{ background: 'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(37,99,235,0.10), transparent 70%)' }}
-                />
+                <>
+                    {/* Soft interior glow that follows the cursor */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 transition-opacity duration-300 group-hover/bento:opacity-100"
+                        style={{ background: 'radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(96,165,250,0.10), transparent 70%)' }}
+                    />
+                    {/* Crisp 1px spotlight border: a cursor-centred gradient masked down to the border ring */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 rounded-3xl p-px opacity-0 transition-opacity duration-300 group-hover/bento:opacity-100"
+                        style={{
+                            background: 'radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgba(147,197,253,0.95), transparent 70%)',
+                            WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+                            WebkitMaskComposite: 'xor',
+                            mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
+                        }}
+                    />
+                </>
             )}
         </motion.div>
     )

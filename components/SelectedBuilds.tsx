@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
-import Parallax from "./Parallax";
+import ScrollTilt from "./ScrollTilt";
 import BuildPreview, { type PreviewId } from "./BuildPreviews";
 
 type Build = {
@@ -80,7 +80,7 @@ export default function SelectedBuilds() {
     const current = builds[active];
 
     return (
-        <section id="products" className="relative overflow-hidden bg-slate-950 px-4 py-20 text-white scroll-mt-24">
+        <section id="products" className="relative overflow-hidden bg-[#070B19] px-4 py-20 text-white scroll-mt-24">
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[28rem]"
@@ -151,7 +151,7 @@ export default function SelectedBuilds() {
                     </ul>
 
                     <div className="self-start lg:sticky lg:top-28">
-                        <Parallax scale={[0.95, 1, 0.97]}>
+                        <ScrollTilt rotateY={-4}>
                             <div className="relative h-[25rem]">
                                 <AnimatePresence initial={false}>
                                     <motion.div
@@ -166,7 +166,7 @@ export default function SelectedBuilds() {
                                     </motion.div>
                                 </AnimatePresence>
                             </div>
-                        </Parallax>
+                        </ScrollTilt>
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                                 <ProjectLink b={current} />

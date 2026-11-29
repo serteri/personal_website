@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 import Reveal from './Reveal'
-import Parallax from './Parallax'
+import ScrollTilt from './ScrollTilt'
 
 type Mode = 'template' | 'custom'
 
@@ -99,8 +99,18 @@ export default function WebCraftCompare() {
     const custom = mode === 'custom'
 
     return (
-        <section id="web-craft" className="border-t border-slate-200/70 bg-white px-4 py-20 scroll-mt-24">
-            <div className="mx-auto max-w-6xl">
+        <section id="web-craft" className="relative bg-[#F3F5F9] px-4 py-20 scroll-mt-24">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    backgroundImage: "radial-gradient(circle at 1px 1px, rgba(30,64,175,0.16) 1px, transparent 0)",
+                    backgroundSize: "22px 22px",
+                    WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+                    maskImage: "linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)",
+                }}
+            />
+            <div className="relative mx-auto max-w-6xl">
                 <Reveal>
                     <SectionHeader
                         eyebrow="Web design craft"
@@ -109,7 +119,7 @@ export default function WebCraftCompare() {
                     />
                 </Reveal>
 
-                <Parallax scale={[0.97, 1, 0.99]}>
+                <ScrollTilt from={6}>
                     <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 shadow-sm sm:p-8">
                         {/* Toggle */}
                         <div role="tablist" aria-label="Compare site types" className="relative mx-auto flex w-full max-w-md rounded-full bg-slate-200/70 p-1">
@@ -186,7 +196,7 @@ export default function WebCraftCompare() {
                             </div>
                         </div>
                     </div>
-                </Parallax>
+                </ScrollTilt>
             </div>
         </section>
     )

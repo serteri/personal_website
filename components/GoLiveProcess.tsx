@@ -1,4 +1,8 @@
+'use client'
+
+import { useRef, useState } from "react";
 import Link from "next/link";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
 
@@ -29,21 +33,39 @@ const steps = [
     },
 ];
 
+const dot = (on: boolean) => `h-3 w-3 shrink-0 rounded-full transition-colors duration-500 ${on ? "bg-blue-600 ring-4 ring-blue-100" : "bg-slate-300 ring-4 ring-slate-100"}`;
+
 export default function GoLiveProcess() {
+    const listRef = useRef<HTMLOListElement>(null);
+    const reduce = useReducedMotion();
+    // Scroll-linked progress: the line draws from 01 to 04 as the list scrolls through the viewport.
+    const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 75%", "end 55%"] });
+    const [reached, setReached] = useState(0); // index of the last step the line has reached
+    useMotionValueEvent(scrollYProgress, "change", (v) => setReached(Math.min(steps.length - 1, Math.floor(v * (steps.length - 1) + 0.02))));
+    const fill = reduce ? 1 : scrollYProgress;
+    const isOn = (i: number) => reduce || i <= reached;
+
     return (
-        <section id="process" className="border-t border-slate-200/70 bg-slate-50/70 px-4 py-20 scroll-mt-24">
+        <section id="process" className="bg-[#F8FAFC] px-4 py-20 scroll-mt-24">
             <div className="mx-auto max-w-6xl">
                 <Reveal>
                     <SectionHeader eyebrow="How it works" title="From first call to live in 7 days" description="No long project. A short, clear process with a person you can ring." />
                 </Reveal>
-                <ol className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+                <ol ref={listRef} className="relative grid gap-8 pl-8 md:grid-cols-2 md:pl-0 lg:grid-cols-4 lg:gap-6">
+                    {/* Progress line: vertical on mobile, horizontal on desktop */}
+                    <div aria-hidden="true" className="absolute bottom-6 left-[5px] top-9 w-px bg-slate-200 md:hidden">
+                        <motion.div className="h-full w-full origin-top bg-blue-600" style={{ scaleY: fill }} />
+                    </div>
+                    <div aria-hidden="true" className="absolute left-1.5 top-1.5 hidden h-px w-[calc(75%+18px)] bg-slate-200 lg:block">
+                        <motion.div className="h-0.5 w-full origin-left -translate-y-px bg-blue-600" style={{ scaleX: fill }} />
+                    </div>
+
                     {steps.map((s, i) => (
-                        <li key={s.n}>
+                        <li key={s.n} className="relative">
+                            <span aria-hidden="true" className={`absolute -left-8 top-9 md:hidden ${dot(isOn(i))}`} />
                             <Reveal delay={i * 100} className="h-full">
-                                {/* Timeline node + connector (desktop only) */}
-                                <div className="mb-4 hidden items-center lg:flex" aria-hidden="true">
-                                    <span className="h-3 w-3 shrink-0 rounded-full bg-blue-600 ring-4 ring-blue-100" />
-                                    {i < steps.length - 1 && <span className="ml-2 h-px flex-1 bg-gradient-to-r from-slate-300 to-slate-200" />}
+                                <div className={`mb-4 hidden lg:block`} aria-hidden="true">
+                                    <span className={`relative z-10 block ${dot(isOn(i))}`} />
                                 </div>
                                 <div className="flex h-full flex-col rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
                                     <div className="flex items-end justify-between">

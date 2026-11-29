@@ -13,8 +13,8 @@ function Row({ hidden = false }: { hidden?: boolean }) {
     return (
         <ul className={`flex shrink-0 items-center ${hidden ? 'marquee-dup' : ''}`} aria-hidden={hidden || undefined}>
             {ITEMS.map((t) => (
-                <li key={t} className="flex items-center whitespace-nowrap text-sm font-medium tracking-wide text-slate-500">
-                    <span className="mx-6 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500/70" aria-hidden="true" />
+                <li key={t} className="flex items-center whitespace-nowrap text-sm font-medium tracking-wide text-slate-400">
+                    <span className="mx-6 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400/70" aria-hidden="true" />
                     {t}
                 </li>
             ))}
@@ -24,7 +24,7 @@ function Row({ hidden = false }: { hidden?: boolean }) {
 
 export default function CapabilityMarquee() {
     return (
-        <section aria-label="Our capabilities" className="marquee border-y border-slate-200/80 bg-white py-4">
+        <section aria-label="Our capabilities" className="marquee border-y border-white/10 bg-[#060913] py-4">
             <div className="marquee-mask overflow-hidden">
                 <div className="marquee-track flex w-max">
                     <Row />

@@ -153,3 +153,16 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .hero-rise { animation: none; }
 }
+
+/* Final CTA border beam: slow rotating conic highlight behind a 1px ring */
+@keyframes beam-rotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.beam-spin {
+  background: conic-gradient(from 0deg, rgba(148,163,184,0.18) 0deg, rgba(148,163,184,0.18) 250deg, rgba(96,165,250,0.95) 320deg, rgba(148,163,184,0.18) 360deg);
+  animation: beam-rotate 9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam-spin { animation: none; }
+}
