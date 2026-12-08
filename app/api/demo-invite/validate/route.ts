@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     const state = inviteState(invite);
     // Used-up links still get a friendly "what next" screen (book a call / callback) instead of a dead end.
     if (state === 'exhausted') {
-        return NextResponse.json({ valid: false, exhausted: true, businessName: invite.businessName, contactName: invite.contactName?.split(' ')[0] ?? null, maxCalls: invite.maxCalls });
+        return NextResponse.json({ valid: false, exhausted: true, businessName: invite.businessName, industry: invite.industry, contactName: invite.contactName?.split(' ')[0] ?? null, maxCalls: invite.maxCalls });
     }
     if (state !== 'ok') return NextResponse.json({ valid: false });
 
@@ -53,6 +53,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
         valid: true,
         businessName: invite.businessName,
+        industry: invite.industry,
         contactName: invite.contactName?.split(' ')[0] ?? null,
         callsRemaining: invite.maxCalls - invite.callsUsed,
         maxCalls: invite.maxCalls,

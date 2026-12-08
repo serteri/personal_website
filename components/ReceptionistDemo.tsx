@@ -8,6 +8,7 @@ import type { RetellWebClient } from "retell-client-js-sdk";
 import SectionHeader from "./SectionHeader";
 import { services } from "@/lib/services";
 import { brisbaneToday, isBookableDay } from "@/lib/slots";
+import { getIndustry } from "@/lib/voice-demo-industries";
 import DemoFollowUp from "./DemoFollowUp";
 
 const MAX_USER_MESSAGES = 12;
@@ -509,8 +510,8 @@ type InviteInfo =
     | { status: "checking" }
     | { status: "none" }
     | { status: "invalid" }
-    | { status: "exhausted"; contactName: string | null }
-    | { status: "valid"; businessName: string; contactName: string | null; remaining: number; max: number };
+    | { status: "exhausted"; contactName: string | null; industry: string | null }
+    | { status: "valid"; businessName: string; industry: string | null; contactName: string | null; remaining: number; max: number };
 
 function DemoRequestForm({ invalid }: { invalid: boolean }) {
     const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -632,9 +633,9 @@ function VoiceTab() {
                 if (cancelled) return;
                 setInvite(
                     d.valid && d.callsRemaining > 0
-                        ? { status: "valid", businessName: d.businessName, contactName: d.contactName ?? null, remaining: d.callsRemaining, max: d.maxCalls }
+                        ? { status: "valid", businessName: d.businessName, industry: d.industry ?? null, contactName: d.contactName ?? null, remaining: d.callsRemaining, max: d.maxCalls }
                         : d.exhausted
-                          ? { status: "exhausted", contactName: d.contactName ?? null }
+                          ? { status: "exhausted", contactName: d.contactName ?? null, industry: d.industry ?? null }
                           : { status: "invalid" }
                 );
             })
@@ -754,8 +755,11 @@ function VoiceTab() {
     }
 
     const active = state !== "idle";
+    // Persona, fictional business and sample prompt come from the invite's industry (plumbing for legacy / no invite)
+    const industry = getIndustry(invite.status === "valid" || invite.status === "exhausted" ? invite.industry : null);
+    const agent = industry.agentName;
     const statusLabel =
-        state === "connecting" ? "Connecting to Sam..." : state === "listening" ? "Listening..." : state === "speaking" ? "Sam is speaking..." : "";
+        state === "connecting" ? `Connecting to ${agent}...` : state === "listening" ? "Listening..." : state === "speaking" ? `${agent} is speaking...` : "";
     const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
     const ss = String(seconds % 60).padStart(2, "0");
     const canCall = invite.status === "valid" && (invite.remaining > 0 || active);
@@ -771,9 +775,9 @@ function VoiceTab() {
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Live voice demo</span>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Fictional business</span>
             </div>
-            <h3 className="mt-4 text-center text-xl font-semibold text-slate-900 sm:text-2xl">Live Voice Demo — Brisbane Flow Plumbing (Sam)</h3>
+            <h3 className="mt-4 text-center text-xl font-semibold text-slate-900 sm:text-2xl">Live Voice Demo — {industry.fictionalBusiness} ({agent})</h3>
             <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-slate-600">
-                Talk live with Sam (max 3 min). Try reporting a burst pipe in Newstead or asking about after-hours availability.
+                Talk live with {agent} (max 3 min). {industry.promptHint}
             </p>
 
             {invite.status === "checking" && <p className="mt-8 text-center text-sm text-slate-500">Checking your demo link…</p>}
@@ -830,7 +834,7 @@ function VoiceTab() {
                                 className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
                             >
                                 <Phone className="h-4 w-4" aria-hidden="true" />
-                                {completedCall ? "Call Sam Again" : "Start Voice Call"}
+                                {completedCall ? `Call ${agent} Again` : "Start Voice Call"}
                             </button>
                         )}
                     </div>
@@ -865,7 +869,7 @@ function VoiceTab() {
                     {error}
                 </p>
             )}
-            <p className="mt-4 text-center text-xs text-slate-500">Sam is an AI. Calls use your browser microphone and aren&apos;t connected to a real phone line.</p>
+            <p className="mt-4 text-center text-xs text-slate-500">{agent} is an AI. Calls use your browser microphone and aren&apos;t connected to a real phone line.</p>
         </div>
     );
 }

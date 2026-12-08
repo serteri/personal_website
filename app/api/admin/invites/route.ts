@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { inviteLink, isAdmin, newInviteToken } from '@/lib/demoInvites';
+import { DEFAULT_INDUSTRY, INDUSTRY_KEYS } from '@/lib/voice-demo-industries';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,7 @@ const bodySchema = z.object({
     email: z.string().trim().toLowerCase().email().max(254),
     phone: z.string().trim().max(30).optional().or(z.literal('')),
     notes: z.string().trim().max(500).optional().or(z.literal('')),
+    industry: z.enum(INDUSTRY_KEYS).default(DEFAULT_INDUSTRY),
     maxCalls: z.coerce.number().int().min(1).max(20).default(3),
     expiresInDays: z.coerce.number().int().min(1).max(90).default(14),
 });
@@ -34,6 +36,7 @@ export async function POST(req: Request) {
             phone: body.phone || null,
             notes: body.notes || null,
             source: 'outbound_email',
+            industry: body.industry,
             maxCalls: body.maxCalls,
             expiresAt: new Date(Date.now() + body.expiresInDays * 24 * 60 * 60 * 1000),
         },

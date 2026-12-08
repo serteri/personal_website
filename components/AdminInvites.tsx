@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { DEFAULT_INDUSTRY, INDUSTRIES, INDUSTRY_KEYS } from "@/lib/voice-demo-industries";
 
 const input =
     "w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600";
@@ -110,6 +111,16 @@ export function CreateInviteForm() {
                 <div>
                     <label htmlFor="i-contact" className="mb-1 block text-xs font-semibold text-slate-600">Contact name</label>
                     <input id="i-contact" name="contactName" maxLength={100} className={input} />
+                </div>
+                <div className="sm:col-span-2">
+                    <label htmlFor="i-industry" className="mb-1 block text-xs font-semibold text-slate-600">Industry (which demo agent they hear)</label>
+                    <select id="i-industry" name="industry" defaultValue={DEFAULT_INDUSTRY} className={input}>
+                        {INDUSTRY_KEYS.map((k) => (
+                            <option key={k} value={k}>
+                                {INDUSTRIES[k].label} — {INDUSTRIES[k].fictionalBusiness} ({INDUSTRIES[k].agentName})
+                            </option>
+                        ))}
+                    </select>
                 </div>
                 <div className="sm:col-span-2">
                     <label htmlFor="i-email" className="mb-1 block text-xs font-semibold text-slate-600">Email</label>

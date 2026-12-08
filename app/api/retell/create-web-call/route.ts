@@ -4,6 +4,7 @@ import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { createRateLimiter, clientIp } from '@/lib/rateLimit';
 import { ALERT_EMAIL, escapeHtml, inviteState, sendMail } from '@/lib/demoInvites';
+import { getIndustry, resolveAgentId } from '@/lib/voice-demo-industries';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -16,9 +17,8 @@ export async function POST(req: Request) {
     if (isLimited(clientIp(req))) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
 
     const apiKey = process.env.RETELL_API_KEY?.trim();
-    const agentId = process.env.RETELL_PLUMBING_AGENT_ID?.trim();
-    if (!apiKey || !agentId) {
-        console.error('Voice demo misconfigured', { hasApiKey: Boolean(apiKey), hasAgentId: Boolean(agentId) });
+    if (!apiKey) {
+        console.error('Voice demo misconfigured: RETELL_API_KEY missing');
         return NextResponse.json({ error: 'Voice demo is not configured on the server.' }, { status: 500 });
     }
 
@@ -31,6 +31,15 @@ export async function POST(req: Request) {
 
     const invite = await prisma.demoInvite.findUnique({ where: { token } });
     if (!invite || inviteState(invite) !== 'ok') return NextResponse.json(FORBIDDEN, { status: 403 });
+
+    // Industry-specific agent (falls back to the default Retell agent). Checked before a call is reserved.
+    // Legacy invites (industry 'plumbing') resolve exactly as before.
+    const industry = getIndustry(invite.industry);
+    const agentId = resolveAgentId(invite.industry);
+    if (!agentId) {
+        console.error('Voice demo misconfigured: no Retell agent ID', { industry: industry.key, envVar: industry.agentEnvVar });
+        return NextResponse.json({ error: 'Voice demo is not configured on the server.' }, { status: 500 });
+    }
 
     // Reserve one call atomically (two concurrent requests can't both take the last call)
     const reserved = await prisma.demoInvite.updateMany({
@@ -51,7 +60,11 @@ export async function POST(req: Request) {
             headers: { 'content-type': 'application/json', Authorization: `Bearer ${apiKey}` },
             body: JSON.stringify({
                 agent_id: agentId,
-                metadata: { invite_token: invite.token, business_name: invite.businessName },
+                metadata: { invite_token: invite.token, business_name: invite.businessName, industry: industry.key },
+                retell_llm_dynamic_variables: {
+                    business_name: invite.businessName || industry.fictionalBusiness,
+                    industry: industry.label,
+                },
             }),
             signal: controller.signal,
         });
@@ -74,6 +87,7 @@ export async function POST(req: Request) {
                 html: `<p><strong>${escapeHtml(invite.businessName)}</strong> started a live voice demo call.</p>
 <ul>
 <li><strong>Contact:</strong> ${escapeHtml(invite.contactName ?? '-')} (${escapeHtml(invite.email)})</li>
+<li><strong>Industry:</strong> ${escapeHtml(industry.label)}</li>
 <li><strong>Call:</strong> #${callNumber} of ${invite.maxCalls}</li>
 <li><strong>Retell call ID:</strong> ${escapeHtml(String(data.call_id ?? '-'))}</li>
 </ul>`,

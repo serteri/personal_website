@@ -170,6 +170,7 @@ model DemoInvite {
   phone        String?
   notes        String?
   source       String    @default("outbound_email") // "outbound_email" | "inbound_form"
+  industry     String    @default("plumbing") // "plumbing" | "dental" | "hvac" | "general" (lib/voice-demo-industries.ts)
   maxCalls     Int       @default(3)
   callsUsed    Int       @default(0)
   openedAt     DateTime?

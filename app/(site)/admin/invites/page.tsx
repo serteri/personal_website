@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { inviteLink, isAdmin } from "@/lib/demoInvites";
+import { getIndustry } from "@/lib/voice-demo-industries";
 import { AdminLogout, CallsCell, CreateInviteForm, InviteActions } from "@/components/AdminInvites";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +68,7 @@ export default async function InvitesPage() {
                           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                             {i.source === "inbound_form" ? "Inbound" : "Outbound"}
                           </span>
+                          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">{getIndustry(i.industry).label}</span>
                           <span
                             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                               status === "Called" ? "bg-emerald-50 text-emerald-700" : status === "Opened" ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-600"
