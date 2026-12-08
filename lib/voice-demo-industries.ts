@@ -11,7 +11,7 @@ export interface IndustryConfig {
     agentName: string
     promptHint: string
     /** Env var holding this industry's Retell agent ID (optional: falls back to the default agent). */
-    agentEnvVar: string
+    envVar: string
 }
 
 export const DEFAULT_INDUSTRY: IndustryKey = 'plumbing'
@@ -26,7 +26,7 @@ export const INDUSTRIES: Record<IndustryKey, IndustryConfig> = {
         fictionalBusiness: 'Brisbane Flow Plumbing',
         agentName: 'Sam',
         promptHint: 'Try reporting a burst pipe in Newstead or asking about after-hours availability.',
-        agentEnvVar: 'RETELL_AGENT_ID_PLUMBING',
+        envVar: 'RETELL_AGENT_ID_PLUMBING',
     },
     dental: {
         key: 'dental',
@@ -34,15 +34,15 @@ export const INDUSTRIES: Record<IndustryKey, IndustryConfig> = {
         fictionalBusiness: 'Albion Smile Dental',
         agentName: 'Chloe',
         promptHint: 'Try booking a routine check-up, asking about private health funds, or reporting an urgent toothache.',
-        agentEnvVar: 'RETELL_AGENT_ID_DENTAL',
+        envVar: 'RETELL_AGENT_ID_DENTAL',
     },
     hvac: {
         key: 'hvac',
         label: 'HVAC / Electrical',
         fictionalBusiness: 'Brisbane Air & Electrical',
         agentName: 'Sam',
-        promptHint: 'Try reporting an AC breakdown during a heatwave or requesting a quote.',
-        agentEnvVar: 'RETELL_AGENT_ID_HVAC',
+        promptHint: 'Try reporting an AC breakdown during a heatwave, a tripping safety switch, or requesting a quote.',
+        envVar: 'RETELL_AGENT_ID_HVAC',
     },
     general: {
         key: 'general',
@@ -50,7 +50,7 @@ export const INDUSTRIES: Record<IndustryKey, IndustryConfig> = {
         fictionalBusiness: 'Brisbane Local Services',
         agentName: 'Alex',
         promptHint: 'Try asking about opening hours, booking an appointment, or requesting a callback.',
-        agentEnvVar: 'RETELL_AGENT_ID_GENERAL',
+        envVar: 'RETELL_AGENT_ID_GENERAL',
     },
 }
 
@@ -63,8 +63,19 @@ export function getIndustry(key?: string | null): IndustryConfig {
     return isIndustryKey(key) ? INDUSTRIES[key] : INDUSTRIES[DEFAULT_INDUSTRY]
 }
 
-/** Server-only: the Retell agent for an industry (its own env var, else the default agent). Undefined if neither is set. */
+const warned = new Set<string>()
+
+/**
+ * Server-only: the Retell agent for an industry (its own env var, else the default agent). Undefined if neither is set.
+ * In development, warns once when a non-default industry is using the fallback because its own env var is unset.
+ */
 export function resolveAgentId(key?: string | null): string | undefined {
     const cfg = getIndustry(key)
-    return process.env[cfg.agentEnvVar]?.trim() || process.env[DEFAULT_AGENT_ENV_VAR]?.trim() || undefined
+    const own = process.env[cfg.envVar]?.trim()
+    if (own) return own
+    if (cfg.key !== DEFAULT_INDUSTRY && process.env.NODE_ENV !== 'production' && !warned.has(cfg.key)) {
+        warned.add(cfg.key)
+        console.warn(`[voice-demo] ${cfg.envVar} is not set: "${cfg.label}" invites will use the default agent (${DEFAULT_AGENT_ENV_VAR}).`)
+    }
+    return process.env[DEFAULT_AGENT_ENV_VAR]?.trim() || undefined
 }

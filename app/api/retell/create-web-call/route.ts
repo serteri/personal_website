@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const industry = getIndustry(invite.industry);
     const agentId = resolveAgentId(invite.industry);
     if (!agentId) {
-        console.error('Voice demo misconfigured: no Retell agent ID', { industry: industry.key, envVar: industry.agentEnvVar });
+        console.error('Voice demo misconfigured: no Retell agent ID', { industry: industry.key, envVar: industry.envVar });
         return NextResponse.json({ error: 'Voice demo is not configured on the server.' }, { status: 500 });
     }
 
