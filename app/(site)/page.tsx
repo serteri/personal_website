@@ -9,6 +9,7 @@ import GoLiveProcess from "@/components/GoLiveProcess";
 import StudioPreview from "@/components/StudioPreview";
 import CapabilityMarquee from "@/components/CapabilityMarquee";
 import FloatingCard from "@/components/FloatingCard";
+import AiReceptionistSpotlight from "@/components/AiReceptionistSpotlight";
 import Parallax from "@/components/Parallax";
 import HeroCanvas from "@/components/HeroCanvas";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -60,6 +61,21 @@ export default function Home() {
           />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 md:py-28 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
             <div className="text-center lg:text-left">
+              <div className="hero-rise mb-6 flex justify-center lg:justify-start">
+                <Link
+                  href="/ai-receptionist"
+                  className="group inline-flex max-w-full items-center gap-3 rounded-full border border-white/15 bg-white/5 py-1.5 pl-1.5 pr-4 text-left text-xs text-slate-200 backdrop-blur transition-all hover:border-blue-400/50 hover:bg-white/10 sm:text-sm"
+                >
+                  <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-blue-400/40 bg-blue-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-200">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400 motion-reduce:animate-none" aria-hidden="true" />
+                    Live demo
+                  </span>
+                  <span className="min-w-0">
+                    24/7 AI Receptionist for Brisbane Tradies &amp; Clinics — Test Sam or Chloe Live{" "}
+                    <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>
+                  </span>
+                </Link>
+              </div>
               <h1 className="text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl">
                 {headline.map((line, i) => (
                   <span key={line} className="block overflow-hidden pb-1">
@@ -116,6 +132,8 @@ export default function Home() {
         </section>
 
         <CapabilityMarquee />
+
+        <AiReceptionistSpotlight />
 
         <WhatWeDo />
 

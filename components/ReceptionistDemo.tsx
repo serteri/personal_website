@@ -859,6 +859,12 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
     const [invite, setInvite] = useState<InviteInfo>({ status: "checking" });
     const tokenRef = useRef<string | null>(null);
 
+    // Deep links from the homepage: /ai-receptionist?industry=dental#demo preselects that persona
+    useEffect(() => {
+        const k = new URLSearchParams(window.location.search).get("industry");
+        if (k && (INDUSTRY_KEYS as string[]).includes(k)) setPickedIndustry(k as Industry);
+    }, []);
+
     // Validate ?invite=TOKEN once (server marks first open + notifies us). An invite locks the console to its industry.
     useEffect(() => {
         const token = new URLSearchParams(window.location.search).get("invite");

@@ -34,9 +34,23 @@ export default function MobileNav({ isOpen, closeMenu, dark = false }: MobileNav
                             <li key={l.href}>
                                 <Link
                                     href={l.href}
-                                    className={`block py-3 text-base ${dark ? 'hover:text-blue-300' : 'hover:text-blue-600'} ${'highlight' in l && l.highlight ? `font-semibold ${dark ? 'text-blue-300' : 'text-blue-600'}` : 'font-medium'}`}
+                                    className={
+                                        'highlight' in l && l.highlight
+                                            ? `inline-flex items-center gap-2.5 rounded-full border px-6 py-3 text-base font-semibold ${
+                                                  dark
+                                                      ? 'border-blue-400/40 bg-blue-500/10 text-white shadow-[0_0_22px_-4px_rgba(96,165,250,0.55)]'
+                                                      : 'border-blue-500/30 bg-blue-50 text-blue-700'
+                                              }`
+                                            : `block py-3 text-base font-medium ${dark ? 'hover:text-blue-300' : 'hover:text-blue-600'}`
+                                    }
                                     onClick={closeMenu}
                                 >
+                                    {'highlight' in l && l.highlight && (
+                                        <span className="relative flex h-2 w-2" aria-hidden="true">
+                                            <span className="absolute inline-flex h-full w-full animate-pulse rounded-full bg-emerald-400 opacity-70 motion-reduce:animate-none" />
+                                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                                        </span>
+                                    )}
                                     {l.label}
                                 </Link>
                             </li>

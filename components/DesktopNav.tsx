@@ -13,13 +13,19 @@ export default function DesktopNav({ dark = false }: { dark?: boolean }) {
                         className={
                             'highlight' in l && l.highlight
                                 ? dark
-                                    ? 'rounded-full bg-blue-500/15 px-3.5 py-1.5 text-sm font-semibold text-blue-300 transition-colors hover:bg-blue-500/25'
-                                    : 'rounded-full bg-blue-50 px-3.5 py-1.5 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100'
+                                    ? 'inline-flex items-center gap-2 rounded-full border border-blue-400/40 bg-blue-500/10 px-3.5 py-1.5 text-sm font-semibold text-white shadow-[0_0_22px_-4px_rgba(96,165,250,0.55)] transition-all hover:bg-blue-500/20 hover:shadow-[0_0_28px_-2px_rgba(96,165,250,0.7)]'
+                                    : 'inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-50 px-3.5 py-1.5 text-sm font-semibold text-blue-700 shadow-[0_0_18px_-6px_rgba(37,99,235,0.45)] transition-colors hover:bg-blue-100'
                                 : dark
                                   ? 'text-sm font-medium text-slate-300 hover:text-white transition-colors'
                                   : 'text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors'
                         }
                     >
+                        {'highlight' in l && l.highlight && (
+                            <span className="relative flex h-2 w-2" aria-hidden="true">
+                                <span className="absolute inline-flex h-full w-full animate-pulse rounded-full bg-emerald-400 opacity-70 motion-reduce:animate-none" />
+                                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                            </span>
+                        )}
                         {l.label}
                     </Link>
                 </li>
