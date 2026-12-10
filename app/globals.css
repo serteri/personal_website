@@ -192,3 +192,8 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .aurora-a, .aurora-b, .aurora-c { animation: none; }
 }
+
+/* Reduced motion: scroll-entrance blocks are simply visible (no hidden pre-hydration state) */
+@media (prefers-reduced-motion: reduce) {
+  [data-rise] { opacity: 1 !important; transform: none !important; }
+}

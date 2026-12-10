@@ -12,8 +12,9 @@ import MobileNav from './MobileNav';
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    // The homepage opens on a dark hero, so the bar becomes dark glass there; inner pages keep the light bar.
-    const dark = usePathname() === '/';
+    // The homepage and /ai-receptionist open on a dark hero, so the bar becomes dark glass there; inner pages keep the light bar.
+    const pathname = usePathname();
+    const dark = pathname === '/' || pathname === '/ai-receptionist';
     
     // Küçülme ve gizlenme state'leri
     const [isShrunk, setIsShrunk] = useState(false);

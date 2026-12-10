@@ -8,12 +8,11 @@ import type { RetellWebClient } from "retell-client-js-sdk";
 import SectionHeader from "./SectionHeader";
 import { services } from "@/lib/services";
 import { brisbaneToday, isBookableDay } from "@/lib/slots";
-import { getIndustry } from "@/lib/voice-demo-industries";
+import { DEFAULT_INDUSTRY, INDUSTRIES as VOICE_INDUSTRIES, INDUSTRY_KEYS, getIndustry, type IndustryKey } from "@/lib/voice-demo-industries";
 import DemoFollowUp from "./DemoFollowUp";
 
 const MAX_USER_MESSAGES = 12;
 const SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
-const QUICK_PROMPTS = ["I need an MVP built", "My Lovable app is stuck", "Book a 15-min call"];
 
 type ApiReply = {
     reply: string;
@@ -31,16 +30,16 @@ function ServiceCard({ slug }: { slug: string }) {
     return (
         <Link
             href={`/services/${s.slug}`}
-            className="group mt-2 block max-w-sm rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+            className="group mt-2 block max-w-sm rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
         >
             <div className="flex items-center justify-between">
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-700">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-300">
                     {s.scope}
                 </span>
-                <span className="text-xs font-medium text-slate-500 transition-colors group-hover:text-blue-600">View ↗</span>
+                <span className="text-xs font-medium text-slate-400 transition-colors group-hover:text-blue-600">View ↗</span>
             </div>
-            <p className="mt-2 text-sm font-semibold text-slate-900">{s.title}</p>
-            <p className="mt-1 text-xs text-slate-600">{s.description}</p>
+            <p className="mt-2 text-sm font-semibold text-slate-100">{s.title}</p>
+            <p className="mt-1 text-xs text-slate-400">{s.description}</p>
         </Link>
     );
 }
@@ -88,9 +87,9 @@ function BookingPicker() {
 
     if (status === "error") {
         return (
-            <div className="mt-2 max-w-sm rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-                <p className="text-sm text-slate-700">I can&apos;t load live availability right now. The booking page has the full calendar.</p>
-                <Link href="/booking" className="mt-3 inline-flex rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
+            <div className="mt-2 max-w-sm rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm">
+                <p className="text-sm text-slate-300">I can&apos;t load live availability right now. The booking page has the full calendar.</p>
+                <Link href="/booking" className="mt-3 inline-flex rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900">
                     Open booking page
                 </Link>
             </div>
@@ -98,8 +97,8 @@ function BookingPicker() {
     }
 
     return (
-        <div className="mt-2 max-w-sm rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Pick a time for a 20-min call (Mon–Fri, Brisbane time)</p>
+        <div className="mt-2 max-w-sm rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Pick a time for a 20-min call (Mon–Fri, Brisbane time)</p>
             {(
                 <>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -110,8 +109,8 @@ function BookingPicker() {
                                 aria-pressed={day === d.value}
                                 className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                                     day === d.value
-                                        ? "border-slate-900 bg-slate-900 text-white"
-                                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+                                        ? "border-white bg-white/[0.05] text-slate-900"
+                                        : "border-white/10 bg-white/[0.05] text-slate-300 hover:border-white/30"
                                 }`}
                             >
                                 {d.label}
@@ -120,20 +119,20 @@ function BookingPicker() {
                     </div>
                     {day && (
                         <div className="mt-3 grid grid-cols-5 gap-2">
-                            {status === "loading" && <p className="col-span-5 text-sm text-slate-500">Loading times…</p>}
-                            {status === "ok" && free.length === 0 && <p className="col-span-5 text-sm text-slate-500">No free slots that day.</p>}
+                            {status === "loading" && <p className="col-span-5 text-sm text-slate-400">Loading times…</p>}
+                            {status === "ok" && free.length === 0 && <p className="col-span-5 text-sm text-slate-400">No free slots that day.</p>}
                             {free.map((t) => (
                                 <button
                                     key={t}
                                     onClick={() => router.push(`/booking?date=${day}&time=${t}`)}
-                                    className="rounded-lg border border-slate-200 bg-white py-1.5 font-mono text-xs text-slate-800 transition-colors hover:border-blue-600 hover:text-blue-600"
+                                    className="rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300"
                                 >
                                     {t}
                                 </button>
                             ))}
                         </div>
                     )}
-                    <p className="mt-3 text-[11px] text-slate-500">
+                    <p className="mt-3 text-[11px] text-slate-400">
                         You&apos;ll confirm your details on the booking page, which also has every 20-minute time.
                     </p>
                 </>
@@ -144,38 +143,38 @@ function BookingPicker() {
 
 /* ---------- industry demo configs ---------- */
 
-type Industry = "altiqdesign" | "dental" | "plumbing";
+type Industry = IndustryKey;
 type LeadSummary = { urgency: string; issue: string; nextStep: string };
 
-const INDUSTRIES: Record<
-    Industry,
-    { tab: string; business: string; agent: string; demo: boolean; intro: string; prompts: string[] }
-> = {
-    altiqdesign: {
-        tab: "ALTIQDESIGN (Studio)",
-        business: "ALTIQDESIGN",
-        agent: "Alex",
-        demo: false,
-        intro: "Hi, I'm Alex, the AI receptionist for ALTIQDESIGN. What are you looking to build or fix?",
-        prompts: QUICK_PROMPTS,
-    },
-    dental: {
-        tab: "Dental Clinic (Demo)",
-        business: "Albion Dental Care",
-        agent: "Mia",
-        demo: true,
-        intro: "Hi, I'm Mia, the AI receptionist for Albion Dental Care. How can I help you today?",
-        prompts: ["I have a sharp toothache", "Do you accept Bupa/Medibank?", "Book a check-up"],
-    },
+// Chat personas share business name + agent with the voice demo (lib/voice-demo-industries); only the intro and chips are chat-specific.
+const CHAT_COPY: Record<Industry, { intro: string; prompts: string[] }> = {
     plumbing: {
-        tab: "Plumbing / Tradie (Demo)",
-        business: "Brisbane Flow Plumbing",
-        agent: "Sam",
-        demo: true,
         intro: "G'day, I'm Sam, the AI receptionist for Brisbane Flow Plumbing. What's going on?",
         prompts: ["Burst pipe under my sink!", "Do you service 4010 Albion?", "Need a hot water quote"],
     },
+    dental: {
+        intro: "Hi, I'm Chloe, the AI receptionist for Albion Smile Dental. How can I help you today?",
+        prompts: ["I have a sharp toothache", "Do you accept Bupa/Medibank?", "Book a check-up"],
+    },
+    hvac: {
+        intro: "G'day, I'm Sam, the AI receptionist for Brisbane Air & Electrical. What's happening?",
+        prompts: ["My AC died in this heat", "Safety switch keeps tripping", "Quote for a split system"],
+    },
+    general: {
+        intro: "Hi, I'm Alex, the AI receptionist for Brisbane Local Services. How can I help?",
+        prompts: ["What are your opening hours?", "Book an appointment", "Can I get a callback?"],
+    },
 };
+
+const INDUSTRIES: Record<Industry, { tab: string; business: string; agent: string; demo: boolean; intro: string; prompts: string[] }> = Object.fromEntries(
+    INDUSTRY_KEYS.map((k) => [
+        k,
+        { tab: VOICE_INDUSTRIES[k].label, business: VOICE_INDUSTRIES[k].fictionalBusiness, agent: VOICE_INDUSTRIES[k].agentName, demo: true, ...CHAT_COPY[k] },
+    ])
+) as Record<Industry, { tab: string; business: string; agent: string; demo: boolean; intro: string; prompts: string[] }>;
+
+/** Short labels for the console's industry pills. */
+const PILL_LABEL: Record<Industry, string> = { plumbing: "Plumbing", dental: "Dental Clinic", hvac: "HVAC / Electrical", general: "General" };
 
 type Handoff = { when: string; summary: LeadSummary | null };
 
@@ -191,10 +190,10 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
     };
 
     return (
-        <div className="mt-2 max-w-md rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+        <div className="mt-2 max-w-md rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm">
             <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Pick a time</p>
-                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Pick a time</p>
+                <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
                     Demo slot picker
                 </span>
             </div>
@@ -206,7 +205,7 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                         onClick={() => setDay(d.value)}
                         aria-pressed={day === d.value}
                         className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                            day === d.value ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+                            day === d.value ? "border-white bg-white/[0.05] text-slate-900" : "border-white/10 bg-white/[0.05] text-slate-300 hover:border-white/30"
                         }`}
                     >
                         {d.label}
@@ -224,14 +223,14 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                                 const label = days.find((d) => d.value === day)?.label ?? day;
                                 onPick({ when: `${label} · ${t}`, summary });
                             }}
-                            className="rounded-lg border border-slate-200 bg-white py-1.5 font-mono text-xs text-slate-800 transition-colors hover:border-blue-600 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {t}
                         </button>
                     ))}
                 </div>
             )}
-            <p className="mt-3 text-[11px] text-slate-500">Demo only. Nothing is saved or booked.</p>
+            <p className="mt-3 text-[11px] text-slate-400">Demo only. Nothing is saved or booked.</p>
         </div>
     );
 }
@@ -243,19 +242,19 @@ function HandoffCard({ h }: { h: Handoff }) {
         ["Selected time", h.when],
     ];
     return (
-        <div className="mt-2 max-w-md rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">What the Business Owner Receives (Auto-Handoff)</p>
+        <div className="mt-2 max-w-md rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">What the Business Owner Receives (Auto-Handoff)</p>
             <dl className="mt-3 space-y-2">
                 {rows.map(([k, v]) => (
                     <div key={k} className="flex gap-3 text-sm">
-                        <dt className="w-28 shrink-0 text-slate-500">{k}</dt>
-                        <dd className="font-medium text-slate-900">{v}</dd>
+                        <dt className="w-28 shrink-0 text-slate-400">{k}</dt>
+                        <dd className="font-medium text-slate-100">{v}</dd>
                     </div>
                 ))}
                 {h.summary?.nextStep && (
                     <div className="flex gap-3 text-sm">
-                        <dt className="w-28 shrink-0 text-slate-500">Next step</dt>
-                        <dd className="font-medium text-slate-900">{h.summary.nextStep}</dd>
+                        <dt className="w-28 shrink-0 text-slate-400">Next step</dt>
+                        <dd className="font-medium text-slate-100">{h.summary.nextStep}</dd>
                     </div>
                 )}
             </dl>
@@ -343,12 +342,12 @@ function ChatTab({ industry }: { industry: Industry }) {
     const showChips = userCount === 0 && !loading;
 
     return (
-        <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-3 sm:px-6">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{cfg.agent[0]}</span>
+        <div className="overflow-hidden">
+            <div className="flex items-center gap-3 border-b border-white/10 px-5 py-3 sm:px-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-bold text-slate-900">{cfg.agent[0]}</span>
                 <div>
-                    <p className="text-sm font-semibold text-slate-900">{cfg.agent}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm font-semibold text-slate-100">{cfg.agent}</p>
+                    <p className="text-xs text-slate-400">
                         AI receptionist · {cfg.business}
                         {cfg.demo && " (fictional demo business)"}
                     </p>
@@ -367,7 +366,7 @@ function ChatTab({ industry }: { industry: Industry }) {
                         <div className="max-w-[88%] sm:max-w-[80%]">
                             <div
                                 className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                                    m.role === "user" ? "rounded-br-md bg-slate-900 text-white" : "rounded-bl-md bg-slate-100 text-slate-900"
+                                    m.role === "user" ? "rounded-br-md bg-blue-600 text-white" : "rounded-bl-md bg-white/10 text-slate-100"
                                 }`}
                             >
                                 {m.content}
@@ -380,13 +379,13 @@ function ChatTab({ industry }: { industry: Industry }) {
                 ))}
                 {loading && (
                     <div className="flex justify-start">
-                        <div className="rounded-2xl rounded-bl-md bg-slate-100 px-4 py-2.5 text-sm text-slate-500">{cfg.agent} is typing…</div>
+                        <div className="rounded-2xl rounded-bl-md bg-white/10 px-4 py-2.5 text-sm text-slate-400">{cfg.agent} is typing…</div>
                     </div>
                 )}
                 {atLimit && !loading && !cfg.demo && !messages[messages.length - 1]?.showBooking && <BookingPicker />}
             </div>
 
-            <div className="border-t border-slate-200 px-4 pb-4 pt-3 sm:px-6">
+            <div className="border-t border-white/10 px-4 pb-4 pt-3 sm:px-6">
                 {/* fixed-height slot so hiding the chips never changes the card height */}
                 <div className="mb-3 h-9">
                     {showChips && (
@@ -396,7 +395,7 @@ function ChatTab({ industry }: { industry: Industry }) {
                                 key={q}
                                 onClick={() => send(q)}
                                 disabled={atLimit}
-                                className="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:border-white/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {q}
                             </button>
@@ -419,18 +418,18 @@ function ChatTab({ industry }: { industry: Industry }) {
                         maxLength={500}
                         disabled={loading || atLimit}
                         placeholder={atLimit ? "Demo limit reached. Book a call to continue" : "Type a message…"}
-                        className="flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="flex-1 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400 disabled:cursor-not-allowed disabled:opacity-60"
                     />
                     <button
                         type="submit"
                         disabled={loading || atLimit || !input.trim()}
                         aria-label="Send message"
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-white transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-900 transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <Send className="h-4 w-4" aria-hidden="true" />
                     </button>
                 </form>
-                <p className="mt-2 text-center text-[11px] text-slate-500">
+                <p className="mt-2 text-center text-[11px] text-slate-400">
                     {cfg.agent} is an AI and won&apos;t quote prices.
                     {cfg.demo ? " Demo mode: no real bookings or messages are created." : " It only knows our services and products."}
                 </p>
@@ -513,7 +512,7 @@ type InviteInfo =
     | { status: "exhausted"; contactName: string | null; industry: string | null }
     | { status: "valid"; businessName: string; industry: string | null; contactName: string | null; remaining: number; max: number };
 
-function DemoRequestForm({ invalid }: { invalid: boolean }) {
+function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; industry: IndustryKey; agent: string }) {
     const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
     const [error, setError] = useState("");
 
@@ -538,11 +537,11 @@ function DemoRequestForm({ invalid }: { invalid: boolean }) {
     }
 
     const field =
-        "w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600";
+        "w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400";
 
     if (state === "done") {
         return (
-            <div role="status" className="mt-8 rounded-2xl bg-emerald-50 p-6 text-sm text-emerald-900">
+            <div role="status" className="mt-8 rounded-2xl bg-emerald-400/10 p-6 text-sm text-emerald-200">
                 <p className="font-semibold">Check your inbox.</p>
                 <p className="mt-1">We&apos;ve emailed you a personal link to your live voice demo. It includes 3 calls and is valid for 7 days.</p>
             </div>
@@ -552,13 +551,14 @@ function DemoRequestForm({ invalid }: { invalid: boolean }) {
     return (
         <div className="mt-8">
             {invalid && (
-                <p role="alert" className="mb-4 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+                <p role="alert" className="mb-4 rounded-2xl bg-amber-400/10 p-4 text-sm text-amber-200">
                     This demo link is invalid, expired, or has no calls left. Request a fresh one below.
                 </p>
             )}
-            <h4 className="text-lg font-semibold text-slate-900">Request Live Voice Demo</h4>
-            <p className="mt-1 text-sm text-slate-600">Tell us where to send your personal demo link. You&apos;ll get 3 live calls with Sam.</p>
+            <h4 className="text-lg font-semibold text-slate-100">Request Live Voice Demo</h4>
+            <p className="mt-1 text-sm text-slate-400">Tell us where to send your personal demo link. You&apos;ll get 3 live calls with {agent}.</p>
             <form onSubmit={onSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
+                <input type="hidden" name="industry" value={industry} />
                 {/* honeypot */}
                 <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
                     <label>
@@ -566,23 +566,23 @@ function DemoRequestForm({ invalid }: { invalid: boolean }) {
                     </label>
                 </div>
                 <div>
-                    <label htmlFor="d-name" className="mb-1 block text-xs font-semibold text-slate-600">Full name</label>
+                    <label htmlFor="d-name" className="mb-1 block text-xs font-semibold text-slate-400">Full name</label>
                     <input id="d-name" name="contactName" required minLength={2} maxLength={100} autoComplete="name" className={field} />
                 </div>
                 <div>
-                    <label htmlFor="d-biz" className="mb-1 block text-xs font-semibold text-slate-600">Business name</label>
+                    <label htmlFor="d-biz" className="mb-1 block text-xs font-semibold text-slate-400">Business name</label>
                     <input id="d-biz" name="businessName" required minLength={2} maxLength={120} autoComplete="organization" className={field} />
                 </div>
                 <div>
-                    <label htmlFor="d-email" className="mb-1 block text-xs font-semibold text-slate-600">Work email</label>
+                    <label htmlFor="d-email" className="mb-1 block text-xs font-semibold text-slate-400">Work email</label>
                     <input id="d-email" name="email" type="email" required maxLength={254} autoComplete="email" className={field} />
                 </div>
                 <div>
-                    <label htmlFor="d-phone" className="mb-1 block text-xs font-semibold text-slate-600">Phone (optional)</label>
+                    <label htmlFor="d-phone" className="mb-1 block text-xs font-semibold text-slate-400">Phone (optional)</label>
                     <input id="d-phone" name="phone" type="tel" maxLength={30} autoComplete="tel" className={field} />
                 </div>
                 {state === "error" && (
-                    <p role="alert" className="text-sm text-red-600 sm:col-span-2">
+                    <p role="alert" className="text-sm text-red-300 sm:col-span-2">
                         {error}
                     </p>
                 )}
@@ -590,7 +590,7 @@ function DemoRequestForm({ invalid }: { invalid: boolean }) {
                     <button
                         type="submit"
                         disabled={state === "sending"}
-                        className="w-full rounded-full bg-slate-900 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 sm:w-auto sm:px-8"
+                        className="w-full rounded-full bg-white py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 sm:w-auto sm:px-8"
                     >
                         {state === "sending" ? "Sending…" : "Email me my demo link"}
                     </button>
@@ -600,50 +600,27 @@ function DemoRequestForm({ invalid }: { invalid: boolean }) {
     );
 }
 
-function VoiceTab() {
+function VoiceTab({
+    invite,
+    setInvite,
+    tokenRef,
+    industryKey,
+}: {
+    invite: InviteInfo;
+    setInvite: React.Dispatch<React.SetStateAction<InviteInfo>>;
+    tokenRef: React.MutableRefObject<string | null>;
+    industryKey: IndustryKey;
+}) {
     const [state, setState] = useState<CallState>("idle");
     const [error, setError] = useState("");
     const [seconds, setSeconds] = useState(0);
-    const [invite, setInvite] = useState<InviteInfo>({ status: "checking" });
     const [completedCall, setCompletedCall] = useState(false); // a call connected and has now ended
     const connectedRef = useRef(false);
-    const tokenRef = useRef<string | null>(null);
     const clientRef = useRef<RetellWebClient | null>(null);
     const callIdRef = useRef(0);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const stopRingRef = useRef<(() => void) | null>(null);
     const ringFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    // Validate ?invite=TOKEN once (server marks first open + notifies us)
-    useEffect(() => {
-        const token = new URLSearchParams(window.location.search).get("invite");
-        if (!token) {
-            setInvite({ status: "none" });
-            return;
-        }
-        tokenRef.current = token;
-        let cancelled = false;
-        fetch("/api/demo-invite/validate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token }),
-        })
-            .then((r) => r.json())
-            .then((d) => {
-                if (cancelled) return;
-                setInvite(
-                    d.valid && d.callsRemaining > 0
-                        ? { status: "valid", businessName: d.businessName, industry: d.industry ?? null, contactName: d.contactName ?? null, remaining: d.callsRemaining, max: d.maxCalls }
-                        : d.exhausted
-                          ? { status: "exhausted", contactName: d.contactName ?? null, industry: d.industry ?? null }
-                          : { status: "invalid" }
-                );
-            })
-            .catch(() => !cancelled && setInvite({ status: "invalid" }));
-        return () => {
-            cancelled = true;
-        };
-    }, []);
 
     function stopRing() {
         if (ringFallbackRef.current) clearTimeout(ringFallbackRef.current);
@@ -755,8 +732,8 @@ function VoiceTab() {
     }
 
     const active = state !== "idle";
-    // Persona, fictional business and sample prompt come from the invite's industry (plumbing for legacy / no invite)
-    const industry = getIndustry(invite.status === "valid" || invite.status === "exhausted" ? invite.industry : null);
+    // Persona, fictional business and sample prompt: the invite's industry when locked, else the pill the visitor picked
+    const industry = getIndustry(industryKey);
     const agent = industry.agentName;
     const statusLabel =
         state === "connecting" ? `Connecting to ${agent}...` : state === "listening" ? "Listening..." : state === "speaking" ? `${agent} is speaking...` : "";
@@ -770,53 +747,53 @@ function VoiceTab() {
     const showFollowUp = !!token && !active && (completedCall || invite.status === "exhausted");
 
     return (
-        <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+        <div className="mx-auto max-w-2xl p-6 sm:p-10">
             <div className="flex flex-wrap justify-center gap-2">
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Live voice demo</span>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Fictional business</span>
+                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300">Live voice demo</span>
+                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300">Fictional business</span>
             </div>
-            <h3 className="mt-4 text-center text-xl font-semibold text-slate-900 sm:text-2xl">Live Voice Demo — {industry.fictionalBusiness} ({agent})</h3>
-            <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-slate-600">
+            <h3 className="mt-4 text-center text-xl font-semibold text-slate-100 sm:text-2xl">Live Voice Demo — {industry.fictionalBusiness} ({agent})</h3>
+            <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-slate-400">
                 Talk live with {agent} (max 3 min). {industry.promptHint}
             </p>
 
-            {invite.status === "checking" && <p className="mt-8 text-center text-sm text-slate-500">Checking your demo link…</p>}
+            {invite.status === "checking" && <p className="mt-8 text-center text-sm text-slate-400">Checking your demo link…</p>}
 
             {!showFollowUp && (invite.status === "none" || invite.status === "invalid" || (invite.status === "valid" && !canCall)) && (
-                <DemoRequestForm invalid={invite.status === "invalid" || invite.status === "valid"} />
+                <DemoRequestForm invalid={invite.status === "invalid" || invite.status === "valid"} industry={industryKey} agent={agent} />
             )}
 
             {canCall && invite.status === "valid" && (
                 <>
                     <div className="mt-5 flex justify-center">
                         <p
-                            className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-800"
+                            className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-1.5 text-sm font-semibold text-emerald-300"
                             aria-label={`${invite.remaining} of ${invite.max} demo calls remaining`}
                         >
                             <span className="flex gap-1" aria-hidden="true">
                                 {Array.from({ length: invite.max }).map((_, i) => (
-                                    <span key={i} className={`h-2.5 w-2.5 rounded-full ${i < invite.remaining ? "bg-emerald-500" : "bg-emerald-200"}`} />
+                                    <span key={i} className={`h-2.5 w-2.5 rounded-full ${i < invite.remaining ? "bg-emerald-500" : "bg-emerald-400/30"}`} />
                                 ))}
                             </span>
                             {invite.remaining} of {invite.max} demo calls remaining
                         </p>
                     </div>
-                    <div className="mt-4 flex min-h-[7rem] flex-col items-center justify-center gap-4 rounded-2xl bg-slate-50 p-6">
+                    <div className="mt-4 flex min-h-[7rem] flex-col items-center justify-center gap-4 rounded-2xl bg-white/[0.04] p-6">
                         {active ? (
                             <>
                                 <div className="flex h-12 items-center justify-center gap-1" aria-hidden="true">
                                     {Array.from({ length: 20 }).map((_, i) => (
                                         <span
                                             key={i}
-                                            className={`w-1 rounded-full ${state === "speaking" ? "wave-bar bg-blue-500" : "bg-slate-300"}`}
+                                            className={`w-1 rounded-full ${state === "speaking" ? "wave-bar bg-blue-500" : "bg-white/25"}`}
                                             style={{ height: `${28 + ((i * 37) % 60)}%`, animationDelay: `${(i % 9) * 0.12}s` }}
                                         />
                                     ))}
                                 </div>
-                                <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                                <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-100">
                                     <span className={`h-2.5 w-2.5 rounded-full ${state === "connecting" ? "bg-amber-400" : "animate-pulse bg-emerald-500"}`} />
                                     {statusLabel}
-                                    <span className="font-mono text-slate-500">
+                                    <span className="font-mono text-slate-400">
                                         {mm}:{ss} / 03:00
                                     </span>
                                 </p>
@@ -831,7 +808,7 @@ function VoiceTab() {
                         ) : (
                             <button
                                 onClick={startCall}
-                                className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
                             >
                                 <Phone className="h-4 w-4" aria-hidden="true" />
                                 {completedCall ? `Call ${agent} Again` : "Start Voice Call"}
@@ -840,11 +817,11 @@ function VoiceTab() {
                     </div>
                     {!active && (
                         <>
-                            <p className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-sm text-blue-900 md:hidden">
+                            <p className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-blue-400/10 px-4 py-2.5 text-sm text-blue-200 md:hidden">
                                 <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 Tap Allow when asked for microphone access.
                             </p>
-                            <p className="mt-3 hidden items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-2.5 text-sm text-blue-900 md:flex">
+                            <p className="mt-3 hidden items-center justify-center gap-2 rounded-xl bg-blue-400/10 px-4 py-2.5 text-sm text-blue-200 md:flex">
                                 <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 <span>
                                     <strong>On a desktop PC?</strong> Make sure a mic or headset is connected — or open this link on your phone.
@@ -865,11 +842,11 @@ function VoiceTab() {
             )}
 
             {error && (
-                <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-700">
+                <p role="alert" className="mt-4 rounded-xl bg-red-400/10 px-4 py-3 text-center text-sm text-red-300">
                     {error}
                 </p>
             )}
-            <p className="mt-4 text-center text-xs text-slate-500">{agent} is an AI. Calls use your browser microphone and aren&apos;t connected to a real phone line.</p>
+            <p className="mt-4 text-center text-xs text-slate-400">{agent} is an AI. Calls use your browser microphone and aren&apos;t connected to a real phone line.</p>
         </div>
     );
 }
@@ -878,55 +855,120 @@ function VoiceTab() {
 
 export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?: "chat" | "voice" }) {
     const [tab, setTab] = useState<"chat" | "voice">(defaultTab);
-    const [industry, setIndustry] = useState<Industry>("altiqdesign");
+    const [pickedIndustry, setPickedIndustry] = useState<Industry>(DEFAULT_INDUSTRY);
+    const [invite, setInvite] = useState<InviteInfo>({ status: "checking" });
+    const tokenRef = useRef<string | null>(null);
 
-    const tabClass = (active: boolean) =>
-        `rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
-            active ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:text-slate-900"
-        }`;
+    // Validate ?invite=TOKEN once (server marks first open + notifies us). An invite locks the console to its industry.
+    useEffect(() => {
+        const token = new URLSearchParams(window.location.search).get("invite");
+        if (!token) {
+            setInvite({ status: "none" });
+            return;
+        }
+        tokenRef.current = token;
+        let cancelled = false;
+        fetch("/api/demo-invite/validate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+        })
+            .then((r) => r.json())
+            .then((d) => {
+                if (cancelled) return;
+                setInvite(
+                    d.valid && d.callsRemaining > 0
+                        ? { status: "valid", businessName: d.businessName, industry: d.industry ?? null, contactName: d.contactName ?? null, remaining: d.callsRemaining, max: d.maxCalls }
+                        : d.exhausted
+                          ? { status: "exhausted", contactName: d.contactName ?? null, industry: d.industry ?? null }
+                          : { status: "invalid" }
+                );
+            })
+            .catch(() => !cancelled && setInvite({ status: "invalid" }));
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const locked = invite.status === "valid" || invite.status === "exhausted";
+    const industry: Industry = locked ? getIndustry(invite.industry).key : pickedIndustry;
+    const cfg = INDUSTRIES[industry];
+
+    const tabBtn = (active: boolean) =>
+        `rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:px-5 ${active ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-white"}`;
 
     return (
-        <section id="demo" className="bg-white px-4 py-20 scroll-mt-24">
-            <div className="mx-auto max-w-6xl">
+        <section id="demo" className="relative overflow-hidden bg-[#070B19] px-4 py-20 text-white scroll-mt-24">
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[26rem]"
+                style={{ background: "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(59,130,246,0.18), rgba(99,102,241,0.06) 50%, transparent 75%)" }}
+            />
+            <div className="relative mx-auto max-w-5xl">
                 <SectionHeader
                     eyebrow="Try Our AI Receptionist"
                     title="Live Demo — AI Front-Desk Receptionist"
                     description="See how our 24/7 receptionist answers questions, qualifies leads, and books appointments without sounding like a robot."
+                    tone="dark"
                 />
 
-                <div role="tablist" aria-label="Demo type" className="mb-8 inline-flex rounded-full border border-slate-200/80 bg-slate-50 p-1">
-                    <button role="tab" aria-selected={tab === "chat"} onClick={() => setTab("chat")} className={tabClass(tab === "chat")}>
-                        Chat &amp; Visual
-                    </button>
-                    <button role="tab" aria-selected={tab === "voice"} onClick={() => setTab("voice")} className={tabClass(tab === "voice")}>
-                        Voice &amp; Phone Demo
-                    </button>
-                </div>
+                {/* Hardware-style console */}
+                <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0B101E] shadow-[0_30px_80px_-30px_rgba(59,130,246,0.35)]">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-6">
+                        <div className="flex items-center gap-2" aria-hidden="true">
+                            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+                            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">Receptionist console</span>
+                        </div>
+                        <div role="tablist" aria-label="Demo type" className="ml-auto inline-flex rounded-full border border-white/10 bg-black/30 p-1">
+                            <button role="tab" aria-selected={tab === "chat"} onClick={() => setTab("chat")} className={tabBtn(tab === "chat")}>
+                                Chat &amp; Visual
+                            </button>
+                            <button role="tab" aria-selected={tab === "voice"} onClick={() => setTab("voice")} className={tabBtn(tab === "voice")}>
+                                Voice &amp; Phone Demo
+                            </button>
+                        </div>
+                    </div>
 
-                <div role="tabpanel">{tab === "chat" ? (
-                        <div>
-                            <div
-                                role="tablist"
-                                aria-label="Industry demo"
-                                className="mx-auto mb-5 flex max-w-4xl flex-wrap justify-center gap-1 rounded-2xl border border-slate-200 bg-slate-50 p-1 sm:rounded-full"
-                            >
-                                {(Object.keys(INDUSTRIES) as Industry[]).map((k) => (
+                    {/* Industry: switcher for open visitors, locked label for invite links */}
+                    <div className="border-b border-white/10 px-4 py-3 sm:px-6">
+                        {locked ? (
+                            <p className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+                                <span className="rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1 text-xs font-semibold text-blue-200">{PILL_LABEL[industry]}</span>
+                                Your personal demo is set up for {cfg.business}.
+                            </p>
+                        ) : (
+                            <div role="radiogroup" aria-label="Choose an industry to preview" className="flex flex-wrap items-center gap-2">
+                                <span className="mr-1 text-xs font-medium uppercase tracking-wider text-slate-500">Industry</span>
+                                {INDUSTRY_KEYS.map((k) => (
                                     <button
                                         key={k}
-                                        role="tab"
-                                        aria-selected={industry === k}
-                                        onClick={() => setIndustry(k)}
-                                        className={`${tabClass(industry === k)} flex-1 whitespace-nowrap`}
+                                        role="radio"
+                                        aria-checked={pickedIndustry === k}
+                                        onClick={() => setPickedIndustry(k)}
+                                        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                                            pickedIndustry === k
+                                                ? "border-blue-400/60 bg-blue-400/15 text-blue-100"
+                                                : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/30 hover:text-white"
+                                        }`}
                                     >
-                                        {INDUSTRIES[k].tab}
+                                        {PILL_LABEL[k]}
                                     </button>
                                 ))}
                             </div>
-                            <ChatTab key={industry} industry={industry} />
-                        </div>
-                    ) : (
-                        <VoiceTab />
-                    )}</div>
+                        )}
+                    </div>
+
+                    <div role="tabpanel">
+                        {tab === "chat" ? (
+                            <div>
+                                <p className="px-4 pt-4 text-center text-xs text-slate-500 sm:px-6">{VOICE_INDUSTRIES[industry].promptHint}</p>
+                                <ChatTab key={industry} industry={industry} />
+                            </div>
+                        ) : (
+                            <VoiceTab invite={invite} setInvite={setInvite} tokenRef={tokenRef} industryKey={industry} />
+                        )}
+                    </div>
+                </div>
             </div>
         </section>
     );

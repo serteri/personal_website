@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { DEFAULT_INDUSTRY, INDUSTRY_KEYS } from '@/lib/voice-demo-industries';
 import { ALERT_EMAIL, escapeHtml, inviteLink, inviteState, newInviteToken, sendMail } from '@/lib/demoInvites';
 
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,7 @@ const bodySchema = z.object({
     businessName: z.string().trim().min(2).max(120),
     email: z.string().trim().toLowerCase().email().max(254),
     phone: z.string().trim().max(30).optional().or(z.literal('')),
+    industry: z.enum(INDUSTRY_KEYS).optional(), // which demo persona the visitor picked on the page
     website: z.string().max(200).optional(), // honeypot
 });
 
@@ -60,6 +62,7 @@ export async function POST(req: Request) {
             email: body.email,
             phone: body.phone || null,
             source: 'inbound_form',
+            industry: body.industry ?? DEFAULT_INDUSTRY,
             maxCalls: 3,
             expiresAt: new Date(Date.now() + 7 * DAY),
         },
