@@ -4,7 +4,7 @@ import Link from 'next/link';
 export const metadata: Metadata = {
     title: 'Privacy Policy',
     description:
-        'How Altiq Design (Brisbane, Queensland) collects, uses and protects personal information across our website, booking system, AI Receptionist and billing.',
+        'How Altiq Design (Brisbane, Queensland) collects, uses and protects personal information, including how we use AI and automated decision-making in our AI Receptionist, chat tools, booking system and billing.',
     alternates: { canonical: '/privacy-policy' },
     openGraph: {
         title: 'Privacy Policy | Altiq Design',
@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 };
 
 const EMAIL = 'serter@altiqdesign.com';
-const UPDATED = '29 November 2026';
+const UPDATED = '10 December 2026';
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
     return (
-        <section className="mt-10">
+        <section id={id} className="mt-10 scroll-mt-24">
             <h2 className="text-xl font-bold tracking-tight text-slate-900">{title}</h2>
             <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-slate-700">{children}</div>
         </section>
@@ -29,6 +29,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 const ul = 'list-disc space-y-1.5 pl-5';
+const h3 = 'pt-2 text-base font-semibold text-slate-900';
 
 export default function PrivacyPolicyPage() {
     return (
@@ -55,13 +56,15 @@ export default function PrivacyPolicyPage() {
                             send confirmation, cancellation and rescheduling emails with a private manage link.
                         </li>
                         <li>
-                            <strong>AI Receptionist demo and service.</strong> If you try the live voice demo we process your voice through your browser microphone during the call. For
-                            customers of the AI Receptionist, we process calls made to the customer&apos;s business: caller audio, call transcripts and recordings (where enabled), and the
-                            details the caller provides (such as name, phone number, suburb, the job and its urgency), which we turn into a call summary for the business. Demo invite links
-                            also store the contact details of the person invited.
+                            <strong>AI Receptionist (voice).</strong> If you try our live voice demo, we process your voice through your browser microphone during the call. For customers of the
+                            AI Receptionist, we process calls made to the customer&apos;s business: the caller&apos;s voice, phone number, call time and length, and the details the caller chooses to
+                            give (such as name, suburb, what the job or enquiry is and how urgent it is). Our database keeps the caller&apos;s number, call length, an AI-generated call
+                            summary and an urgent-call flag. Call audio and transcripts are handled by Retell AI (see section 6). Demo invite links also store the contact details of the person
+                            invited.
                         </li>
                         <li>
-                            <strong>Chat features.</strong> Messages you type into our chat demos or embedded chat widgets, and any contact details you choose to share in them.
+                            <strong>Chat features.</strong> Messages you type into our chat demos or into a chat widget on a customer&apos;s website. For customer chat widgets we also save any
+                            details you give (name, phone, email, suburb, your issue and preferred time), the urgency level the AI assigns, and the conversation transcript.
                         </li>
                         <li>
                             <strong>Billing.</strong> If you subscribe, our payment provider (Stripe) collects your payment details. We receive your name, email, plan and subscription status.
@@ -82,7 +85,7 @@ export default function PrivacyPolicyPage() {
                     <ul className={ul}>
                         <li>To respond to enquiries and provide, support and improve our services.</li>
                         <li>To schedule, confirm and manage appointments.</li>
-                        <li>To handle and summarise calls for AI Receptionist customers and to send them those summaries.</li>
+                        <li>To answer and triage calls and chats for AI Receptionist customers, and to make summaries of them available to that customer (for example in their dashboard or by email).</li>
                         <li>To process payments, manage subscriptions and keep records for tax and accounting.</li>
                         <li>To keep our systems secure and prevent spam and abuse (for example, rate limiting and spam traps on our forms).</li>
                         <li>To comply with our legal obligations.</li>
@@ -97,8 +100,8 @@ export default function PrivacyPolicyPage() {
                         <li><strong>Email:</strong> Resend, to send confirmations, login links and notifications.</li>
                         <li><strong>Calendar:</strong> Google Calendar, where bookings are added to our calendar.</li>
                         <li><strong>Payments:</strong> Stripe, for billing and the customer billing portal.</li>
-                        <li><strong>Voice AI:</strong> Retell AI, which runs the voice agent and handles call audio and transcripts.</li>
-                        <li><strong>AI language models:</strong> providers such as Anthropic and OpenAI, which generate responses in our chat features.</li>
+                        <li><strong>Voice AI:</strong> Retell AI, which runs the voice agent (speech recognition, language model and synthetic voice) and handles call audio, transcripts and call analysis.</li>
+                        <li><strong>AI language models:</strong> Anthropic (our primary provider) and OpenAI (used as an alternative provider), which generate responses and extract enquiry details in our chat features.</li>
                         <li><strong>Analytics:</strong> Google Analytics.</li>
                     </ul>
                     <p>
@@ -126,12 +129,94 @@ export default function PrivacyPolicyPage() {
                     </p>
                 </Section>
 
-                <Section title="6. Call recordings and AI">
+                <Section id="ai" title="6. Artificial Intelligence & Automated Decision-Making (APP 1.7–1.9)">
                     <p>
-                        Our voice agent is an AI, not a person, and it identifies itself as one if asked. Calls handled by the AI Receptionist may be recorded and transcribed so we can
-                        generate summaries and keep a call history for the business that owns the number. Businesses that use the service are responsible for letting their own callers know
-                        that calls may be recorded and handled by an AI assistant. Please don&apos;t share sensitive information (such as payment card numbers or health details) with the
-                        voice agent or chat features.
+                        We use AI and automated systems in some of our products. This section explains, in plain terms, what personal information they use, which decisions they make on
+                        their own, and which decisions they only help a person to make. In every case below a person at Altiq Design, or at the business using our product, remains
+                        responsible for the outcome.
+                    </p>
+
+                    <h3 className={h3}>6.1 Where we use AI</h3>
+                    <ul className={ul}>
+                        <li>
+                            <strong>AI voice receptionist (Retell AI).</strong> When a call is forwarded to an AI Receptionist, an AI voice agent answers, asks questions, and decides how to
+                            respond to the caller in real time. After the call, AI analysis writes a short call summary and flags whether the call looks like an emergency. The summary,
+                            emergency flag, caller number and call length are saved to the business&apos;s dashboard. Our public voice demo works the same way, using a fictional business.
+                            Call audio and transcripts are processed by Retell AI and may be recorded and retained by Retell according to how the agent is configured.
+                        </li>
+                        <li>
+                            <strong>AI chat assistants (Anthropic, OpenAI).</strong> On our website demo and on chat widgets we build for customers&apos; websites, an AI language model reads
+                            what you type and writes the replies. On customer widgets it also pulls out your contact details and the reason for your enquiry, assigns an urgency level
+                            (emergency, urgent, soon or routine), saves the enquiry and emails the business a job summary showing that urgency. The chat demo on our own site may show an
+                            AI-written summary (urgency, issue, next step) and does not save your conversation.
+                        </li>
+                        <li>
+                            <strong>Business profile import (admin tool).</strong> We may use an AI model to read a customer&apos;s own website text so we can set up their chat assistant.
+                            This is used by our team only and is not applied to website visitors.
+                        </li>
+                    </ul>
+
+                    <h3 className={h3}>6.2 Kinds of personal information used by AI and automated tools</h3>
+                    <ul className={ul}>
+                        <li>Voice and call audio, and transcripts of what is said on a call or typed in a chat.</li>
+                        <li>Phone number (including caller ID), name and email address, if you give them.</li>
+                        <li>Suburb or location, and the preferred day or time you ask for.</li>
+                        <li>
+                            The reason for your call or enquiry and how urgent it is. Depending on the business, this can include health or service-related information, such as a toothache
+                            or a gas, water or electrical fault. Please share only what you need to.
+                        </li>
+                        <li>Call details such as the time and length of a call, and the plan and usage of the business account that receives it.</li>
+                        <li>Technical information such as your IP address, used for spam protection and rate limiting.</li>
+                    </ul>
+
+                    <h3 className={h3}>6.3 Decisions made solely by automated systems</h3>
+                    <p>These are rule-based systems, not AI judgement. They do not use a person&apos;s personal characteristics, only account, usage and request data:</p>
+                    <ul className={ul}>
+                        <li>
+                            <strong>Pilot cap.</strong> When a customer&apos;s 30-day pilot has used all its included minutes or passed its end date, our system automatically stops the AI
+                            Receptionist answering that customer&apos;s calls and plays an &ldquo;unavailable&rdquo; message to callers until the customer upgrades.
+                        </li>
+                        <li><strong>Usage billing.</strong> Call minutes above a plan&apos;s allowance are measured automatically and reported to Stripe so overage can be billed.</li>
+                        <li><strong>Booking availability.</strong> Our booking page automatically shows only open appointment times and rejects a time that is already taken or inside business closures.</li>
+                        <li><strong>Demo access limits.</strong> Demo links allow a set number of calls and expire automatically, and we send only one new demo link per email address in 24 hours.</li>
+                        <li><strong>Spam and abuse protection.</strong> Requests that trigger our spam traps or exceed rate limits are blocked or silently discarded.</li>
+                    </ul>
+
+                    <h3 className={h3}>6.4 Decisions substantially assisted by AI</h3>
+                    <p>
+                        In these cases AI does a task that is closely tied to a decision, and a person makes or can review the final decision (for example whether, when and how to call you back,
+                        quote, or book a visit):
+                    </p>
+                    <ul className={ul}>
+                        <li><strong>Triage and priority.</strong> The AI judges whether a call or chat is an emergency, urgent, soon or routine, which affects how quickly the business may respond.</li>
+                        <li><strong>Summaries.</strong> The AI decides which details to record and writes the summary the business relies on when it contacts you.</li>
+                        <li>
+                            <strong>Service-area and hours rules.</strong> Using rules set by the business, the AI may tell you a job is outside the business&apos;s service area or hours, or say
+                            the team will check, and it may take a booking request or, where the business has set this up, offer available times. The business can still follow up with you.
+                        </li>
+                        <li><strong>Call and chat responses.</strong> The AI chooses what to say and ask, based on the business&apos;s instructions.</li>
+                    </ul>
+                    <p>We do not use AI to make decisions about credit, employment, insurance or government benefits, and we do not use AI to build advertising profiles.</p>
+
+                    <h3 className={h3}>6.5 Safeguards and human review</h3>
+                    <ul className={ul}>
+                        <li>Our chat assistants are instructed to say they are AI if asked, and our voice and chat demos label the assistant as AI.</li>
+                        <li>Our chat assistants are instructed to direct you to call 000 for a life-threatening emergency and not to give medical, legal or other professional advice.</li>
+                        <li>AI replies can be wrong. A person reviews urgency flags and summaries when they act on them, and you can ask to speak to a person instead.</li>
+                        <li>
+                            <strong>Asking for human review.</strong> If you disagree with how an AI tool handled your call or chat, or you want a person to look at it, email{' '}
+                            <a className="font-semibold text-blue-600 hover:underline" href={`mailto:${EMAIL}`}>{EMAIL}</a> or use our{' '}
+                            <Link className="font-semibold text-blue-600 hover:underline" href="/contact">contact form</Link>. A person will review it and reply. If the call or chat was with a business
+                            that uses our AI Receptionist, you can also contact that business directly; they are responsible for how they use the service with their own customers.
+                        </li>
+                    </ul>
+
+                    <h3 className={h3}>6.6 AI service providers</h3>
+                    <p>
+                        These providers process personal information for us to run the AI features above: <strong>Retell AI</strong> (voice agent, call audio, transcripts and call analysis),{' '}
+                        <strong>Anthropic</strong> and <strong>OpenAI</strong> (language models for chat), together with the speech and model providers they use. Many are based overseas, including
+                        in the United States (see section 4). Calls may be recorded and handled by an AI assistant, and businesses that use our service are responsible for telling their
+                        own callers. Please don&apos;t share payment card numbers or other sensitive details with the voice agent or chat features.
                     </p>
                 </Section>
 
@@ -154,7 +239,7 @@ export default function PrivacyPolicyPage() {
                         You can ask us for access to the personal information we hold about you, ask us to correct it, or ask us to delete it where we are able to. To make a request, or
                         to ask any question about this policy, email{' '}
                         <a className="font-semibold text-blue-600 hover:underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>. We may need to verify your identity first and will respond within a
-                        reasonable time.
+                        reasonable time. You can also use the same address to ask for human review of an AI-assisted outcome (see section 6.5).
                     </p>
                     <p>
                         If you are not satisfied with how we handle your information, please contact us so we can try to resolve it. You can also complain to the Office of the Australian
