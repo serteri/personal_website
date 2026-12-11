@@ -76,10 +76,18 @@ export default function EmbedChat({
                 >
                     {assistantName.slice(0, 1).toUpperCase()}
                 </span>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{assistantName}</p>
-                    <p className="truncate text-xs opacity-80">{businessName} · AI assistant</p>
+                    <p className="truncate text-xs opacity-80">{businessName}</p>
                 </div>
+                {/* Always-visible AI disclosure (never truncated) */}
+                <span
+                    className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider opacity-90"
+                    style={{ borderColor: onColor, color: onColor }}
+                    title="You are chatting with an AI assistant"
+                >
+                    AI Assistant
+                </span>
             </header>
 
             <div ref={logRef} role="log" aria-live="polite" aria-label={`Conversation with ${assistantName}`} className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4">
