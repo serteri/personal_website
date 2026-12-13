@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import SectionHeader from "./SectionHeader";
 import Rise from "./Rise";
@@ -5,6 +6,7 @@ import BuildPreview, { type PreviewId } from "./BuildPreviews";
 
 type Build = {
     id: PreviewId;
+    image?: string; // real screenshot in /public/projects; falls back to the markup preview
     name: string;
     outcome: string; // one line, no invented metrics
     href: string;
@@ -16,6 +18,7 @@ type Build = {
 const builds: Build[] = [
     {
         id: "flight",
+        image: "/projects/flightagent.png",
         name: "FlightAgent",
         outcome: "Flight tracking, disruption alerts and EU261 compensation guidance in one place.",
         href: "https://flightagent.io",
@@ -25,6 +28,7 @@ const builds: Build[] = [
     },
     {
         id: "visa",
+        image: "/projects/logivisa.png",
         name: "LogiVisa",
         outcome: "Occupation search, points calculation and visa comparison for Australian migration.",
         href: "https://logivisa.com",
@@ -34,6 +38,7 @@ const builds: Build[] = [
     },
     {
         id: "shield",
+        image: "/projects/providershield.png",
         name: "ProviderShield",
         outcome: "Reviews participant documentation and flags missing details before they become compliance risk.",
         href: "https://providershield.com.au",
@@ -78,8 +83,23 @@ export default function SelectedBuilds() {
                     {builds.map((b, i) => (
                         <Rise as="li" key={b.name} delay={(i % 2) * 0.08}>
                             <article className="flex h-full flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
-                                <div className="h-[20rem] overflow-hidden rounded-2xl sm:h-[22rem]" aria-hidden="true">
-                                    <BuildPreview id={b.id} />
+                                <div className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
+                                    {b.image ? (
+                                        <Image
+                                            src={b.image}
+                                            alt={`${b.name} website screenshot`}
+                                            fill
+                                            sizes="(min-width: 1152px) 560px, (min-width: 768px) 45vw, 100vw"
+                                            className="object-cover object-top"
+                                        />
+                                    ) : (
+                                        <>
+                                            <div className="h-full" aria-hidden="true">
+                                                <BuildPreview id={b.id} />
+                                            </div>
+                                            <span className="absolute bottom-2 right-3 rounded-full bg-slate-900/80 px-2 py-0.5 text-[10px] text-slate-300">Illustrative preview</span>
+                                        </>
+                                    )}
                                 </div>
                                 <div className="flex flex-1 flex-col px-1 pb-1 pt-6">
                                     <h3 className="text-xl font-bold tracking-tight text-white">{b.name}</h3>
@@ -97,7 +117,6 @@ export default function SelectedBuilds() {
                         </Rise>
                     ))}
                 </ul>
-                <p className="mt-8 text-xs text-slate-500">Previews are simplified illustrations of each product.</p>
             </div>
         </section>
     );

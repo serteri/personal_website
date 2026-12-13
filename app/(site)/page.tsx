@@ -7,7 +7,7 @@ import SimpleProcess from "@/components/SimpleProcess";
 import FaqAccordion from "@/components/FaqAccordion";
 import ScrollProgress from "@/components/ScrollProgress";
 
-const title = "Altiq Design | Custom Web Design, Software & AI Receptionists — Brisbane";
+const title = "Altiq Design | Web Design, Software & AI — Brisbane";
 const description =
   "Brisbane studio building fast custom websites, tailored web apps and 24/7 AI voice receptionists for local service businesses. See our work or book a call.";
 
