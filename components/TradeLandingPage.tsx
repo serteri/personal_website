@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import SectionHeader from '@/components/SectionHeader'
+import PlanCheckoutButton from '@/components/PlanCheckoutButton'
 import { tradeLandings, type TradeLanding } from '@/lib/tradeLandings'
 
 const SITE = 'https://www.altiqdesign.com'
@@ -41,23 +42,20 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                     />
                     <div className="relative mx-auto max-w-4xl px-4 py-20 text-center md:py-28">
                         <p className="text-sm font-semibold text-blue-600">{t.eyebrow}</p>
-                        <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl md:text-6xl">{t.h1}</h1>
+                        <h1 className="mt-3 text-balance text-[1.75rem] font-bold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">{t.h1}</h1>
                         <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 md:text-xl">{t.subhead}</p>
-                        <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                        <div className="mt-10 flex flex-col items-center justify-center gap-2">
                             <Link
                                 href="/ai-receptionist#demo"
-                                className="inline-flex items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:w-auto"
                             >
-                                Try the Live Voice Demo
+                                Try the live demo
                             </Link>
-                            <Link
-                                href="/booking"
-                                className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-3.5 text-base font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-                            >
-                                Book a 20-min Setup Call
+                            <Link href="/ai-receptionist#pricing" className="inline-flex min-h-[44px] items-center text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline">
+                                Or start the 30-day pilot, $99 AUD →
                             </Link>
                         </div>
-                        <p className="mt-4 text-sm text-slate-500">$99 AUD 30-day pilot · $0 setup fee · keep your existing number · cancel anytime</p>
+                        <p className="mt-2 text-sm text-slate-500">$99 AUD 30-day pilot · $0 setup fee · keep your existing number · cancel anytime</p>
                     </div>
                 </section>
 
@@ -79,7 +77,7 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                 {/* Triage + what's captured */}
                 <section className="px-4 py-20">
                     <div className="mx-auto max-w-6xl">
-                        <SectionHeader eyebrow="Triage" title={t.triageTitle} description="You set the rules. Sam follows them on every call, at 2pm or 2am." />
+                        <SectionHeader eyebrow="Triage" title={t.triageTitle} description="Sam asks the same triage questions on every call, at 2pm or 2am. Custom urgent and routine rules are part of the Growth plan." />
                         <div className="grid gap-6 md:grid-cols-2">
                             <div className="rounded-3xl border border-red-200 bg-red-50/60 p-8">
                                 <h3 className="text-lg font-semibold text-slate-900">Treated as urgent</h3>
@@ -148,26 +146,26 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                     <div className="mx-auto max-w-3xl text-center">
                         <h2 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Hear it handle a {t.tradeSingular} call before you decide.</h2>
                         <p className="mt-4 text-slate-600">Based in Albion, Brisbane. Built and configured locally for your business.</p>
-                        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                            <Link href="/ai-receptionist#demo" className="inline-flex items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-                                Try the Live Voice Demo
-                            </Link>
-                            <Link href="/booking" className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-3.5 text-base font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-                                Book a 20-min Setup Call
+                        <div className="mt-8 flex flex-col items-center justify-center gap-2">
+                            <PlanCheckoutButton
+                                plan="pilot"
+                                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:w-auto"
+                            >
+                                Start 30-Day Pilot — $99
+                            </PlanCheckoutButton>
+                            <Link href="/ai-receptionist#demo" className="inline-flex min-h-[44px] items-center text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline">
+                                Or try the live demo first →
                             </Link>
                         </div>
-                        <p className="mt-8 text-sm text-slate-500">
-                            See{' '}
-                            <Link href="/ai-receptionist#pricing" className="font-semibold text-blue-600 hover:underline">pricing</Link>
-                            {' · '}
-                            <Link href="/ai-receptionist" className="font-semibold text-blue-600 hover:underline">AI receptionist overview</Link>
+                        <nav aria-label="Related pages" className="mt-6 flex flex-wrap items-center justify-center gap-x-5 text-sm">
+                            <Link href="/ai-receptionist#pricing" className="inline-flex min-h-[44px] items-center font-semibold text-blue-700 hover:underline underline-offset-4">Pricing</Link>
+                            <Link href="/ai-receptionist" className="inline-flex min-h-[44px] items-center font-semibold text-blue-700 hover:underline underline-offset-4">AI receptionist overview</Link>
                             {others.map((o) => (
-                                <span key={o.slug}>
-                                    {' · '}
-                                    <Link href={`/${o.slug}`} className="font-semibold text-blue-600 hover:underline">For Brisbane {o.trade}</Link>
-                                </span>
+                                <Link key={o.slug} href={`/${o.slug}`} className="inline-flex min-h-[44px] items-center font-semibold text-blue-700 hover:underline underline-offset-4">
+                                    For Brisbane {o.trade}
+                                </Link>
                             ))}
-                        </p>
+                        </nav>
                     </div>
                 </section>
             </main>

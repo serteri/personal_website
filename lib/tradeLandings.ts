@@ -65,7 +65,7 @@ export const tradeLandings: TradeLanding[] = [
             'Water that can’t be isolated, or flooding inside the home',
             'No hot water for a household with babies, elderly or unwell people',
             'Sewage overflow or an unusable toilet with no alternative',
-            'Anything the caller describes as a gas smell: you can set Sam to tell them to leave the area and call the gas emergency line and 000 first, then take their details',
+            'Anything the caller describes as a gas smell: on the Growth plan you can set Sam to tell them to leave the area and call the gas emergency line and 000 first, then take their details',
         ],
         routine: [
             'Dripping taps, running toilets and low pressure',
@@ -73,20 +73,20 @@ export const tradeLandings: TradeLanding[] = [
             'Maintenance, inspections and non-urgent blockages',
             'Pre-listing and rental-compliance checks',
         ],
-        captured: ['Caller name and best callback number', 'Suburb and street (so you can judge travel time)', 'What’s wrong, in their words', 'Urgency level and whether water is isolated', 'Owner, tenant or property manager', 'A short call summary and recording'],
+        captured: ['Caller name and best callback number', 'Suburb and street (so you can judge travel time)', 'What’s wrong, in their words', 'Urgency level and whether water is isolated', 'Owner, tenant or property manager', 'A short call summary, emailed to you straight away'],
         steps: [
             { title: 'Forward missed and after-hours calls', text: 'Keep your existing business number. Switch on call forwarding for calls you can’t pick up or after hours; it takes about 10 seconds from your phone settings.' },
             { title: 'Sam answers in friendly Australian English', text: 'It greets callers by your business name, asks the plumbing-specific questions above, and captures the job details instead of letting the caller ring the next plumber on Google.' },
-            { title: 'You get an instant job summary', text: 'Issue, suburb, urgency and callback number land with you straight away, so you can return the burst pipe first and book the tap washer for tomorrow.' },
+            { title: 'You get an instant job summary', text: 'Issue, suburb, urgency and callback number land with you straight away, so you can return the burst pipe first and schedule the tap washer for tomorrow.' },
         ],
         faqs: [
             {
                 q: 'How much does an AI receptionist for a plumbing business cost?',
-                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync. Overage is $0.60/min on Starter and $0.50/min on Growth.',
+                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
             {
                 q: 'How long does setup take?',
-                a: 'Call forwarding itself takes about 10 seconds from your phone settings. We configure Sam with your business name, service areas, hours and the triage rules you want so it answers like your own front desk.',
+                a: 'Call forwarding itself takes about 10 seconds from your phone settings. We configure Sam with your business name and hours so it answers like your own front desk. Custom suburb and routing rules are part of the Growth plan.',
             },
             {
                 q: 'Does it sound Australian, and will customers know it’s an AI?',
@@ -94,7 +94,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How does it tell an emergency from a routine job?',
-                a: 'It asks the same questions you would: is water still running, can it be isolated, is anyone without hot water, how many fixtures are affected. Those answers set the urgency on your summary. You decide which situations count as urgent, and you can set safety rules such as telling callers to call 000 or the gas emergency line first.',
+                a: 'It asks the same questions you would: is water still running, can it be isolated, is anyone without hot water, how many fixtures are affected. Those answers set the urgency on your summary. Standard triage questions apply on every plan. Custom urgent and routine rules, such as telling callers to call 000 or the gas emergency line first, are part of the Growth plan.',
             },
             {
                 q: 'Can I keep my existing phone number?',
@@ -126,15 +126,15 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 title: 'Switchboard trips & safety switch faults',
-                text: 'It captures what keeps tripping, whether the safety switch (RCD) resets, when it started and whether it followed rain, a new appliance or storm activity. That’s the detail you need to decide between a same-day visit and a morning booking.',
+                text: 'It captures what keeps tripping, whether the safety switch (RCD) resets, when it started and whether it followed rain, a new appliance or storm activity. That’s the detail you need to decide between a same-day visit and a morning visit.',
             },
             {
                 title: 'Burning smells, sparks & hot outlets',
-                text: 'These are safety situations. You can set Sam to tell the caller to switch off at the main if it’s safe to do so, keep clear and call 000 if there’s fire or danger, and then capture their details so you can follow up.',
+                text: 'These are safety situations. On the Growth plan you can set Sam to tell the caller to switch off at the main if it’s safe to do so, keep clear and call 000 if there’s fire or danger, and then capture their details so you can follow up.',
             },
             {
-                title: 'Quotes & bookings while you’re on-site',
-                text: 'New power points, downlights, ceiling fans, smoke alarm upgrades, EV charger installs: Sam collects the job type, property type, suburb and preferred time, so you can quote from your ute at lunch, not from a pile of missed calls.',
+                title: 'Quote requests while you’re on-site',
+                text: 'New power points, downlights, ceiling fans, smoke alarm upgrades, EV charger installs: Sam collects the job type, property type, suburb and when they’d like a call back, so you can quote from your ute at lunch, not from a pile of missed calls.',
             },
             {
                 title: 'Landlords, property managers & builders',
@@ -154,7 +154,7 @@ export const tradeLandings: TradeLanding[] = [
             'Smoke alarm upgrades and rental compliance checks',
             'Non-urgent faults such as a single dead outlet or flickering light',
         ],
-        captured: ['Caller name and best callback number', 'Suburb and property type', 'What’s happening, in their words', 'Urgency level and whether power is fully out', 'Owner, tenant or property manager', 'A short call summary and recording'],
+        captured: ['Caller name and best callback number', 'Suburb and property type', 'What’s happening, in their words', 'Urgency level and whether power is fully out', 'Owner, tenant or property manager', 'A short call summary, emailed to you straight away'],
         steps: [
             { title: 'Forward missed and after-hours calls', text: 'Keep your existing business number. Forward calls you can’t pick up (on-site, on a ladder or after hours); it takes about 10 seconds from your phone settings.' },
             { title: 'Sam answers in friendly Australian English', text: 'It greets callers by your business name, runs the outage and tripping triage, or takes quote details for planned work, and captures everything you need to call back with confidence.' },
@@ -163,11 +163,11 @@ export const tradeLandings: TradeLanding[] = [
         faqs: [
             {
                 q: 'How much does an AI receptionist for an electrical business cost?',
-                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync. Overage is $0.60/min on Starter and $0.50/min on Growth.',
+                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
             {
                 q: 'How quickly can I be set up?',
-                a: 'Forwarding calls takes about 10 seconds from your phone settings. We configure Sam with your business name, service areas, hours and which situations you treat as urgent so it handles calls the way you would.',
+                a: 'Forwarding calls takes about 10 seconds from your phone settings. We configure Sam with your business name and hours so it handles calls like your own front desk. Custom suburb and urgent/routine rules are part of the Growth plan.',
             },
             {
                 q: 'Does it sound Australian, and what do customers think?',
@@ -175,7 +175,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How does it handle urgent faults vs quotes?',
-                a: 'It listens for the signals electricians care about: a whole-house outage while neighbours have power, a safety switch that won’t reset, or any burning smell. Those come through flagged urgent. Quotes and planned work, like downlights or an EV charger, are captured as routine bookings so they don’t interrupt your night. You choose the rules, including telling callers to call 000 for fire or danger.',
+                a: 'It listens for the signals electricians care about: a whole-house outage while neighbours have power, a safety switch that won’t reset, or any burning smell. Those come through flagged urgent. Quotes and planned work, like downlights or an EV charger, are captured as routine enquiries with the details you need to call back, so they don’t interrupt your night. Custom urgent and routine rules, including telling callers to call 000 for fire or danger, are part of the Growth plan.',
             },
             {
                 q: 'Can I keep my existing phone number?',
@@ -195,7 +195,7 @@ export const tradeLandings: TradeLanding[] = [
         description:
             'Never miss an AC breakdown call in a Brisbane heatwave. A 24/7 AI receptionist for Brisbane and South East Queensland air conditioning and HVAC businesses: answers while you’re in a roof cavity, triages urgent calls, and captures suburb, system type and callback number.',
         eyebrow: 'For Brisbane & South East Queensland air conditioning businesses',
-        h1: 'Don’t lose the AC breakdown call while you’re in a 50°C roof cavity.',
+        h1: 'Don’t miss the AC breakdown call while you’re in a roof cavity.',
         subhead:
             'When Brisbane hits 35°C+, every dead air conditioner calls at once, and nobody leaves a voicemail. Sam, our AI receptionist, answers every call 24/7, finds out what’s wrong, what system it is and how urgent, and sends you the details so you can return the right calls first.',
         scenariosTitle: 'Built around Brisbane summer HVAC calls',
@@ -226,7 +226,7 @@ export const tradeLandings: TradeLanding[] = [
         urgent: [
             'No cooling during a heatwave for babies, elderly or unwell people',
             'Commercial or business-critical failures: server rooms, cool rooms, shops and offices mid-trading-day',
-            'Burning smell, sparking or a tripping breaker from the unit: you can set Sam to tell callers to switch it off at the wall or main and call 000 if there’s fire or danger',
+            'Burning smell, sparking or a tripping breaker from the unit: on the Growth plan you can set Sam to tell callers to switch it off at the wall or main and call 000 if there’s fire or danger',
             'Water pouring from an indoor unit or ceiling',
         ],
         routine: [
@@ -235,7 +235,7 @@ export const tradeLandings: TradeLanding[] = [
             'Scheduled servicing, filter cleans and maintenance plans',
             'Rental and property-manager compliance or inspection requests',
         ],
-        captured: ['Caller name and best callback number', 'Suburb and property type (home or business)', 'System type: split, ducted, multi-head or commercial', 'What’s wrong, in their words', 'Urgency level and whether anyone is at risk from the heat', 'A short call summary and recording'],
+        captured: ['Caller name and best callback number', 'Suburb and property type (home or business)', 'System type: split, ducted, multi-head or commercial', 'What’s wrong, in their words', 'Urgency level and whether anyone is at risk from the heat', 'A short call summary, emailed to you straight away'],
         steps: [
             { title: 'Forward missed and after-hours calls', text: 'Keep your existing business number. Forward calls you can’t pick up (in a roof cavity, on an install or after hours); it takes about 10 seconds from your phone settings.' },
             { title: 'Sam answers in friendly Australian English', text: 'It greets callers by your business name, runs the breakdown triage or takes quote details for installs, and captures everything you need to call back with confidence.' },
@@ -244,7 +244,7 @@ export const tradeLandings: TradeLanding[] = [
         faqs: [
             {
                 q: 'How much does an AI receptionist for an air conditioning business cost?',
-                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync. Overage is $0.60/min on Starter and $0.50/min on Growth.',
+                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
             {
                 q: 'Can it handle the summer rush when everyone calls at once?',
@@ -256,7 +256,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How does it tell an urgent breakdown from a quote request?',
-                a: 'It asks what you would: is anyone at risk from the heat, is it a home or a business, is anything business-critical like a server room or cool room, and is there a burning smell or water leak. Those answers set the urgency on your summary. Quotes for installs and ducted systems are captured as routine enquiries. You choose the rules, including telling callers to call 000 for fire or danger.',
+                a: 'It asks what you would: is anyone at risk from the heat, is it a home or a business, is anything business-critical like a server room or cool room, and is there a burning smell or water leak. Those answers set the urgency on your summary. Quotes for installs and ducted systems are captured as routine enquiries. Custom urgent and routine rules, including telling callers to call 000 for fire or danger, are part of the Growth plan.',
             },
             {
                 q: 'Can I keep my existing phone number?',

@@ -777,7 +777,7 @@ function VoiceTab({
     const showFollowUp = !!token && !active && (completedCall || invite.status === "exhausted");
 
     return (
-        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center p-6 sm:p-10">
+        <div className="mx-auto flex min-h-[30rem] w-full max-w-2xl flex-1 flex-col justify-center sm:min-h-[26rem] p-6 sm:p-10">
             <h3 className="text-center text-xl font-semibold text-slate-100 sm:text-2xl">
                 Talk to {agent} at {industry.fictionalBusiness}
             </h3>
@@ -992,7 +992,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                         )}
                     </div>
 
-                    <div role="tabpanel" className="flex min-h-[47rem] flex-col sm:min-h-[46rem]">
+                    <div role="tabpanel" className="flex flex-col">
                         {tab === "chat" ? (
                             <div>
                                 <p className="px-4 pt-4 text-center text-xs text-slate-500 sm:px-6">{VOICE_INDUSTRIES[industry].promptHint}</p>
