@@ -26,7 +26,7 @@ const builds: Build[] = [
         name: "Altiq AI Voice Receptionist",
         tag: "AI Voice",
         year: "2026",
-        text: "Tradies miss jobs while they’re on the tools. A 24/7 voice agent answers, triages urgent jobs, applies your suburb rules and books into your calendar.",
+        text: "Tradies miss jobs while they’re on the tools. A 24/7 voice agent answers, triages urgent jobs, captures the caller\u2019s details, and emails you an instant job summary. Calendar booking sync is available on the Growth plan.",
         href: "/ai-receptionist",
         linkLabel: "See how it works",
         external: false,

@@ -14,19 +14,6 @@ const MODES: { id: Mode; label: string }[] = [
     { id: 'custom', label: 'Altiq Custom Build' },
 ]
 
-const METRICS: Record<Mode, { label: string; level: number; note: string }[]> = {
-    template: [
-        { label: 'Load speed', level: 38, note: 'Heavy theme, plugins and sliders' },
-        { label: 'Visual hierarchy', level: 42, note: 'Everything competes for attention' },
-        { label: 'Conversion flow', level: 30, note: 'Several CTAs, no clear next step' },
-    ],
-    custom: [
-        { label: 'Load speed', level: 92, note: 'Lean build, only what the page needs' },
-        { label: 'Visual hierarchy', level: 90, note: 'One message at a time, in order' },
-        { label: 'Conversion flow', level: 94, note: 'One primary action, easy to find' },
-    ],
-}
-
 const POINTS: Record<Mode, string[]> = {
     template: ['Generic layout shared with thousands of sites', 'Cluttered menu, banner sliders, popups', 'Contact form buried below the fold'],
     custom: ['Layout designed around your customers and services', 'Clear headline, proof and a single next step', 'Booking and enquiry forms built into the flow'],
@@ -168,24 +155,7 @@ export default function WebCraftCompare() {
 
                             {/* Metrics + points */}
                             <div>
-                                <ul className="space-y-5">
-                                    {METRICS[mode].map((m) => (
-                                        <li key={m.label}>
-                                            <div className="flex items-baseline justify-between gap-3">
-                                                <span className="text-sm font-semibold text-slate-900">{m.label}</span>
-                                                <span className="text-xs text-slate-500">{m.note}</span>
-                                            </div>
-                                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
-                                                <motion.div
-                                                    className={`h-full rounded-full ${custom ? 'bg-gradient-to-r from-blue-600 to-indigo-500' : 'bg-slate-400'}`}
-                                                    animate={{ width: `${m.level}%` }}
-                                                    transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 20 }}
-                                                />
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
+                                <ul className="space-y-3 text-sm text-slate-700">
                                     {POINTS[mode].map((p) => (
                                         <li key={p} className="flex gap-2">
                                             {custom ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />}
@@ -193,7 +163,7 @@ export default function WebCraftCompare() {
                                         </li>
                                     ))}
                                 </ul>
-                                <p className="mt-6 text-xs text-slate-400">Illustrative comparison of typical outcomes, not a benchmark of a specific site.</p>
+                                <p className="mt-6 text-xs text-slate-500">Illustrative comparison of typical approaches. Not a measurement of any specific site.</p>
                             </div>
                         </div>
                     </div>

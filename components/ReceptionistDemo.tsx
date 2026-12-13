@@ -515,6 +515,14 @@ type InviteInfo =
 function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; industry: IndustryKey; agent: string }) {
     const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
     const [error, setError] = useState("");
+    // Collapsed behind a single CTA unless the visitor arrived with a bad/used link (then they need the form straight away)
+    const [open, setOpen] = useState(invalid);
+    const nameRef = useRef<HTMLInputElement>(null);
+    const revealedByClick = useRef(false);
+
+    useEffect(() => {
+        if (open && revealedByClick.current) nameRef.current?.focus({ preventScroll: false });
+    }, [open]);
 
     async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -548,6 +556,28 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
         );
     }
 
+    if (!open) {
+        return (
+            <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-center sm:p-6">
+                <p className="text-sm leading-relaxed text-slate-300">
+                    We email you a personal link with <strong className="text-white">3 live calls</strong> with {agent}, valid for 7 days. Takes about 30 seconds.
+                </p>
+                <button
+                    type="button"
+                    onClick={() => {
+                        revealedByClick.current = true;
+                        setOpen(true);
+                    }}
+                    aria-expanded={false}
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-3.5 text-[15px] font-semibold sm:text-base text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:w-auto sm:px-8"
+                >
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                    Request Live Call with {agent}
+                </button>
+            </div>
+        );
+    }
+
     return (
         <div className="mt-8">
             {invalid && (
@@ -555,8 +585,8 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
                     This demo link is invalid, expired, or has no calls left. Request a fresh one below.
                 </p>
             )}
-            <h4 className="text-lg font-semibold text-slate-100">Request Live Voice Demo</h4>
-            <p className="mt-1 text-sm text-slate-400">Tell us where to send your personal demo link. You&apos;ll get 3 live calls with {agent}.</p>
+            <h4 className="text-lg font-semibold text-slate-100">Where should we send your link?</h4>
+            <p className="mt-1 text-sm text-slate-400">You&apos;ll get 3 live calls with {agent}.</p>
             <form onSubmit={onSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
                 <input type="hidden" name="industry" value={industry} />
                 {/* honeypot */}
@@ -567,7 +597,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
                 </div>
                 <div>
                     <label htmlFor="d-name" className="mb-1 block text-xs font-semibold text-slate-400">Full name</label>
-                    <input id="d-name" name="contactName" required minLength={2} maxLength={100} autoComplete="name" className={field} />
+                    <input ref={nameRef} id="d-name" name="contactName" required minLength={2} maxLength={100} autoComplete="name" className={field} />
                 </div>
                 <div>
                     <label htmlFor="d-biz" className="mb-1 block text-xs font-semibold text-slate-400">Business name</label>
@@ -747,14 +777,12 @@ function VoiceTab({
     const showFollowUp = !!token && !active && (completedCall || invite.status === "exhausted");
 
     return (
-        <div className="mx-auto max-w-2xl p-6 sm:p-10">
-            <div className="flex flex-wrap justify-center gap-2">
-                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300">Live voice demo</span>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300">Fictional business</span>
-            </div>
-            <h3 className="mt-4 text-center text-xl font-semibold text-slate-100 sm:text-2xl">Live Voice Demo — {industry.fictionalBusiness} ({agent})</h3>
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center p-6 sm:p-10">
+            <h3 className="text-center text-xl font-semibold text-slate-100 sm:text-2xl">
+                Talk to {agent} at {industry.fictionalBusiness}
+            </h3>
             <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-slate-400">
-                Talk live with {agent} (max 3 min). {industry.promptHint}
+                A fictional business, live voice, up to 3 minutes. {industry.promptHint}
             </p>
 
             {invite.status === "checking" && <p className="mt-8 text-center text-sm text-slate-400">Checking your demo link…</p>}
@@ -901,7 +929,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
     const cfg = INDUSTRIES[industry];
 
     const tabBtn = (active: boolean) =>
-        `rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:px-5 ${active ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-white"}`;
+        `flex-1 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-5 ${active ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-white"}`;
 
     return (
         <section id="demo" className="relative overflow-hidden bg-[#070B19] px-4 py-20 text-white scroll-mt-24">
@@ -913,7 +941,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
             <div className="relative mx-auto max-w-5xl">
                 <SectionHeader
                     eyebrow="Try Our AI Receptionist"
-                    title="Live Demo — AI Front-Desk Receptionist"
+                    title="Talk to your AI front desk"
                     description="See how our 24/7 receptionist answers questions, qualifies leads, and books appointments without sounding like a robot."
                     tone="dark"
                 />
@@ -921,16 +949,16 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                 {/* Hardware-style console */}
                 <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0B101E] shadow-[0_30px_80px_-30px_rgba(59,130,246,0.35)]">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-6">
-                        <div className="flex items-center gap-2" aria-hidden="true">
+                        <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
                             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
                             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">Receptionist console</span>
                         </div>
-                        <div role="tablist" aria-label="Demo type" className="ml-auto inline-flex rounded-full border border-white/10 bg-black/30 p-1">
+                        <div role="tablist" aria-label="Demo type" className="flex w-full rounded-full border border-white/10 bg-black/30 p-1 sm:ml-auto sm:inline-flex sm:w-auto">
                             <button role="tab" aria-selected={tab === "chat"} onClick={() => setTab("chat")} className={tabBtn(tab === "chat")}>
-                                Chat &amp; Visual
+                                Chat Demo
                             </button>
                             <button role="tab" aria-selected={tab === "voice"} onClick={() => setTab("voice")} className={tabBtn(tab === "voice")}>
-                                Voice &amp; Phone Demo
+                                Voice Demo
                             </button>
                         </div>
                     </div>
@@ -943,15 +971,15 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                                 Your personal demo is set up for {cfg.business}.
                             </p>
                         ) : (
-                            <div role="radiogroup" aria-label="Choose an industry to preview" className="flex flex-wrap items-center gap-2">
-                                <span className="mr-1 text-xs font-medium uppercase tracking-wider text-slate-500">Industry</span>
+                            <div role="radiogroup" aria-label="Choose an industry to preview" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                                <span className="col-span-2 text-xs font-medium uppercase tracking-wider text-slate-500 sm:col-auto sm:mr-1">Industry</span>
                                 {INDUSTRY_KEYS.map((k) => (
                                     <button
                                         key={k}
                                         role="radio"
                                         aria-checked={pickedIndustry === k}
                                         onClick={() => setPickedIndustry(k)}
-                                        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                                        className={`whitespace-nowrap rounded-full border px-3.5 py-2 text-center text-xs font-semibold transition-colors sm:py-1.5 sm:text-sm ${
                                             pickedIndustry === k
                                                 ? "border-blue-400/60 bg-blue-400/15 text-blue-100"
                                                 : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/30 hover:text-white"
@@ -964,7 +992,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                         )}
                     </div>
 
-                    <div role="tabpanel">
+                    <div role="tabpanel" className="flex min-h-[47rem] flex-col sm:min-h-[46rem]">
                         {tab === "chat" ? (
                             <div>
                                 <p className="px-4 pt-4 text-center text-xs text-slate-500 sm:px-6">{VOICE_INDUSTRIES[industry].promptHint}</p>

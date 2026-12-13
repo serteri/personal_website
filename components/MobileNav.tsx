@@ -22,6 +22,19 @@ export default function MobileNav({ isOpen, closeMenu, dark = false }: MobileNav
         <AnimatePresence>
             {isOpen && (
                 <motion.div
+                    key="mobile-backdrop"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    onClick={closeMenu}
+                    aria-hidden="true"
+                    // absolute (not fixed): the navbar's transform/backdrop-filter makes it the containing block
+                    className="absolute left-0 top-full z-30 h-[100dvh] w-full bg-black/50 md:hidden"
+                />
+            )}
+            {isOpen && (
+                <motion.div
                     key="mobile-menu"
                     variants={mobileMenuAnim}
                     initial="initial"

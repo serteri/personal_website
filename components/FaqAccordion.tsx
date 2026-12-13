@@ -17,7 +17,7 @@ const faqData: FaqItemData[] = [
     },
     {
         question: "How long does a typical website project take?",
-        answer: "Timelines depend on the service, from kickoff to launch: conversion websites and AI-app rescues take 1–2 weeks, MVP & SaaS builds take 3–5 weeks, and custom document & workflow automations are scoped based on complexity (typically 2–4 weeks). We confirm the timeline in writing after the scoping call."
+        answer: "Timelines depend on the service, from kickoff to launch: an AI receptionist typically goes live in about a week, conversion websites and AI-app rescues take 1–2 weeks, MVP & SaaS builds take 3–5 weeks, and custom document & workflow automations are scoped based on complexity (typically 2–4 weeks). We confirm the timeline in writing after the scoping call."
     },
     {
         question: "How much will my new website cost?",

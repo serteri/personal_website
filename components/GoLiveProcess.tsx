@@ -19,13 +19,13 @@ const steps = [
         n: "02",
         when: "Days 2–3",
         title: "Custom Build & Configuration",
-        text: "We configure your AI voice agent (or custom Next.js site), call routing rules, and job summary format.",
+        text: "We configure your AI voice agent, call handling rules, and the job summary format sent to your dashboard and email.",
     },
     {
         n: "03",
         when: "Days 4–5",
-        title: "Live Testing & Calendar Sync",
-        text: "You test the voice agent yourself, tweak the phrasing, and we connect your booking calendar.",
+        title: "Live Testing & Tuning",
+        text: "You test the voice agent yourself and we tweak the phrasing. Growth plan: we also connect Google Calendar or Cal.com.",
     },
     {
         n: "04",
@@ -51,7 +51,7 @@ export default function GoLiveProcess() {
         <section id="process" className="bg-[#F8FAFC] px-4 py-20 scroll-mt-24">
             <div className="mx-auto max-w-6xl">
                 <Rise>
-                    <SectionHeader eyebrow="How it works" title="From first call to live in 7 days" description="No long project. A short, clear process with a person you can ring." />
+                    <SectionHeader eyebrow="How it works" title="AI Receptionist: live in about a week" description="This is the AI receptionist timeline. Website projects run longer, typically 1–2 weeks from kickoff. Calendar sync is a Growth plan feature." />
                 </Rise>
                 <ol ref={listRef} className="relative grid gap-8 pl-8 md:grid-cols-2 md:pl-0 lg:grid-cols-4 lg:gap-6">
                     {/* Progress line: vertical on mobile, horizontal on desktop */}
