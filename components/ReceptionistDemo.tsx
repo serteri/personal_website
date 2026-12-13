@@ -125,7 +125,7 @@ function BookingPicker() {
                                 <button
                                     key={t}
                                     onClick={() => router.push(`/booking?date=${day}&time=${t}`)}
-                                    className="rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300"
+                                    className="min-h-[44px] rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300"
                                 >
                                     {t}
                                 </button>
@@ -194,7 +194,7 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
             <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Pick a time</p>
                 <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
-                    Demo slot picker
+                    Growth plan · demo
                 </span>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -204,7 +204,7 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                         disabled={picked}
                         onClick={() => setDay(d.value)}
                         aria-pressed={day === d.value}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        className={`min-h-[44px] rounded-full border px-4 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                             day === d.value ? "border-white bg-white/[0.05] text-slate-900" : "border-white/10 bg-white/[0.05] text-slate-300 hover:border-white/30"
                         }`}
                     >
@@ -223,14 +223,14 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                                 const label = days.find((d) => d.value === day)?.label ?? day;
                                 onPick({ when: `${label} · ${t}`, summary });
                             }}
-                            className="rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="min-h-[44px] rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {t}
                         </button>
                     ))}
                 </div>
             )}
-            <p className="mt-3 text-[11px] text-slate-400">Demo only. Nothing is saved or booked.</p>
+            <p className="mt-3 text-[11px] text-slate-400">Calendar booking is a Growth plan feature. Demo only: nothing is saved or booked.</p>
         </div>
     );
 }
@@ -259,7 +259,7 @@ function HandoffCard({ h }: { h: Handoff }) {
                 )}
             </dl>
             <span className="mt-3 inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white">
-                ✓ SMS / Email sent
+                ✓ Email summary sent
             </span>
         </div>
     );
@@ -387,15 +387,15 @@ function ChatTab({ industry }: { industry: Industry }) {
 
             <div className="border-t border-white/10 px-4 pb-4 pt-3 sm:px-6">
                 {/* fixed-height slot so hiding the chips never changes the card height */}
-                <div className="mb-3 h-9">
+                <div className="mb-3 h-11">
                     {showChips && (
-                    <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
+                    <div className="flex flex-nowrap gap-2 overflow-x-auto">
                         {cfg.prompts.map((q) => (
                             <button
                                 key={q}
                                 onClick={() => send(q)}
                                 disabled={atLimit}
-                                className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:border-white/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:border-white/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {q}
                             </button>
@@ -418,13 +418,13 @@ function ChatTab({ industry }: { industry: Industry }) {
                         maxLength={500}
                         disabled={loading || atLimit}
                         placeholder={atLimit ? "Demo limit reached. Book a call to continue" : "Type a message…"}
-                        className="flex-1 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="min-h-[44px] flex-1 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400 disabled:cursor-not-allowed disabled:opacity-60"
                     />
                     <button
                         type="submit"
                         disabled={loading || atLimit || !input.trim()}
                         aria-label="Send message"
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-900 transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-slate-900 transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <Send className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -545,7 +545,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
     }
 
     const field =
-        "w-full rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400";
+        "w-full min-h-[44px] rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400";
 
     if (state === "done") {
         return (
@@ -620,7 +620,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
                     <button
                         type="submit"
                         disabled={state === "sending"}
-                        className="w-full rounded-full bg-white py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 sm:w-auto sm:px-8"
+                        className="w-full min-h-[48px] rounded-full bg-white py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 sm:w-auto sm:px-8"
                     >
                         {state === "sending" ? "Sending…" : "Email me my demo link"}
                     </button>
@@ -827,7 +827,7 @@ function VoiceTab({
                                 </p>
                                 <button
                                     onClick={endCall}
-                                    className="inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-red-700"
+                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-red-700"
                                 >
                                     <Phone className="h-4 w-4 rotate-[135deg]" aria-hidden="true" />
                                     End Call
@@ -836,7 +836,7 @@ function VoiceTab({
                         ) : (
                             <button
                                 onClick={startCall}
-                                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
                             >
                                 <Phone className="h-4 w-4" aria-hidden="true" />
                                 {completedCall ? `Call ${agent} Again` : "Start Voice Call"}
@@ -929,7 +929,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
     const cfg = INDUSTRIES[industry];
 
     const tabBtn = (active: boolean) =>
-        `flex-1 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-5 ${active ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-white"}`;
+        `min-h-[44px] flex-1 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-5 ${active ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-white"}`;
 
     return (
         <section id="demo" className="relative overflow-hidden bg-[#070B19] px-4 py-20 text-white scroll-mt-24">
@@ -942,7 +942,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                 <SectionHeader
                     eyebrow="Try Our AI Receptionist"
                     title="Talk to your AI front desk"
-                    description="See how our 24/7 receptionist answers questions, qualifies leads, and books appointments without sounding like a robot."
+                    description="Hear how the receptionist answers, qualifies the job and captures the details for a summary, without sounding like a robot."
                     tone="dark"
                 />
 
@@ -979,7 +979,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                                         role="radio"
                                         aria-checked={pickedIndustry === k}
                                         onClick={() => setPickedIndustry(k)}
-                                        className={`whitespace-nowrap rounded-full border px-3.5 py-2 text-center text-xs font-semibold transition-colors sm:py-1.5 sm:text-sm ${
+                                        className={`min-h-[44px] whitespace-nowrap rounded-full border px-3.5 py-2 text-center text-xs font-semibold transition-colors sm:text-sm ${
                                             pickedIndustry === k
                                                 ? "border-blue-400/60 bg-blue-400/15 text-blue-100"
                                                 : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/30 hover:text-white"

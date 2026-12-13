@@ -100,7 +100,7 @@ export default function Home() {
               >
                 Book a Call
               </Link>
-              <Link href="/ai-receptionist" className="text-sm font-medium text-slate-300 underline-offset-4 hover:text-white hover:underline">
+              <Link href="/ai-receptionist" className="inline-flex min-h-[44px] items-center text-sm font-medium text-slate-300 underline-offset-4 hover:text-white hover:underline">
                 Try AI Receptionist Demo →
               </Link>
             </div>

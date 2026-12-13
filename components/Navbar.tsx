@@ -88,7 +88,7 @@ export default function Navbar() {
         >
             <div className="w-full h-full px-4 flex justify-between items-center">
                 {/* Logo */}
-                <Link href="/" className="flex items-center">
+                <Link href="/" className="flex min-h-[44px] items-center">
                     <span aria-hidden="true" className="mr-3 inline-block h-3 w-3 rounded-[3px] bg-[#2563EB]" />
                     <span className={`text-lg font-bold uppercase tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}>ALTIQDESIGN</span>
                 </Link>
@@ -100,13 +100,13 @@ export default function Navbar() {
                 <div className="flex items-center gap-1 md:hidden">
                     <Link
                         href={NAV_CTA.href}
-                        className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold ${dark ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}`}
+                        className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold ${dark ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}`}
                     >
                         {NAV_CTA.label}
                     </Link>
                     <button
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className={`p-2 focus:outline-none ${dark ? 'text-white' : 'text-ink'}`}
+                        className={`flex h-11 w-11 items-center justify-center focus:outline-none ${dark ? 'text-white' : 'text-ink'}`}
                         aria-label="Toggle menu"
                         aria-expanded={isMobileMenuOpen}
                     >

@@ -56,7 +56,7 @@ const builds: Build[] = [
     },
 ];
 
-const link = "inline-flex items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:text-blue-300 hover:underline";
+const link = "inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:text-blue-300 hover:underline";
 
 function ProjectLink({ b }: { b: Build }) {
     const arrow = <span aria-hidden="true">→</span>;
@@ -104,10 +104,10 @@ export default function SelectedBuilds() {
                                 <div className="flex flex-1 flex-col px-1 pb-1 pt-6">
                                     <h3 className="text-xl font-bold tracking-tight text-white">{b.name}</h3>
                                     <p className="mt-2 text-slate-300">{b.outcome}</p>
-                                    <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-5">
+                                    <div className="mt-auto flex flex-wrap items-center gap-x-5 pt-3">
                                         <ProjectLink b={b} />
                                         {b.caseStudy && (
-                                            <Link href={`/case-studies/${b.caseStudy}`} className="text-sm text-slate-400 underline-offset-4 hover:text-white hover:underline">
+                                            <Link href={`/case-studies/${b.caseStudy}`} className="inline-flex min-h-[44px] items-center text-sm text-slate-400 underline-offset-4 hover:text-white hover:underline">
                                                 Case study
                                             </Link>
                                         )}

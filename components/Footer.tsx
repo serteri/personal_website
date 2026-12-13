@@ -5,9 +5,13 @@ import { tradeLandings } from '@/lib/tradeLandings';
 
 // Linkleri daha kolay yönetmek için bir veri yapısı oluşturalım
 const footerLinks = {
-    whatWeDo: services.map((sv) => ({ name: sv.title, href: `/services/${sv.slug}` })),
+    // Homepage order: web, AI receptionist, software, then the two supporting services
+    whatWeDo: [
+        ...services.slice(0, 1).map((sv) => ({ name: sv.title, href: `/services/${sv.slug}` })),
+        { name: 'AI Voice & Receptionist', href: '/ai-receptionist' },
+        ...services.slice(1).map((sv) => ({ name: sv.title, href: `/services/${sv.slug}` })),
+    ],
     trades: [
-        { name: 'AI Receptionist', href: '/ai-receptionist' },
         ...tradeLandings.map((t) => ({ name: `For Brisbane ${t.trade.charAt(0).toUpperCase()}${t.trade.slice(1)}`, href: `/${t.slug}` })),
     ],
     about: [

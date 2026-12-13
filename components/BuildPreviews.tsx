@@ -23,7 +23,7 @@ const pill = 'rounded-full px-2 py-0.5 text-[10px] font-semibold'
 
 function Voice() {
     const rows = [
-        ['New enquiry — Newstead', 'Booked · Thu 10:20', 'bg-emerald-50 text-emerald-700'],
+        ['New enquiry — Newstead', 'Booked · Growth plan', 'bg-emerald-50 text-emerald-700'],
         ['After-hours call — Indooroopilly', 'Summary sent', 'bg-blue-50 text-blue-700'],
         ['Overflow call — Chermside', 'Callback captured', 'bg-slate-100 text-slate-600'],
     ]
@@ -46,7 +46,7 @@ function Voice() {
             <div className="mt-3 rounded-xl border border-slate-100 p-3">
                 <p className="text-[11px] font-semibold text-slate-500">Job summary</p>
                 <dl className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
-                    {[['Suburb', 'Newstead'], ['Urgency', 'Routine'], ['Next step', 'Booked']].map(([k, v]) => (
+                    {[['Suburb', 'Newstead'], ['Urgency', 'Routine'], ['Next step', 'Callback']].map(([k, v]) => (
                         <div key={k}><dt className="text-slate-400">{k}</dt><dd className="font-semibold">{v}</dd></div>
                     ))}
                 </dl>
