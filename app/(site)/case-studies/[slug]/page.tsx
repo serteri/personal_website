@@ -33,7 +33,7 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
     return (
         <main className="bg-white text-slate-900 pt-12 pb-20">
             <div className="mx-auto max-w-4xl px-4 sm:px-6">
-                <Link href="/#products" className={`${label} hover:text-cobalt`}>
+                <Link href="/#work" className={`${label} hover:text-cobalt`}>
                     ← Back to projects
                 </Link>
 

@@ -12,37 +12,25 @@ interface FaqItemData {
 // Soru-Cevap verilerini buraya girebilirsiniz.
 const faqData: FaqItemData[] = [
     {
-        question: "How does your design process work from start to finish?",
-        answer: "Our process is collaborative. We start with a discovery call to understand your goals, followed by strategy and design mockups. Once you approve the design, we move to development. We keep you updated at every key milestone before the final launch."
+        question: "How long does a project take?",
+        answer: "From kickoff: websites typically take 1–2 weeks, an AI receptionist about a week, and MVPs or custom software 3–5 weeks. We confirm the timeline in writing after the scoping call."
     },
     {
-        question: "How long does a typical website project take?",
-        answer: "Timelines depend on the service, from kickoff to launch: conversion websites and AI-app rescues take 1–2 weeks, MVP & SaaS builds take 3–5 weeks, and custom document & workflow automations are scoped based on complexity (typically 2–4 weeks). We confirm the timeline in writing after the scoping call."
+        question: "Who owns the website and code?",
+        answer: "Once final payment is settled, you own 100% of the custom website design, source code, and domain. Third-party services (like hosting, domains, or voice/AI API subscriptions) remain in your own accounts."
     },
     {
-        question: "How much will my new website cost?",
-        answer: "Every project is unique, so we provide custom quotes based on your specific needs. After our initial discovery call, we'll provide a detailed proposal with a clear breakdown of the costs involved."
+        question: "How much does it cost?",
+        answer: "Every project is quoted to your needs. After a short discovery call we send a proposal with a clear breakdown of costs. The AI receptionist has fixed pricing, starting with a $99 AUD 30-day pilot."
     },
     {
-        question: "Do I need to provide the text and images for my website?",
-        answer: "You can provide your own content, which is often best as you know your business inside-out. However, we also offer professional copywriting and content strategy services if you need help crafting the perfect message."
+        question: "Do you support the site after launch?",
+        answer: "Yes. We offer monthly support plans covering updates, security checks, backups and content changes, so the site stays fast and current."
     },
     {
-        question: "Is Search Engine Optimization (SEO) included in your packages?",
-        answer: "Yes, all websites we build include foundational on-page SEO best practices to ensure search engines can find and rank your site. We also offer more advanced, ongoing SEO campaigns as a separate service."
+        question: "Can I try the AI receptionist before committing?",
+        answer: "Yes. Try the live demo on the AI Receptionist page, then start a 30-day Brisbane pilot for $99 AUD with $0 setup and 100 AI voice minutes."
     },
-    {
-        question: "How many rounds of revisions are included?",
-        answer: "Our design phase typically includes two full rounds of revisions on the proposed design concept. Our goal is to ensure you are 100% satisfied with the look and feel before we write a single line of code."
-    },
-    {
-        question: "Do you provide support and maintenance after the website is launched?",
-        answer: "Absolutely. We offer a range of monthly support plans to handle website updates, security checks, backups, and content changes, ensuring your site remains secure and up-to-date."
-    },
-    {
-        question: "What technology do you use to build websites?",
-        answer: "We pick technology for what it does for you: speed (pages that load fast and hold up under Core Web Vitals), security (modern, well-maintained tooling and managed hosting), and scalability (a foundation that grows from a landing page to a full web app without a rebuild). For most projects that means Next.js and React, but we choose what fits the job."
-    }
 ];
 
 // Tek bir SSS öğesini yönetecek alt component
@@ -93,10 +81,9 @@ export default function FaqAccordion() {
     };
 
     return (
-        <section id="faq" className="border-t border-slate-200/70 bg-white py-20 px-4 scroll-mt-24">
-            <div className="mx-auto max-w-4xl">
+        <div id="faq" className="mx-auto mt-24 max-w-4xl scroll-mt-24 md:mt-32">
                 <Reveal>
-                    <SectionHeader eyebrow="FAQ" title="Frequently asked questions" />
+                    <SectionHeader eyebrow="FAQ" title="Common questions" />
                 </Reveal>
                 <div className="rounded-2xl border border-slate-200/80 bg-white px-6 shadow-sm">
                     {faqData.map((item, index) => (
@@ -108,7 +95,6 @@ export default function FaqAccordion() {
                         />
                     ))}
                 </div>
-            </div>
-        </section>
+        </div>
     );
 }

@@ -12,7 +12,7 @@ const footerLinks = {
     ],
     about: [
         { name: 'Serter Iyigunlu', href: '/about' },
-        { name: 'Case Studies', href: '/#products' },
+        { name: 'Case Studies', href: '/#work' },
     ]
 };
 

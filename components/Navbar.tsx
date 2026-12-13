@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from "next/link"
 import { usePathname } from 'next/navigation';
 import { FiMenu, FiX } from "react-icons/fi";
@@ -9,6 +9,7 @@ import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 // Yeni alt component'leri import ediyoruz
 import DesktopNav from './DesktopNav';
 import MobileNav from './MobileNav';
+import { NAV_CTA } from '@/lib/navLinks';
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -20,6 +21,27 @@ export default function Navbar() {
     const [isShrunk, setIsShrunk] = useState(false);
     const [isHidden, setIsHidden] = useState(false);
     
+    // Mobile menu open: lock page scroll, close on Escape, route change, or when resizing up to the desktop nav
+    useEffect(() => {
+        if (!isMobileMenuOpen) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsMobileMenuOpen(false);
+        const mq = window.matchMedia('(min-width: 768px)');
+        const onMq = () => mq.matches && setIsMobileMenuOpen(false);
+        window.addEventListener('keydown', onKey);
+        mq.addEventListener('change', onMq);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', onKey);
+            mq.removeEventListener('change', onMq);
+        };
+    }, [isMobileMenuOpen]);
+
+    useEffect(() => {
+        setIsMobileMenuOpen(false);
+    }, [pathname]);
+
     // Scroll durduğunda göstermek için zamanlayıcı
     const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     
@@ -74,14 +96,23 @@ export default function Navbar() {
                 {/* MASAÜSTÜ NAV COMPONENT'İ */}
                 <DesktopNav dark={dark} />
 
-                {/* MOBİL MENÜ BUTONU */}
-                <button
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                    className={`md:hidden p-2 focus:outline-none ${dark ? 'text-white' : 'text-ink'}`}
-                    aria-label="Toggle menu"
-                >
-                    {isMobileMenuOpen ? <FiX size={28} /> : <FiMenu size={28} />}
-                </button>
+                {/* Mobile: compact primary CTA + menu button */}
+                <div className="flex items-center gap-1 md:hidden">
+                    <Link
+                        href={NAV_CTA.href}
+                        className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold ${dark ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}`}
+                    >
+                        {NAV_CTA.label}
+                    </Link>
+                    <button
+                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        className={`p-2 focus:outline-none ${dark ? 'text-white' : 'text-ink'}`}
+                        aria-label="Toggle menu"
+                        aria-expanded={isMobileMenuOpen}
+                    >
+                        {isMobileMenuOpen ? <FiX size={26} /> : <FiMenu size={26} />}
+                    </button>
+                </div>
             </div>
 
             {/* MOBİL NAV COMPONENT'İ */}
