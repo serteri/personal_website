@@ -7,8 +7,17 @@ import SimpleProcess from "@/components/SimpleProcess";
 import FaqAccordion from "@/components/FaqAccordion";
 import ScrollProgress from "@/components/ScrollProgress";
 
+const title = "Altiq Design | Custom Web Design, Software & AI Receptionists — Brisbane";
+const description =
+  "Brisbane studio building fast custom websites, tailored web apps and 24/7 AI voice receptionists for local service businesses. See our work or book a call.";
+
 export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
   alternates: { canonical: '/' },
+  // Page-level openGraph/twitter replace the layout's objects wholesale, so repeat the shared fields
+  openGraph: { title, description, url: '/', siteName: 'Altiq Design', locale: 'en_AU', type: 'website' },
+  twitter: { card: 'summary_large_image', title, description },
 };
 
 export default function Home() {

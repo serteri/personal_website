@@ -17,7 +17,7 @@ const faqData: FaqItemData[] = [
     },
     {
         question: "Who owns the website and code?",
-        answer: "Ownership and licensing are set out in your written proposal before any work starts, so you know exactly what is yours. Ask on the discovery call and we will confirm it in writing."
+        answer: "Once final payment is settled, you own 100% of the custom website design, source code, and domain. Third-party services (like hosting, domains, or voice/AI API subscriptions) remain in your own accounts."
     },
     {
         question: "How much does it cost?",
