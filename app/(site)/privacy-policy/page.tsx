@@ -22,24 +22,24 @@ const UPDATED = '10 December 2026';
 function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
     return (
         <section id={id} className="mt-10 scroll-mt-24">
-            <h2 className="text-xl font-bold tracking-tight text-slate-900">{title}</h2>
-            <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-slate-700">{children}</div>
+            <h2 className="text-xl font-bold tracking-tight text-neutral-900">{title}</h2>
+            <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-neutral-700">{children}</div>
         </section>
     );
 }
 
 const ul = 'list-disc space-y-1.5 pl-5';
-const h3 = 'pt-2 text-base font-semibold text-slate-900';
+const h3 = 'pt-2 text-base font-semibold text-neutral-900';
 
 export default function PrivacyPolicyPage() {
     return (
         <main className="bg-white px-4 py-16 sm:py-20">
             <article className="mx-auto max-w-3xl">
                 <p className="text-sm font-semibold text-blue-600">Legal</p>
-                <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">Privacy Policy</h1>
-                <p className="mt-3 text-sm text-slate-500">Last updated: {UPDATED}</p>
+                <h1 className="mt-2 text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl">Privacy Policy</h1>
+                <p className="mt-3 text-sm text-neutral-500">Last updated: {UPDATED}</p>
 
-                <p className="mt-8 text-[15px] leading-relaxed text-slate-700">
+                <p className="mt-8 text-[15px] leading-relaxed text-neutral-700">
                     Altiq Design (&ldquo;Altiq&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is a web and software studio based in Albion, Brisbane, Queensland, Australia. This policy explains what personal
                     information we collect through altiqdesign.com and our services, why we collect it, who we share it with and how you can access or correct it. We handle personal
                     information in accordance with the <em>Privacy Act 1988</em> (Cth) and the Australian Privacy Principles.

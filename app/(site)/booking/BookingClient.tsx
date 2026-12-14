@@ -137,22 +137,22 @@ export default function BookingClient({ initialDate, initialTime }: { initialDat
 
     if (confirmed) {
         return (
-            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm sm:px-10">
+            <div className="rounded-2xl border border-neutral-200 bg-white px-6 py-14 text-center shadow-sm sm:px-10">
                 <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                     <Check className="h-7 w-7" aria-hidden="true" />
                 </span>
-                <h2 className="mt-5 text-2xl font-bold text-slate-900">You’re booked!</h2>
+                <h2 className="mt-5 text-2xl font-bold text-neutral-900">You’re booked!</h2>
                 <p className="mt-3 text-lg font-semibold text-cobalt">{longDate(confirmed.date)} at {confirmed.time}</p>
-                <p className="mt-1 text-sm text-slate-600">{SLOT_MINUTES}-minute consultation · {TIMEZONE} (AEST)</p>
-                <p className="mx-auto mt-5 max-w-md text-sm text-slate-600">
+                <p className="mt-1 text-sm text-neutral-600">{SLOT_MINUTES}-minute consultation · {TIMEZONE} (AEST)</p>
+                <p className="mx-auto mt-5 max-w-md text-sm text-neutral-600">
                     A confirmation is on its way to <strong>{confirmed.email}</strong>, with a link to reschedule or cancel if your plans change.
                 </p>
                 <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                    <Link href="/" className="rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800">Back to home</Link>
+                    <Link href="/" className="rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700">Back to home</Link>
                     <button
                         type="button"
                         onClick={() => { setConfirmed(null); void showDay(selectedDate ?? today) }}
-                        className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-900 hover:border-slate-900"
+                        className="rounded-full border border-neutral-200 bg-white px-6 py-3 text-sm font-semibold text-neutral-900 hover:border-neutral-900"
                     >
                         Book another time
                     </button>
@@ -162,17 +162,17 @@ export default function BookingClient({ initialDate, initialTime }: { initialDat
     }
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid md:grid-cols-[22rem_1fr]">
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm md:grid md:grid-cols-[22rem_1fr]">
             {/* Left: summary + date picker */}
-            <div className="border-b border-slate-200 p-6 md:border-b-0 md:border-r">
-                <p className="text-sm font-medium text-slate-500">Altiq Design</p>
-                <h2 className="mt-1 text-xl font-bold text-slate-900">20-Minute Consultation</h2>
-                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{SLOT_MINUTES} min</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1"><Globe className="h-3.5 w-3.5" aria-hidden="true" />{TIMEZONE}</span>
+            <div className="border-b border-neutral-200 p-6 md:border-b-0 md:border-r">
+                <p className="text-sm font-medium text-neutral-500">Altiq Design</p>
+                <h2 className="mt-1 text-xl font-bold text-neutral-900">20-Minute Consultation</h2>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-neutral-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{SLOT_MINUTES} min</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1"><Globe className="h-3.5 w-3.5" aria-hidden="true" />{TIMEZONE}</span>
                 </div>
-                <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                    <CalendarDays className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-neutral-900">
+                    <CalendarDays className="h-4 w-4 text-neutral-500" aria-hidden="true" />
                     {BUSINESS_HOURS_LABEL}
                 </p>
                 <div className="mt-6">
@@ -187,7 +187,7 @@ export default function BookingClient({ initialDate, initialTime }: { initialDat
                         minMonth={minMonth}
                         maxMonth={maxMonth}
                     />
-                    <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                    <p className="mt-4 rounded-xl bg-stone-50 px-3 py-2 text-xs text-neutral-600">
                         We&apos;re closed on weekends — you can book Monday to Friday, 09:00–18:00.
                     </p>
                 </div>
@@ -199,17 +199,17 @@ export default function BookingClient({ initialDate, initialTime }: { initialDat
                     <SlotSkeleton />
                 ) : isClosedDay(selectedDate) ? (
                     <div>
-                        <h3 className="text-base font-semibold text-slate-900">{longDate(selectedDate)}</h3>
-                        <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center">
-                            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-200 text-slate-500">
+                        <h3 className="text-base font-semibold text-neutral-900">{longDate(selectedDate)}</h3>
+                        <div className="mt-4 rounded-2xl border border-neutral-200 bg-stone-50 p-6 text-center">
+                            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-neutral-200 text-neutral-500">
                                 <CalendarX className="h-5 w-5" aria-hidden="true" />
                             </span>
-                            <p className="mt-3 text-base font-semibold text-slate-900">We are closed on weekends</p>
-                            <p className="mt-1 text-sm text-slate-600">You can book Monday to Friday, 09:00 – 18:00 AEST.</p>
+                            <p className="mt-3 text-base font-semibold text-neutral-900">We are closed on weekends</p>
+                            <p className="mt-1 text-sm text-neutral-600">You can book Monday to Friday, 09:00 – 18:00 AEST.</p>
                             <button
                                 type="button"
                                 onClick={() => void goToNextOpen()}
-                                className="mt-5 rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+                                className="mt-5 rounded-full bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
                             >
                                 Go to next available day
                             </button>
@@ -217,12 +217,12 @@ export default function BookingClient({ initialDate, initialTime }: { initialDat
                     </div>
                 ) : time ? (
                     <div>
-                        <button type="button" onClick={() => setTime(null)} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+                        <button type="button" onClick={() => setTime(null)} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900">
                             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Change time
                         </button>
-                        <h3 className="text-base font-semibold text-slate-900">Your details</h3>
+                        <h3 className="text-base font-semibold text-neutral-900">Your details</h3>
                         <p className="mb-4 mt-1 text-sm font-semibold text-cobalt">
-                            {longDate(selectedDate)} at {time} <span className="font-normal text-slate-500">(Brisbane time)</span>
+                            {longDate(selectedDate)} at {time} <span className="font-normal text-neutral-500">(Brisbane time)</span>
                         </p>
                         <BookingForm
                             date={new Date(`${selectedDate}T00:00:00`)}

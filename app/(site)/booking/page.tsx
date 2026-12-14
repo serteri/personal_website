@@ -26,9 +26,9 @@ export default async function BookingPage({
     const link = parseDeepLink(date, time);
 
     return (
-        <main className="min-h-screen bg-slate-50 px-4 pb-20 pt-10 sm:pt-14">
+        <main className="min-h-screen bg-stone-50 px-4 pb-20 pt-10 sm:pt-14">
             <div className="mx-auto max-w-4xl">
-                <h1 className="mb-6 text-center text-3xl font-bold tracking-tight text-slate-900">Book a call with Altiq Design</h1>
+                <h1 className="mb-6 text-center text-3xl font-bold tracking-tight text-neutral-900">Book a call with Altiq Design</h1>
                 <BookingClient {...link} />
             </div>
         </main>

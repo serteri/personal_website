@@ -124,7 +124,7 @@ return (
         />
         {errors.notes && <p className="text-red-500 text-sm mt-1">{errors.notes.message}</p>}
 
-        <button type="submit" disabled={isSubmitting} className="w-full rounded-full py-3 px-4 text-lg font-semibold text-white bg-slate-900 hover:bg-slate-800 focus:outline-none disabled:bg-zinc-400 disabled:cursor-not-allowed">
+        <button type="submit" disabled={isSubmitting} className="w-full rounded-full py-3 px-4 text-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none disabled:bg-zinc-400 disabled:cursor-not-allowed">
             {isSubmitting ? 'Booking...' : 'Book Appointment'}
         </button>
 

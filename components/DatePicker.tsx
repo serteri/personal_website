@@ -15,7 +15,7 @@ const monthIndex = (v: MonthView) => v.y * 12 + v.m
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const arrow =
-    'flex h-9 w-9 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent'
+    'flex h-11 w-11 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:bg-transparent'
 
 // Compact month picker (Monday-first). Pure UI: the parent decides which days are selectable.
 export default function DatePicker({ month, onMonthChange, selected, today, isSelectable, onSelect, isClosed, minMonth, maxMonth }: {
@@ -42,13 +42,13 @@ export default function DatePicker({ month, onMonthChange, selected, today, isSe
     return (
         <div>
             <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-base font-semibold text-slate-900" aria-live="polite">{label}</h3>
+                <h3 className="text-base font-semibold text-neutral-900" aria-live="polite">{label}</h3>
                 <div className="flex items-center gap-1">
                     {viewingOtherMonth && (
                         <button
                             type="button"
                             onClick={() => onMonthChange(monthOf(today))}
-                            className="mr-1 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                            className="mr-1 rounded-full px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-100"
                         >
                             Today
                         </button>
@@ -64,7 +64,7 @@ export default function DatePicker({ month, onMonthChange, selected, today, isSe
 
             <div className="grid grid-cols-7 gap-y-1 text-center">
                 {WEEKDAYS.map((w) => (
-                    <span key={w} className="pb-2 text-xs font-medium uppercase tracking-wide text-slate-400">{w}</span>
+                    <span key={w} className="pb-2 text-xs font-medium uppercase tracking-wide text-neutral-400">{w}</span>
                 ))}
                 {Array.from({ length: lead }).map((_, i) => <span key={`b${i}`} />)}
                 {Array.from({ length: daysInMonth }).map((_, i) => {
@@ -84,17 +84,17 @@ export default function DatePicker({ month, onMonthChange, selected, today, isSe
                             aria-pressed={isSelected}
                             aria-current={isToday ? 'date' : undefined}
                             aria-label={new Date(`${key}T00:00:00Z`).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
-                            className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm transition-colors ${
+                            className={`relative mx-auto flex h-11 w-11 items-center justify-center rounded-full text-sm transition-colors ${
                                 isSelected && closed
-                                    ? 'bg-slate-200 font-semibold text-slate-700 ring-2 ring-slate-400'
+                                    ? 'bg-neutral-200 font-semibold text-neutral-700 ring-2 ring-neutral-400'
                                     : isSelected
-                                      ? 'bg-slate-900 font-semibold text-white'
+                                      ? 'bg-neutral-900 font-semibold text-white'
                                       : closed
-                                        ? 'font-normal text-slate-400 hover:bg-slate-50'
+                                        ? 'font-normal text-neutral-400 hover:bg-stone-50'
                                         : ok
-                                      ? 'font-medium text-slate-900 hover:bg-slate-100'
-                                      : 'cursor-not-allowed text-slate-300'
-                            } ${isToday && !isSelected ? 'ring-1 ring-slate-300' : ''}`}
+                                      ? 'font-medium text-neutral-900 hover:bg-neutral-100'
+                                      : 'cursor-not-allowed text-neutral-300'
+                            } ${isToday && !isSelected ? 'ring-1 ring-neutral-300' : ''}`}
                         >
                             {d}
                             {isToday && <span aria-hidden="true" className={`absolute bottom-1 h-1 w-1 rounded-full ${isSelected ? 'bg-white' : 'bg-cobalt'}`} />}

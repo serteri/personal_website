@@ -106,12 +106,15 @@ function Visual({ b }: { b: Build }) {
             </div>
         );
     }
+    // Natural height on phones/tablets so nothing clips; fixed ratio only on the 5-column desktop slot.
     return (
-        <div className={`relative aspect-[4/3] overflow-hidden rounded-lg border border-white/15 bg-neutral-900 ${lift}`}>
-            <div className="h-full" aria-hidden="true">
-                <BuildPreview id={b.id} />
+        <div>
+            <div className={`relative overflow-hidden rounded-lg border border-white/15 bg-neutral-900 lg:aspect-[4/3] ${lift}`}>
+                <div className="lg:h-full" aria-hidden="true">
+                    <BuildPreview id={b.id} />
+                </div>
             </div>
-            <span className="absolute bottom-2 right-3 rounded bg-neutral-900/90 px-2 py-0.5 font-mono text-[10px] text-neutral-300">Illustrative preview</span>
+            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">Illustrative preview</p>
         </div>
     );
 }

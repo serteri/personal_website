@@ -16,8 +16,8 @@ const FormSchema = z.object({
 })
 type FormValues = z.infer<typeof FormSchema>
 
-const field = 'mt-1 block w-full rounded-xl border border-slate-200 bg-white p-3 text-slate-900 focus:border-blue-600 focus:outline-none'
-const label = 'block text-sm font-medium text-slate-700'
+const field = 'mt-1 block w-full rounded-xl border border-neutral-200 bg-white p-3 text-neutral-900 focus:border-blue-600 focus:outline-none'
+const label = 'block text-sm font-medium text-neutral-700'
 
 export default function ContactForm() {
     const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -50,8 +50,8 @@ export default function ContactForm() {
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                     <Check className="h-6 w-6" aria-hidden="true" />
                 </span>
-                <h2 className="mt-4 text-xl font-bold text-slate-900">Message sent</h2>
-                <p className="mt-2 text-sm text-slate-700">Thanks for getting in touch. We’ll reply by email, usually within one business day.</p>
+                <h2 className="mt-4 text-xl font-bold text-neutral-900">Message sent</h2>
+                <p className="mt-2 text-sm text-neutral-700">Thanks for getting in touch. We’ll reply by email, usually within one business day.</p>
                 <button type="button" onClick={() => setStatus('idle')} className="mt-5 text-sm font-semibold text-blue-700 hover:underline">
                     Send another message
                 </button>
@@ -80,11 +80,11 @@ export default function ContactForm() {
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                    <label htmlFor="c-business" className={label}>Business <span className="font-normal text-slate-400">(optional)</span></label>
+                    <label htmlFor="c-business" className={label}>Business <span className="font-normal text-neutral-400">(optional)</span></label>
                     <input id="c-business" autoComplete="organization" {...register('business')} className={field} />
                 </div>
                 <div>
-                    <label htmlFor="c-phone" className={label}>Phone <span className="font-normal text-slate-400">(optional)</span></label>
+                    <label htmlFor="c-phone" className={label}>Phone <span className="font-normal text-neutral-400">(optional)</span></label>
                     <input id="c-phone" type="tel" autoComplete="tel" {...register('phone')} className={field} />
                     {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>}
                 </div>
@@ -102,7 +102,7 @@ export default function ContactForm() {
             <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="w-full rounded-full bg-slate-900 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-zinc-400"
+                className="w-full rounded-full bg-blue-600 px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-zinc-400"
             >
                 {status === 'sending' ? 'Sending…' : 'Send message'}
             </button>
