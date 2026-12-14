@@ -13,9 +13,7 @@ import { NAV_CTA } from '@/lib/navLinks';
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    // /ai-receptionist opens on a dark hero, so the bar becomes dark glass there; inner pages keep the light bar.
     const pathname = usePathname();
-    const dark = pathname === '/ai-receptionist';
     
     // Küçülme ve gizlenme state'leri
     const [isShrunk, setIsShrunk] = useState(false);
@@ -74,11 +72,7 @@ export default function Navbar() {
 
     return (
         <motion.nav
-            className={`fixed top-0 left-0 w-full backdrop-blur-md border-b z-50 transition-colors duration-300 ${
-                dark
-                    ? isShrunk ? 'bg-[#060913]/85 border-white/10' : 'bg-[#060913]/40 border-white/5'
-                    : 'bg-white/80 border-slate-200/80'
-            }`}
+            className={`fixed top-0 left-0 w-full backdrop-blur-md border-b z-50 transition-colors duration-200 ${isShrunk ? 'bg-white/90 border-neutral-200' : 'bg-white/75 border-neutral-200/70'}`}
             // Animasyonu state'lere göre yönetiyoruz
             animate={{ 
                 y: isHidden ? -100 : 0,
@@ -90,23 +84,23 @@ export default function Navbar() {
                 {/* Logo */}
                 <Link href="/" className="flex min-h-[44px] items-center">
                     <span aria-hidden="true" className="mr-3 inline-block h-3 w-3 rounded-[3px] bg-[#2563EB]" />
-                    <span className={`text-lg font-bold uppercase tracking-tight ${dark ? 'text-white' : 'text-slate-900'}`}>ALTIQDESIGN</span>
+                    <span className={`text-lg font-semibold uppercase tracking-tight text-neutral-950`}>ALTIQDESIGN</span>
                 </Link>
 
                 {/* MASAÜSTÜ NAV COMPONENT'İ */}
-                <DesktopNav dark={dark} />
+                <DesktopNav />
 
                 {/* Mobile: compact primary CTA + menu button */}
                 <div className="flex items-center gap-1 md:hidden">
                     <Link
                         href={NAV_CTA.href}
-                        className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold ${dark ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}`}
+                        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full bg-blue-600 px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700"
                     >
                         {NAV_CTA.label}
                     </Link>
                     <button
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className={`flex h-11 w-11 items-center justify-center focus:outline-none ${dark ? 'text-white' : 'text-ink'}`}
+                        className="flex h-11 w-11 items-center justify-center text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
                         aria-label="Toggle menu"
                         aria-expanded={isMobileMenuOpen}
                     >
@@ -117,7 +111,6 @@ export default function Navbar() {
 
             {/* MOBİL NAV COMPONENT'İ */}
             <MobileNav 
-                dark={dark}
                 isOpen={isMobileMenuOpen}
                 closeMenu={() => setIsMobileMenuOpen(false)}
             />

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import SectionHeader from '@/components/SectionHeader'
+import EditorialHeader from '@/components/EditorialHeader'
 import PlanCheckoutButton from '@/components/PlanCheckoutButton'
 import { tradeLandings, type TradeLanding } from '@/lib/tradeLandings'
 
@@ -28,46 +28,39 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
     }
     const others = tradeLandings.filter((o) => o.slug !== t.slug)
 
+    const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600'
+    const focusDark = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400'
+    const btn = 'inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-blue-600 px-8 py-3 text-base font-medium text-white transition-colors duration-150 hover:bg-blue-700 sm:w-auto'
+    const textLink = 'inline-flex min-h-[44px] items-center text-base font-medium text-neutral-700 underline-offset-4 transition-colors duration-150 hover:text-neutral-950 hover:underline'
+
     return (
-        <div className="bg-white text-slate-900">
+        <div className="overflow-x-clip bg-white text-neutral-950">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(service) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faq) }} />
             <main>
                 {/* Hero */}
-                <section className="relative overflow-hidden bg-white">
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0"
-                        style={{ background: 'radial-gradient(ellipse 70% 60% at 50% -10%, rgba(37,99,235,0.10), transparent 70%)' }}
-                    />
-                    <div className="relative mx-auto max-w-4xl px-4 py-20 text-center md:py-28">
-                        <p className="text-sm font-semibold text-blue-600">{t.eyebrow}</p>
-                        <h1 className="mt-3 text-balance text-[1.75rem] font-bold leading-[1.15] tracking-tight sm:text-5xl md:text-6xl">{t.h1}</h1>
-                        <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600 md:text-xl">{t.subhead}</p>
-                        <div className="mt-10 flex flex-col items-center justify-center gap-2">
-                            <Link
-                                href="/ai-receptionist#demo"
-                                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:w-auto"
-                            >
-                                Try the live demo
-                            </Link>
-                            <Link href="/ai-receptionist#pricing" className="inline-flex min-h-[44px] items-center text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline">
-                                Or start the 30-day pilot, $99 AUD →
-                            </Link>
+                <section className="border-b border-neutral-200 bg-white px-4">
+                    <div className="mx-auto max-w-6xl py-20 md:py-28">
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">{t.eyebrow}</p>
+                        <h1 className="mt-6 max-w-4xl text-balance text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl md:text-6xl">{t.h1}</h1>
+                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 md:text-xl">{t.subhead}</p>
+                        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
+                            <Link href="/ai-receptionist#demo" className={`${btn} ${focus}`}>Try the live demo</Link>
+                            <Link href="/ai-receptionist#pricing" className={`${textLink} ${focus}`}>Or start the 30-day pilot, $99 AUD →</Link>
                         </div>
-                        <p className="mt-2 text-sm text-slate-500">$99 AUD 30-day pilot · $0 setup fee · keep your existing number · cancel anytime</p>
+                        <p className="mt-8 font-mono text-xs uppercase tracking-[0.12em] text-neutral-500">$99 AUD 30-day pilot · $0 setup fee · keep your existing number · cancel anytime</p>
                     </div>
                 </section>
 
                 {/* Scenarios */}
-                <section className="bg-slate-50 px-4 py-20">
+                <section className="bg-stone-50 px-4 py-24 md:py-32">
                     <div className="mx-auto max-w-6xl">
-                        <SectionHeader eyebrow="Real jobs, real calls" title={t.scenariosTitle} description={t.scenariosIntro} />
-                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <EditorialHeader index="01" eyebrow="Real jobs, real calls" title={t.scenariosTitle} description={t.scenariosIntro} />
+                        <div className="mt-14 grid gap-x-10 md:mt-20 md:grid-cols-2 lg:grid-cols-3">
                             {t.scenarios.map((s) => (
-                                <div key={s.title} className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
-                                    <h3 className="text-lg font-semibold text-slate-900">{s.title}</h3>
-                                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
+                                <div key={s.title} className="border-t border-neutral-300 py-8">
+                                    <h3 className="text-xl font-semibold tracking-tight">{s.title}</h3>
+                                    <p className="mt-3 leading-relaxed text-neutral-600">{s.text}</p>
                                 </div>
                             ))}
                         </div>
@@ -75,32 +68,32 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                 </section>
 
                 {/* Triage + what's captured */}
-                <section className="px-4 py-20">
+                <section className="bg-white px-4 py-24 md:py-32">
                     <div className="mx-auto max-w-6xl">
-                        <SectionHeader eyebrow="Triage" title={t.triageTitle} description="Sam asks the same triage questions on every call, at 2pm or 2am. Custom urgent and routine rules are part of the Growth plan." />
-                        <div className="grid gap-6 md:grid-cols-2">
-                            <div className="rounded-3xl border border-red-200 bg-red-50/60 p-8">
-                                <h3 className="text-lg font-semibold text-slate-900">Treated as urgent</h3>
-                                <ul className="mt-4 space-y-2 text-sm text-slate-700">
+                        <EditorialHeader index="02" eyebrow="Triage" title={t.triageTitle} description="Sam asks the same triage questions on every call, at 2pm or 2am. Custom urgent and routine rules are part of the Growth plan." />
+                        <div className="mt-14 grid gap-x-10 md:mt-20 md:grid-cols-2">
+                            <div className="border-t border-neutral-950 py-8">
+                                <h3 className="text-xl font-semibold tracking-tight">Treated as urgent</h3>
+                                <ul className="mt-5 space-y-3 text-neutral-700">
                                     {t.urgent.map((u) => (
-                                        <li key={u} className="flex gap-2"><span className="text-red-600" aria-hidden="true">●</span>{u}</li>
+                                        <li key={u} className="flex gap-3"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-red-600" aria-hidden="true" />{u}</li>
                                     ))}
                                 </ul>
                             </div>
-                            <div className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
-                                <h3 className="text-lg font-semibold text-slate-900">Can wait until you’re free</h3>
-                                <ul className="mt-4 space-y-2 text-sm text-slate-700">
+                            <div className="border-t border-neutral-300 py-8">
+                                <h3 className="text-xl font-semibold tracking-tight">Can wait until you’re free</h3>
+                                <ul className="mt-5 space-y-3 text-neutral-700">
                                     {t.routine.map((r) => (
-                                        <li key={r} className="flex gap-2"><span className="text-blue-600" aria-hidden="true">●</span>{r}</li>
+                                        <li key={r} className="flex gap-3"><span className="mt-2 h-2 w-2 shrink-0 rounded-full border border-neutral-400" aria-hidden="true" />{r}</li>
                                     ))}
                                 </ul>
                             </div>
                         </div>
-                        <div className="mt-6 rounded-3xl bg-slate-900 p-8 text-white">
-                            <h3 className="text-lg font-semibold">Every call, captured for you</h3>
-                            <ul className="mt-4 grid gap-2 text-sm text-slate-200 sm:grid-cols-2">
+                        <div className="mt-6 rounded-lg bg-neutral-950 p-8 text-white md:p-10">
+                            <h3 className="text-xl font-semibold tracking-tight">Every call, captured for you</h3>
+                            <ul className="mt-5 grid gap-3 text-neutral-300 sm:grid-cols-2">
                                 {t.captured.map((c) => (
-                                    <li key={c} className="flex gap-2"><span className="text-blue-400" aria-hidden="true">✓</span>{c}</li>
+                                    <li key={c} className="flex gap-3"><span className="text-white" aria-hidden="true">✓</span>{c}</li>
                                 ))}
                             </ul>
                         </div>
@@ -108,15 +101,15 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                 </section>
 
                 {/* How it works */}
-                <section className="bg-slate-50 px-4 py-20">
+                <section className="bg-stone-50 px-4 py-24 md:py-32">
                     <div className="mx-auto max-w-6xl">
-                        <SectionHeader eyebrow="How it works" title="Live in three simple steps" />
-                        <div className="grid gap-6 md:grid-cols-3">
+                        <EditorialHeader index="03" eyebrow="How it works" title="Live in three simple steps" />
+                        <div className="mt-14 grid gap-x-10 md:mt-20 md:grid-cols-3">
                             {t.steps.map((s, i) => (
-                                <div key={s.title} className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
-                                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-900 font-mono text-sm font-bold text-white">{i + 1}</span>
-                                    <h3 className="mt-5 text-lg font-semibold text-slate-900">{s.title}</h3>
-                                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
+                                <div key={s.title} className="border-t border-neutral-300 py-8">
+                                    <span className="font-mono text-xs tracking-[0.16em] text-neutral-500">{String(i + 1).padStart(2, '0')}</span>
+                                    <h3 className="mt-6 text-2xl font-semibold tracking-tight">{s.title}</h3>
+                                    <p className="mt-3 leading-relaxed text-neutral-600">{s.text}</p>
                                 </div>
                             ))}
                         </div>
@@ -124,17 +117,17 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                 </section>
 
                 {/* FAQ */}
-                <section className="px-4 py-20">
+                <section className="bg-white px-4 py-24 md:py-32">
                     <div className="mx-auto max-w-3xl">
-                        <SectionHeader eyebrow="FAQ" title={`Questions from Brisbane ${t.trade}`} />
-                        <div className="divide-y divide-slate-200 rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+                        <EditorialHeader index="04" eyebrow="FAQ" title={`Questions from Brisbane ${t.trade}`} />
+                        <div className="mt-12 border-b border-neutral-300">
                             {t.faqs.map((f) => (
-                                <details key={f.q} className="group p-6">
-                                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
+                                <details key={f.q} className="group border-t border-neutral-300">
+                                    <summary className={`flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold tracking-tight ${focus}`}>
                                         {f.q}
-                                        <span aria-hidden="true" className="text-slate-400 transition-transform group-open:rotate-45">+</span>
+                                        <span aria-hidden="true" className="font-mono text-neutral-500 transition-transform duration-200 group-open:rotate-45">+</span>
                                     </summary>
-                                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{f.a}</p>
+                                    <p className="max-w-2xl pb-6 leading-relaxed text-neutral-600">{f.a}</p>
                                 </details>
                             ))}
                         </div>
@@ -142,26 +135,19 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                 </section>
 
                 {/* Bottom CTA + internal links */}
-                <section className="bg-slate-50 px-4 py-20">
-                    <div className="mx-auto max-w-3xl text-center">
-                        <h2 className="text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">Hear it handle a {t.tradeSingular} call before you decide.</h2>
-                        <p className="mt-4 text-slate-600">Based in Albion, Brisbane. Built and configured locally for your business.</p>
-                        <div className="mt-8 flex flex-col items-center justify-center gap-2">
-                            <PlanCheckoutButton
-                                plan="pilot"
-                                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-slate-900 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:w-auto"
-                            >
-                                Start 30-Day Pilot — $99
-                            </PlanCheckoutButton>
-                            <Link href="/ai-receptionist#demo" className="inline-flex min-h-[44px] items-center text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline">
-                                Or try the live demo first →
-                            </Link>
+                <section className="bg-neutral-950 px-4 py-24 text-white md:py-32">
+                    <div className="mx-auto max-w-6xl">
+                        <h2 className="max-w-3xl text-balance text-3xl font-semibold leading-[1.08] tracking-[-0.03em] md:text-5xl">Hear it handle a {t.tradeSingular} call before you decide.</h2>
+                        <p className="mt-5 max-w-xl text-neutral-400">Based in Albion, Brisbane. Built and configured locally for your business.</p>
+                        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
+                            <PlanCheckoutButton plan="pilot" className={`${btn} ${focusDark}`}>Start 30-Day Pilot — $99</PlanCheckoutButton>
+                            <Link href="/ai-receptionist#demo" className={`${textLink} !text-neutral-300 hover:!text-white ${focusDark}`}>Or try the live demo first →</Link>
                         </div>
-                        <nav aria-label="Related pages" className="mt-6 flex flex-wrap items-center justify-center gap-x-5 text-sm">
-                            <Link href="/ai-receptionist#pricing" className="inline-flex min-h-[44px] items-center font-semibold text-blue-700 hover:underline underline-offset-4">Pricing</Link>
-                            <Link href="/ai-receptionist" className="inline-flex min-h-[44px] items-center font-semibold text-blue-700 hover:underline underline-offset-4">AI receptionist overview</Link>
+                        <nav aria-label="Related pages" className="mt-10 flex flex-wrap gap-x-6 border-t border-white/15 pt-4 text-sm">
+                            <Link href="/ai-receptionist#pricing" className={`inline-flex min-h-[44px] items-center font-medium text-neutral-300 underline-offset-4 hover:text-white hover:underline ${focusDark}`}>Pricing</Link>
+                            <Link href="/ai-receptionist" className={`inline-flex min-h-[44px] items-center font-medium text-neutral-300 underline-offset-4 hover:text-white hover:underline ${focusDark}`}>AI receptionist overview</Link>
                             {others.map((o) => (
-                                <Link key={o.slug} href={`/${o.slug}`} className="inline-flex min-h-[44px] items-center font-semibold text-blue-700 hover:underline underline-offset-4">
+                                <Link key={o.slug} href={`/${o.slug}`} className={`inline-flex min-h-[44px] items-center font-medium text-neutral-300 underline-offset-4 hover:text-white hover:underline ${focusDark}`}>
                                     For Brisbane {o.trade}
                                 </Link>
                             ))}

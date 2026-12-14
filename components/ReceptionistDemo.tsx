@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Send, Phone, Mic } from "lucide-react";
 import type { RetellWebClient } from "retell-client-js-sdk";
-import SectionHeader from "./SectionHeader";
+import EditorialHeader from "./EditorialHeader";
 import { services } from "@/lib/services";
 import { brisbaneToday, isBookableDay } from "@/lib/slots";
 import { DEFAULT_INDUSTRY, INDUSTRIES as VOICE_INDUSTRIES, INDUSTRY_KEYS, getIndustry, type IndustryKey } from "@/lib/voice-demo-industries";
@@ -30,16 +30,16 @@ function ServiceCard({ slug }: { slug: string }) {
     return (
         <Link
             href={`/services/${s.slug}`}
-            className="group mt-2 block max-w-sm rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+            className="group mt-2 block max-w-sm rounded-lg border border-white/10 bg-white/[0.05] p-4 transition-all hover:-tranneutral-y-0.5 hover:shadow-md"
         >
             <div className="flex items-center justify-between">
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-slate-300">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-neutral-300">
                     {s.scope}
                 </span>
-                <span className="text-xs font-medium text-slate-400 transition-colors group-hover:text-blue-600">View ↗</span>
+                <span className="text-xs font-medium text-neutral-400 transition-colors group-hover:text-white">View ↗</span>
             </div>
-            <p className="mt-2 text-sm font-semibold text-slate-100">{s.title}</p>
-            <p className="mt-1 text-xs text-slate-400">{s.description}</p>
+            <p className="mt-2 text-sm font-semibold text-neutral-100">{s.title}</p>
+            <p className="mt-1 text-xs text-neutral-400">{s.description}</p>
         </Link>
     );
 }
@@ -87,9 +87,9 @@ function BookingPicker() {
 
     if (status === "error") {
         return (
-            <div className="mt-2 max-w-sm rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm">
-                <p className="text-sm text-slate-300">I can&apos;t load live availability right now. The booking page has the full calendar.</p>
-                <Link href="/booking" className="mt-3 inline-flex rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900">
+            <div className="mt-2 max-w-sm rounded-lg border border-white/10 bg-white/[0.05] p-4">
+                <p className="text-sm text-neutral-300">I can&apos;t load live availability right now. The booking page has the full calendar.</p>
+                <Link href="/booking" className="mt-3 inline-flex rounded-full bg-white px-4 py-2 text-sm font-semibold text-neutral-900">
                     Open booking page
                 </Link>
             </div>
@@ -97,8 +97,8 @@ function BookingPicker() {
     }
 
     return (
-        <div className="mt-2 max-w-sm rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Pick a time for a 20-min call (Mon–Fri, Brisbane time)</p>
+        <div className="mt-2 max-w-sm rounded-lg border border-white/10 bg-white/[0.05] p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">Pick a time for a 20-min call (Mon–Fri, Brisbane time)</p>
             {(
                 <>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -109,8 +109,8 @@ function BookingPicker() {
                                 aria-pressed={day === d.value}
                                 className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                                     day === d.value
-                                        ? "border-white bg-white/[0.05] text-slate-900"
-                                        : "border-white/10 bg-white/[0.05] text-slate-300 hover:border-white/30"
+                                        ? "border-white bg-white/[0.05] text-neutral-900"
+                                        : "border-white/10 bg-white/[0.05] text-neutral-300 hover:border-white/30"
                                 }`}
                             >
                                 {d.label}
@@ -119,20 +119,20 @@ function BookingPicker() {
                     </div>
                     {day && (
                         <div className="mt-3 grid grid-cols-5 gap-2">
-                            {status === "loading" && <p className="col-span-5 text-sm text-slate-400">Loading times…</p>}
-                            {status === "ok" && free.length === 0 && <p className="col-span-5 text-sm text-slate-400">No free slots that day.</p>}
+                            {status === "loading" && <p className="col-span-5 text-sm text-neutral-400">Loading times…</p>}
+                            {status === "ok" && free.length === 0 && <p className="col-span-5 text-sm text-neutral-400">No free slots that day.</p>}
                             {free.map((t) => (
                                 <button
                                     key={t}
                                     onClick={() => router.push(`/booking?date=${day}&time=${t}`)}
-                                    className="min-h-[44px] rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300"
+                                    className="min-h-[44px] rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-neutral-200 transition-colors hover:border-white hover:text-white"
                                 >
                                     {t}
                                 </button>
                             ))}
                         </div>
                     )}
-                    <p className="mt-3 text-[11px] text-slate-400">
+                    <p className="mt-3 text-[11px] text-neutral-400">
                         You&apos;ll confirm your details on the booking page, which also has every 20-minute time.
                     </p>
                 </>
@@ -190,10 +190,10 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
     };
 
     return (
-        <div className="mt-2 max-w-md rounded-2xl border border-white/10 bg-white/[0.05] p-4 shadow-sm">
+        <div className="mt-2 max-w-md rounded-lg border border-white/10 bg-white/[0.05] p-4">
             <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Pick a time</p>
-                <span className="rounded-full bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">Pick a time</p>
+                <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-300">
                     Growth plan · demo
                 </span>
             </div>
@@ -205,7 +205,7 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                         onClick={() => setDay(d.value)}
                         aria-pressed={day === d.value}
                         className={`min-h-[44px] rounded-full border px-4 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                            day === d.value ? "border-white bg-white/[0.05] text-slate-900" : "border-white/10 bg-white/[0.05] text-slate-300 hover:border-white/30"
+                            day === d.value ? "border-white bg-white/[0.05] text-neutral-900" : "border-white/10 bg-white/[0.05] text-neutral-300 hover:border-white/30"
                         }`}
                     >
                         {d.label}
@@ -223,14 +223,14 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                                 const label = days.find((d) => d.value === day)?.label ?? day;
                                 onPick({ when: `${label} · ${t}`, summary });
                             }}
-                            className="min-h-[44px] rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-blue-400 hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="min-h-[44px] rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-neutral-200 transition-colors hover:border-white hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {t}
                         </button>
                     ))}
                 </div>
             )}
-            <p className="mt-3 text-[11px] text-slate-400">Calendar booking is a Growth plan feature. Demo only: nothing is saved or booked.</p>
+            <p className="mt-3 text-[11px] text-neutral-400">Calendar booking is a Growth plan feature. Demo only: nothing is saved or booked.</p>
         </div>
     );
 }
@@ -242,19 +242,19 @@ function HandoffCard({ h }: { h: Handoff }) {
         ["Selected time", h.when],
     ];
     return (
-        <div className="mt-2 max-w-md rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4 shadow-sm">
+        <div className="mt-2 max-w-md rounded-lg border border-emerald-400/20 bg-emerald-400/10 p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">What the Business Owner Receives (Auto-Handoff)</p>
             <dl className="mt-3 space-y-2">
                 {rows.map(([k, v]) => (
                     <div key={k} className="flex gap-3 text-sm">
-                        <dt className="w-28 shrink-0 text-slate-400">{k}</dt>
-                        <dd className="font-medium text-slate-100">{v}</dd>
+                        <dt className="w-28 shrink-0 text-neutral-400">{k}</dt>
+                        <dd className="font-medium text-neutral-100">{v}</dd>
                     </div>
                 ))}
                 {h.summary?.nextStep && (
                     <div className="flex gap-3 text-sm">
-                        <dt className="w-28 shrink-0 text-slate-400">Next step</dt>
-                        <dd className="font-medium text-slate-100">{h.summary.nextStep}</dd>
+                        <dt className="w-28 shrink-0 text-neutral-400">Next step</dt>
+                        <dd className="font-medium text-neutral-100">{h.summary.nextStep}</dd>
                     </div>
                 )}
             </dl>
@@ -344,10 +344,10 @@ function ChatTab({ industry }: { industry: Industry }) {
     return (
         <div className="overflow-hidden">
             <div className="flex items-center gap-3 border-b border-white/10 px-5 py-3 sm:px-6">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-bold text-slate-900">{cfg.agent[0]}</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-xs font-bold text-neutral-900">{cfg.agent[0]}</span>
                 <div>
-                    <p className="text-sm font-semibold text-slate-100">{cfg.agent}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-sm font-semibold text-neutral-100">{cfg.agent}</p>
+                    <p className="text-xs text-neutral-400">
                         AI receptionist · {cfg.business}
                         {cfg.demo && " (fictional demo business)"}
                     </p>
@@ -366,7 +366,7 @@ function ChatTab({ industry }: { industry: Industry }) {
                         <div className="max-w-[88%] sm:max-w-[80%]">
                             <div
                                 className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                                    m.role === "user" ? "rounded-br-md bg-blue-600 text-white" : "rounded-bl-md bg-white/10 text-slate-100"
+                                    m.role === "user" ? "rounded-br-md bg-white text-neutral-950" : "rounded-bl-md bg-white/10 text-neutral-100"
                                 }`}
                             >
                                 {m.content}
@@ -379,7 +379,7 @@ function ChatTab({ industry }: { industry: Industry }) {
                 ))}
                 {loading && (
                     <div className="flex justify-start">
-                        <div className="rounded-2xl rounded-bl-md bg-white/10 px-4 py-2.5 text-sm text-slate-400">{cfg.agent} is typing…</div>
+                        <div className="rounded-2xl rounded-bl-md bg-white/10 px-4 py-2.5 text-sm text-neutral-400">{cfg.agent} is typing…</div>
                     </div>
                 )}
                 {atLimit && !loading && !cfg.demo && !messages[messages.length - 1]?.showBooking && <BookingPicker />}
@@ -395,7 +395,7 @@ function ChatTab({ industry }: { industry: Industry }) {
                                 key={q}
                                 onClick={() => send(q)}
                                 disabled={atLimit}
-                                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-sm font-medium text-slate-300 transition-colors hover:border-white/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.05] px-4 py-1.5 text-sm font-medium text-neutral-300 transition-colors hover:border-white/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {q}
                             </button>
@@ -418,18 +418,18 @@ function ChatTab({ industry }: { industry: Industry }) {
                         maxLength={500}
                         disabled={loading || atLimit}
                         placeholder={atLimit ? "Demo limit reached. Book a call to continue" : "Type a message…"}
-                        className="min-h-[44px] flex-1 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="min-h-[44px] flex-1 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-neutral-100 outline-none transition-colors focus:border-white disabled:cursor-not-allowed disabled:opacity-60"
                     />
                     <button
                         type="submit"
                         disabled={loading || atLimit || !input.trim()}
                         aria-label="Send message"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-slate-900 transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-neutral-900 transition-all hover:-tranneutral-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         <Send className="h-4 w-4" aria-hidden="true" />
                     </button>
                 </form>
-                <p className="mt-2 text-center text-[11px] text-slate-400">
+                <p className="mt-2 text-center text-[11px] text-neutral-400">
                     {cfg.agent} is an AI and won&apos;t quote prices.
                     {cfg.demo ? " Demo mode: no real bookings or messages are created." : " It only knows our services and products."}
                 </p>
@@ -545,7 +545,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
     }
 
     const field =
-        "w-full min-h-[44px] rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-slate-100 outline-none transition-colors focus:border-blue-400";
+        "w-full min-h-[44px] rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-sm text-neutral-100 outline-none transition-colors focus:border-white";
 
     if (state === "done") {
         return (
@@ -559,7 +559,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
     if (!open) {
         return (
             <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-center sm:p-6">
-                <p className="text-sm leading-relaxed text-slate-300">
+                <p className="text-sm leading-relaxed text-neutral-300">
                     We email you a personal link with <strong className="text-white">3 live calls</strong> with {agent}, valid for 7 days. Takes about 30 seconds.
                 </p>
                 <button
@@ -569,7 +569,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
                         setOpen(true);
                     }}
                     aria-expanded={false}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-3.5 text-[15px] font-semibold sm:text-base text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:w-auto sm:px-8"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-3.5 text-[15px] font-semibold sm:text-base text-neutral-900 shadow-sm transition-all hover:-tranneutral-y-0.5 hover:shadow-md sm:w-auto sm:px-8"
                 >
                     <Phone className="h-4 w-4" aria-hidden="true" />
                     Request Live Call with {agent}
@@ -585,8 +585,8 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
                     This demo link is invalid, expired, or has no calls left. Request a fresh one below.
                 </p>
             )}
-            <h4 className="text-lg font-semibold text-slate-100">Where should we send your link?</h4>
-            <p className="mt-1 text-sm text-slate-400">You&apos;ll get 3 live calls with {agent}.</p>
+            <h4 className="text-lg font-semibold text-neutral-100">Where should we send your link?</h4>
+            <p className="mt-1 text-sm text-neutral-400">You&apos;ll get 3 live calls with {agent}.</p>
             <form onSubmit={onSubmit} className="mt-5 grid gap-4 sm:grid-cols-2">
                 <input type="hidden" name="industry" value={industry} />
                 {/* honeypot */}
@@ -596,19 +596,19 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
                     </label>
                 </div>
                 <div>
-                    <label htmlFor="d-name" className="mb-1 block text-xs font-semibold text-slate-400">Full name</label>
+                    <label htmlFor="d-name" className="mb-1 block text-xs font-semibold text-neutral-400">Full name</label>
                     <input ref={nameRef} id="d-name" name="contactName" required minLength={2} maxLength={100} autoComplete="name" className={field} />
                 </div>
                 <div>
-                    <label htmlFor="d-biz" className="mb-1 block text-xs font-semibold text-slate-400">Business name</label>
+                    <label htmlFor="d-biz" className="mb-1 block text-xs font-semibold text-neutral-400">Business name</label>
                     <input id="d-biz" name="businessName" required minLength={2} maxLength={120} autoComplete="organization" className={field} />
                 </div>
                 <div>
-                    <label htmlFor="d-email" className="mb-1 block text-xs font-semibold text-slate-400">Work email</label>
+                    <label htmlFor="d-email" className="mb-1 block text-xs font-semibold text-neutral-400">Work email</label>
                     <input id="d-email" name="email" type="email" required maxLength={254} autoComplete="email" className={field} />
                 </div>
                 <div>
-                    <label htmlFor="d-phone" className="mb-1 block text-xs font-semibold text-slate-400">Phone (optional)</label>
+                    <label htmlFor="d-phone" className="mb-1 block text-xs font-semibold text-neutral-400">Phone (optional)</label>
                     <input id="d-phone" name="phone" type="tel" maxLength={30} autoComplete="tel" className={field} />
                 </div>
                 {state === "error" && (
@@ -620,7 +620,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
                     <button
                         type="submit"
                         disabled={state === "sending"}
-                        className="w-full min-h-[48px] rounded-full bg-white py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-60 sm:w-auto sm:px-8"
+                        className="w-full min-h-[48px] rounded-full bg-white py-3 text-sm font-semibold text-neutral-900 shadow-sm transition-all hover:-tranneutral-y-0.5 hover:shadow-md disabled:opacity-60 sm:w-auto sm:px-8"
                     >
                         {state === "sending" ? "Sending…" : "Email me my demo link"}
                     </button>
@@ -778,14 +778,14 @@ function VoiceTab({
 
     return (
         <div className="mx-auto flex min-h-[30rem] w-full max-w-2xl flex-1 flex-col justify-center sm:min-h-[26rem] p-6 sm:p-10">
-            <h3 className="text-center text-xl font-semibold text-slate-100 sm:text-2xl">
+            <h3 className="text-center text-xl font-semibold text-neutral-100 sm:text-2xl">
                 Talk to {agent} at {industry.fictionalBusiness}
             </h3>
-            <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-slate-400">
+            <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-relaxed text-neutral-400">
                 A fictional business, live voice, up to 3 minutes. {industry.promptHint}
             </p>
 
-            {invite.status === "checking" && <p className="mt-8 text-center text-sm text-slate-400">Checking your demo link…</p>}
+            {invite.status === "checking" && <p className="mt-8 text-center text-sm text-neutral-400">Checking your demo link…</p>}
 
             {!showFollowUp && (invite.status === "none" || invite.status === "invalid" || (invite.status === "valid" && !canCall)) && (
                 <DemoRequestForm invalid={invite.status === "invalid" || invite.status === "valid"} industry={industryKey} agent={agent} />
@@ -813,21 +813,21 @@ function VoiceTab({
                                     {Array.from({ length: 20 }).map((_, i) => (
                                         <span
                                             key={i}
-                                            className={`w-1 rounded-full ${state === "speaking" ? "wave-bar bg-blue-500" : "bg-white/25"}`}
+                                            className={`w-1 rounded-full ${state === "speaking" ? "wave-bar bg-white" : "bg-white/25"}`}
                                             style={{ height: `${28 + ((i * 37) % 60)}%`, animationDelay: `${(i % 9) * 0.12}s` }}
                                         />
                                     ))}
                                 </div>
-                                <p role="status" className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+                                <p role="status" className="flex items-center gap-2 text-sm font-semibold text-neutral-100">
                                     <span className={`h-2.5 w-2.5 rounded-full ${state === "connecting" ? "bg-amber-400" : "animate-pulse bg-emerald-500"}`} />
                                     {statusLabel}
-                                    <span className="font-mono text-slate-400">
+                                    <span className="font-mono text-neutral-400">
                                         {mm}:{ss} / 03:00
                                     </span>
                                 </p>
                                 <button
                                     onClick={endCall}
-                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-red-700"
+                                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:-tranneutral-y-0.5 hover:bg-red-700"
                                 >
                                     <Phone className="h-4 w-4 rotate-[135deg]" aria-hidden="true" />
                                     End Call
@@ -836,7 +836,7 @@ function VoiceTab({
                         ) : (
                             <button
                                 onClick={startCall}
-                                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-slate-900 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-neutral-900 shadow-sm transition-all hover:-tranneutral-y-0.5 hover:shadow-md"
                             >
                                 <Phone className="h-4 w-4" aria-hidden="true" />
                                 {completedCall ? `Call ${agent} Again` : "Start Voice Call"}
@@ -845,11 +845,11 @@ function VoiceTab({
                     </div>
                     {!active && (
                         <>
-                            <p className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-blue-400/10 px-4 py-2.5 text-sm text-blue-200 md:hidden">
+                            <p className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-white/5 px-4 py-2.5 text-sm text-neutral-300 md:hidden">
                                 <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 Tap Allow when asked for microphone access.
                             </p>
-                            <p className="mt-3 hidden items-center justify-center gap-2 rounded-xl bg-blue-400/10 px-4 py-2.5 text-sm text-blue-200 md:flex">
+                            <p className="mt-3 hidden items-center justify-center gap-2 rounded-lg bg-white/5 px-4 py-2.5 text-sm text-neutral-300 md:flex">
                                 <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
                                 <span>
                                     <strong>On a desktop PC?</strong> Make sure a mic or headset is connected — or open this link on your phone.
@@ -874,7 +874,7 @@ function VoiceTab({
                     {error}
                 </p>
             )}
-            <p className="mt-4 text-center text-xs text-slate-400">{agent} is an AI. Calls use your browser microphone and aren&apos;t connected to a real phone line.</p>
+            <p className="mt-4 text-center text-xs text-neutral-400">{agent} is an AI. Calls use your browser microphone and aren&apos;t connected to a real phone line.</p>
         </div>
     );
 }
@@ -929,29 +929,19 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
     const cfg = INDUSTRIES[industry];
 
     const tabBtn = (active: boolean) =>
-        `min-h-[44px] flex-1 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-5 ${active ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-white"}`;
+        `min-h-[44px] flex-1 whitespace-nowrap rounded-full px-4 py-2 text-center text-sm font-semibold transition-colors sm:flex-none sm:px-5 ${active ? "bg-white text-neutral-900 shadow-sm" : "text-neutral-400 hover:text-white"}`;
 
     return (
-        <section id="demo" className="relative overflow-hidden bg-[#070B19] px-4 py-20 text-white scroll-mt-24">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[26rem]"
-                style={{ background: "radial-gradient(ellipse 60% 100% at 50% 0%, rgba(59,130,246,0.18), rgba(99,102,241,0.06) 50%, transparent 75%)" }}
-            />
-            <div className="relative mx-auto max-w-5xl">
-                <SectionHeader
-                    eyebrow="Try Our AI Receptionist"
-                    title="Talk to your AI front desk"
-                    description="Hear how the receptionist answers, qualifies the job and captures the details for a summary, without sounding like a robot."
-                    tone="dark"
-                />
+        <section id="demo" className="relative overflow-hidden bg-neutral-950 px-4 py-24 text-white scroll-mt-20 md:py-36">
+            <div className="relative mx-auto max-w-6xl">
+                <EditorialHeader index="01" eyebrow="Live demo" title="Talk to your AI front desk" description="Hear how the receptionist answers, qualifies the job and captures the details for a summary, without sounding like a robot." tone="dark" />
 
                 {/* Hardware-style console */}
-                <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0B101E] shadow-[0_30px_80px_-30px_rgba(59,130,246,0.35)]">
+                <div className="mt-14 overflow-hidden rounded-lg border border-white/15 bg-neutral-900">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-6">
                         <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
-                            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-                            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">Receptionist console</span>
+                            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">Receptionist console</span>
                         </div>
                         <div role="tablist" aria-label="Demo type" className="flex w-full rounded-full border border-white/10 bg-black/30 p-1 sm:ml-auto sm:inline-flex sm:w-auto">
                             <button role="tab" aria-selected={tab === "chat"} onClick={() => setTab("chat")} className={tabBtn(tab === "chat")}>
@@ -966,13 +956,13 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                     {/* Industry: switcher for open visitors, locked label for invite links */}
                     <div className="border-b border-white/10 px-4 py-3 sm:px-6">
                         {locked ? (
-                            <p className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
-                                <span className="rounded-full border border-blue-400/30 bg-blue-400/10 px-3 py-1 text-xs font-semibold text-blue-200">{PILL_LABEL[industry]}</span>
+                            <p className="flex flex-wrap items-center gap-2 text-sm text-neutral-300">
+                                <span className="rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-semibold text-neutral-200">{PILL_LABEL[industry]}</span>
                                 Your personal demo is set up for {cfg.business}.
                             </p>
                         ) : (
                             <div role="radiogroup" aria-label="Choose an industry to preview" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-                                <span className="col-span-2 text-xs font-medium uppercase tracking-wider text-slate-500 sm:col-auto sm:mr-1">Industry</span>
+                                <span className="col-span-2 text-xs font-medium uppercase tracking-wider text-neutral-500 sm:col-auto sm:mr-1">Industry</span>
                                 {INDUSTRY_KEYS.map((k) => (
                                     <button
                                         key={k}
@@ -981,8 +971,8 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                                         onClick={() => setPickedIndustry(k)}
                                         className={`min-h-[44px] whitespace-nowrap rounded-full border px-3.5 py-2 text-center text-xs font-semibold transition-colors sm:text-sm ${
                                             pickedIndustry === k
-                                                ? "border-blue-400/60 bg-blue-400/15 text-blue-100"
-                                                : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/30 hover:text-white"
+                                                ? "border-white bg-white text-neutral-950"
+                                                : "border-white/10 bg-white/[0.03] text-neutral-300 hover:border-white/30 hover:text-white"
                                         }`}
                                     >
                                         {PILL_LABEL[k]}
@@ -995,7 +985,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                     <div role="tabpanel" className="flex flex-col">
                         {tab === "chat" ? (
                             <div>
-                                <p className="px-4 pt-4 text-center text-xs text-slate-500 sm:px-6">{VOICE_INDUSTRIES[industry].promptHint}</p>
+                                <p className="px-4 pt-4 text-center text-xs text-neutral-500 sm:px-6">{VOICE_INDUSTRIES[industry].promptHint}</p>
                                 <ChatTab key={industry} industry={industry} />
                             </div>
                         ) : (

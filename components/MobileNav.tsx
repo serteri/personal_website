@@ -7,17 +7,9 @@ import { NAV_CTA, NAV_LINKS } from '@/lib/navLinks';
 interface MobileNavProps {
     isOpen: boolean;
     closeMenu: () => void;
-    dark?: boolean;
 }
 
-const mobileMenuAnim = {
-    initial: { opacity: 0, y: -20 },
-    animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -20 },
-    transition: { duration: 0.3, ease: "easeInOut" }
-};
-
-export default function MobileNav({ isOpen, closeMenu, dark = false }: MobileNavProps) {
+export default function MobileNav({ isOpen, closeMenu }: MobileNavProps) {
     return (
         <AnimatePresence>
             {isOpen && (
@@ -26,52 +18,39 @@ export default function MobileNav({ isOpen, closeMenu, dark = false }: MobileNav
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
+                    transition={{ duration: 0.15 }}
                     onClick={closeMenu}
                     aria-hidden="true"
-                    // absolute (not fixed): the navbar's transform/backdrop-filter makes it the containing block
-                    className="absolute left-0 top-full z-30 h-[100dvh] w-full bg-black/50 md:hidden"
+                    // absolute (not fixed): the navbar's backdrop-filter makes it the containing block
+                    className="absolute left-0 top-full z-30 h-[100dvh] w-full bg-neutral-950/40 md:hidden"
                 />
             )}
             {isOpen && (
                 <motion.div
                     key="mobile-menu"
-                    variants={mobileMenuAnim}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    className={`absolute top-full left-0 w-full border-b z-40 md:hidden ${dark ? 'bg-[#060913]/95 backdrop-blur-md border-white/10 text-white' : 'bg-white border-slate-200/80 text-slate-900'}`}
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.15, ease: 'easeOut' }}
+                    className="absolute top-full left-0 z-40 w-full border-b border-neutral-200 bg-white text-neutral-950 md:hidden"
                 >
-                    <ul className="flex flex-col items-center py-6 space-y-4">
+                    <ul className="px-4 py-2">
                         {NAV_LINKS.map((l) => (
-                            <li key={l.href}>
+                            <li key={l.href} className="border-b border-neutral-200 last:border-b-0">
                                 <Link
                                     href={l.href}
-                                    className={
-                                        'highlight' in l && l.highlight
-                                            ? `inline-flex items-center gap-2.5 rounded-full border px-6 py-3 text-base font-semibold ${
-                                                  dark
-                                                      ? 'border-blue-400/40 bg-blue-500/10 text-white shadow-[0_0_22px_-4px_rgba(96,165,250,0.55)]'
-                                                      : 'border-blue-500/30 bg-blue-50 text-blue-700'
-                                              }`
-                                            : `block py-3 text-base font-medium ${dark ? 'hover:text-blue-300' : 'hover:text-blue-600'}`
-                                    }
+                                    className="flex min-h-[56px] items-center gap-2 text-lg font-medium tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
                                     onClick={closeMenu}
                                 >
-                                    {'highlight' in l && l.highlight && (
-                                        <span className="relative flex h-2 w-2" aria-hidden="true">
-                                            <span className="absolute inline-flex h-full w-full animate-pulse rounded-full bg-emerald-400 opacity-70 motion-reduce:animate-none" />
-                                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                                        </span>
-                                    )}
+                                    {'highlight' in l && l.highlight && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
                                     {l.label}
                                 </Link>
                             </li>
                         ))}
-                        <li>
+                        <li className="py-4">
                             <Link
                                 href={NAV_CTA.href}
-                                className={`inline-flex items-center rounded-full px-8 py-3 text-base font-semibold ${dark ? 'bg-white text-slate-900' : 'bg-slate-900 text-white'}`}
+                                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-blue-600 px-8 text-base font-medium text-white transition-colors duration-150 hover:bg-blue-700"
                                 onClick={closeMenu}
                             >
                                 {NAV_CTA.label}

@@ -17,7 +17,7 @@ type Build = {
     span: string; // desktop column span (12-col grid)
 };
 
-// Asymmetric on desktop (7/5 then 5/7), single column on phones. FlightAgent leads.
+// Asymmetric on desktop (7/5 then 7/5: real screenshots get the wide slots), single column on phones. FlightAgent leads.
 const builds: Build[] = [
     {
         id: "flight",
@@ -56,7 +56,7 @@ const builds: Build[] = [
         linkLabel: "Visit site",
         external: true,
         caseStudy: "provider-shield",
-        span: "lg:col-span-5",
+        span: "lg:col-span-7",
     },
     {
         id: "voice",
@@ -67,7 +67,7 @@ const builds: Build[] = [
         host: "altiqdesign.com",
         linkLabel: "Try the live demo",
         external: false,
-        span: "lg:col-span-7",
+        span: "lg:col-span-5",
     },
 ];
 
@@ -107,7 +107,7 @@ function Visual({ b }: { b: Build }) {
         );
     }
     return (
-        <div className={`relative aspect-[4/3] overflow-hidden rounded-lg border border-white/15 bg-neutral-900 sm:aspect-[16/10] ${lift}`}>
+        <div className={`relative aspect-[4/3] overflow-hidden rounded-lg border border-white/15 bg-neutral-900 ${lift}`}>
             <div className="h-full" aria-hidden="true">
                 <BuildPreview id={b.id} />
             </div>
