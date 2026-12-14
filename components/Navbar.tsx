@@ -13,9 +13,9 @@ import { NAV_CTA } from '@/lib/navLinks';
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    // The homepage and /ai-receptionist open on a dark hero, so the bar becomes dark glass there; inner pages keep the light bar.
+    // /ai-receptionist opens on a dark hero, so the bar becomes dark glass there; inner pages keep the light bar.
     const pathname = usePathname();
-    const dark = pathname === '/' || pathname === '/ai-receptionist';
+    const dark = pathname === '/ai-receptionist';
     
     // Küçülme ve gizlenme state'leri
     const [isShrunk, setIsShrunk] = useState(false);

@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from 'react';
-import SectionHeader from './SectionHeader';
-import Reveal from './Reveal';
+import EditorialHeader from './EditorialHeader';
 
-// ÇÖZÜM: 'any' yerine kullanılacak olan tip arayüzünü tanımlıyoruz.
 interface FaqItemData {
     question: string;
     answer: string;
 }
-// Soru-Cevap verilerini buraya girebilirsiniz.
+
 const faqData: FaqItemData[] = [
     {
         question: "How long does a project take?",
@@ -33,68 +31,48 @@ const faqData: FaqItemData[] = [
     },
 ];
 
-// Tek bir SSS öğesini yönetecek alt component
-const FaqItem = ({ item, isOpen, onClick }: { item: FaqItemData, isOpen: boolean, onClick: () => void }) => {
-    return (
-        <div className="border-b border-slate-200/80 last:border-b-0">
+const FaqItem = ({ item, isOpen, onClick, id }: { item: FaqItemData; isOpen: boolean; onClick: () => void; id: string }) => (
+    <div className="border-t border-neutral-300 last:border-b">
+        <h3>
             <button
-                className="w-full flex justify-between items-center text-left py-5 hover:text-cobalt transition-colors"
+                type="button"
+                className="group flex min-h-[64px] w-full items-center justify-between gap-6 py-4 text-left transition-colors duration-150 hover:text-neutral-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                 aria-expanded={isOpen}
+                aria-controls={id}
                 onClick={onClick}
             >
-                <span className="text-ink text-lg font-semibold tracking-tight pr-6">{item.question}</span>
-                {/* Ok ikonu ve dönme animasyonu */}
-                <svg
-                    className={`flex-shrink-0 w-5 h-5 text-ink transition-transform duration-300 ${isOpen ? 'transform rotate-180' : ''}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
+                <span className="text-lg font-medium tracking-tight text-neutral-950 group-hover:text-inherit">{item.question}</span>
+                <span
+                    aria-hidden="true"
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center text-xl leading-none text-neutral-950 transition-transform duration-150 motion-reduce:transition-none ${isOpen ? 'rotate-45' : ''}`}
                 >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
+                    +
+                </span>
             </button>
-            
-            {/* Açılır/kapanır cevap bölümü */}
-            <div
-                className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? 'max-h-96 pb-6' : 'max-h-0'}`}
-            >
-                <p className="text-muted max-w-3xl">
-                    {item.answer}
-                </p>
+        </h3>
+        <div
+            id={id}
+            role="region"
+            className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        >
+            <div className="overflow-hidden">
+                <p className="max-w-2xl pb-6 leading-relaxed text-neutral-600">{item.answer}</p>
             </div>
         </div>
-    );
-};
-
+    </div>
+);
 
 export default function FaqAccordion() {
-    // Sadece bir sorunun açık olmasını sağlamak için state kullanıyoruz.
-    // `null` değeri, hiçbirinin açık olmadığı anlamına gelir.
-    const [openIndex, setOpenIndex] = useState<number | null>(null); // Hiçbiri açık değil
-
-    // Bir soruya tıklandığında state'i güncelleyen fonksiyon
-    const handleToggle = (index: number) => {
-        // Eğer zaten açık olan soruya tekrar tıklanırsa, kapat (null yap).
-        // Aksi halde, tıklanan sorunun index'ini ayarla.
-        setOpenIndex(openIndex === index ? null : index);
-    };
+    const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     return (
-        <div id="faq" className="mx-auto mt-24 max-w-4xl scroll-mt-24 md:mt-32">
-                <Reveal>
-                    <SectionHeader eyebrow="FAQ" title="Common questions" />
-                </Reveal>
-                <div className="rounded-2xl border border-slate-200/80 bg-white px-6 shadow-sm">
-                    {faqData.map((item, index) => (
-                        <FaqItem
-                            key={index}
-                            item={item}
-                            isOpen={openIndex === index}
-                            onClick={() => handleToggle(index)}
-                        />
-                    ))}
-                </div>
+        <div id="faq" className="mx-auto mt-24 max-w-6xl scroll-mt-24 md:mt-36 lg:grid lg:grid-cols-[1fr_2fr] lg:gap-16">
+            <EditorialHeader index="04" eyebrow="FAQ" title="Common questions" />
+            <div className="mt-10 lg:mt-1">
+                {faqData.map((item, index) => (
+                    <FaqItem key={item.question} id={`faq-${index}`} item={item} isOpen={openIndex === index} onClick={() => setOpenIndex(openIndex === index ? null : index)} />
+                ))}
+            </div>
         </div>
     );
 }

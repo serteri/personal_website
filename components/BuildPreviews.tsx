@@ -7,7 +7,7 @@ export type PreviewId = 'voice' | 'flight' | 'shield' | 'visa'
 
 function Frame({ host, children }: { host: string; children: ReactNode }) {
     return (
-        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white shadow-[0_30px_80px_-30px_rgba(59,130,246,0.55)]">
+        <div className="flex h-full flex-col overflow-hidden rounded-lg bg-white">
             <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
                 <span className="h-2 w-2 rounded-full bg-red-400/80" />
                 <span className="h-2 w-2 rounded-full bg-amber-400/80" />

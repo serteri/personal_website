@@ -1,5 +1,4 @@
-import Rise from "./Rise";
-import SectionHeader from "./SectionHeader";
+import EditorialHeader from "./EditorialHeader";
 
 const steps = [
     { n: "01", title: "Discovery & Design", text: "A short call to map your goals, customers and content. Then we design the key pages for your sign-off." },
@@ -10,21 +9,17 @@ const steps = [
 export default function SimpleProcess() {
     return (
         <div className="mx-auto max-w-6xl">
-            <Rise>
-                <SectionHeader eyebrow="How it works" title="Three steps, no surprises" />
-            </Rise>
-            <ol className="grid gap-6 md:grid-cols-3">
-                {steps.map((s, i) => (
-                    <Rise as="li" key={s.n} delay={i * 0.08}>
-                        <div className="h-full rounded-3xl border border-slate-200 bg-white p-8">
-                            <span className="font-mono text-sm font-semibold text-blue-600">{s.n}</span>
-                            <h3 className="mt-3 text-xl font-bold tracking-tight text-slate-900">{s.title}</h3>
-                            <p className="mt-3 leading-relaxed text-slate-600">{s.text}</p>
-                        </div>
-                    </Rise>
+            <EditorialHeader index="03" eyebrow="How it works" title="Three steps, no surprises" />
+            <ol className="mt-14 grid md:mt-20 md:grid-cols-3 md:gap-x-10">
+                {steps.map((s) => (
+                    <li key={s.n} className="border-t border-neutral-300 py-8 md:py-10">
+                        <span className="font-mono text-xs tracking-[0.16em] text-neutral-500">{s.n}</span>
+                        <h3 className="mt-6 text-2xl font-semibold tracking-tight text-neutral-950">{s.title}</h3>
+                        <p className="mt-4 leading-relaxed text-neutral-600">{s.text}</p>
+                    </li>
                 ))}
             </ol>
-            <p className="mt-6 text-sm text-slate-500">
+            <p className="mt-2 max-w-2xl font-mono text-xs leading-relaxed text-neutral-500">
                 Typical timelines from kickoff: websites 1–2 weeks, AI receptionist about 1 week, MVPs and custom software 3–5 weeks. Confirmed in writing after scoping.
             </p>
         </div>
