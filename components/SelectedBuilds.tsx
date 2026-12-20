@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import EditorialHeader from "./EditorialHeader";
-import BuildPreview, { type PreviewId } from "./BuildPreviews";
 
 type Build = {
-    id: PreviewId;
-    image?: string; // real screenshot in /public/projects (1280x800); otherwise the markup preview
+    image: string; // real screenshot in /public/projects (1280x800)
     name: string;
     category: string;
     outcome: string; // one line, no invented metrics
@@ -14,13 +12,11 @@ type Build = {
     linkLabel: string;
     external: boolean;
     caseStudy?: string; // slug of /case-studies/[slug]
-    span: string; // desktop column span (12-col grid)
-};
+    };
 
-// Asymmetric on desktop (7/5 then 7/5: real screenshots get the wide slots), single column on phones. FlightAgent leads.
+// Desktop: FlightAgent leads full-width as a split card, LogiVisa and ProviderShield sit 6/6 below. One column on phones.
 const builds: Build[] = [
     {
-        id: "flight",
         image: "/projects/flightagent.png",
         name: "FlightAgent",
         category: "SaaS",
@@ -30,10 +26,8 @@ const builds: Build[] = [
         linkLabel: "Visit site",
         external: true,
         caseStudy: "flightagent",
-        span: "lg:col-span-7",
     },
     {
-        id: "visa",
         image: "/projects/logivisa.png",
         name: "LogiVisa",
         category: "Web App",
@@ -43,10 +37,8 @@ const builds: Build[] = [
         linkLabel: "Visit site",
         external: true,
         caseStudy: "logivisa",
-        span: "lg:col-span-5",
     },
     {
-        id: "shield",
         image: "/projects/providershield.png",
         name: "ProviderShield",
         category: "SaaS",
@@ -56,18 +48,6 @@ const builds: Build[] = [
         linkLabel: "Visit site",
         external: true,
         caseStudy: "provider-shield",
-        span: "lg:col-span-7",
-    },
-    {
-        id: "voice",
-        name: "Altiq AI Voice Receptionist",
-        category: "AI Voice",
-        outcome: "Answers every call, captures the job and emails you an instant summary.",
-        href: "/ai-receptionist",
-        host: "altiqdesign.com",
-        linkLabel: "Try the live demo",
-        external: false,
-        span: "lg:col-span-5",
     },
 ];
 
@@ -85,7 +65,6 @@ function Arrow({ children = "→" }: { children?: string }) {
 function Visual({ b }: { b: Build }) {
     const lift =
         "transition-[transform,border-color] duration-200 ease-out group-hover:-translate-y-1 group-hover:border-white/30 motion-reduce:transform-none motion-reduce:transition-none";
-    if (b.image) {
         return (
             <div className={`overflow-hidden rounded-lg border border-white/15 bg-neutral-900 ${lift}`}>
                 <div className="flex h-8 items-center gap-1.5 border-b border-white/10 px-3" aria-hidden="true">
@@ -107,40 +86,29 @@ function Visual({ b }: { b: Build }) {
         );
     }
     // Natural height on phones/tablets so nothing clips; fixed ratio only on the 5-column desktop slot.
-    return (
-        <div>
-            <div className={`relative overflow-hidden rounded-lg border border-white/15 bg-neutral-900 lg:aspect-[4/3] ${lift}`}>
-                <div className="lg:h-full" aria-hidden="true">
-                    <BuildPreview id={b.id} />
-                </div>
-            </div>
-            <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">Illustrative preview</p>
-        </div>
-    );
-}
-
 // Selected work: the visual centrepiece. One responsive grid, server-rendered, CSS-only hover.
 export default function SelectedBuilds() {
     return (
         <section id="work" className="bg-neutral-950 px-4 py-24 text-white scroll-mt-20 md:py-36">
             <div className="mx-auto max-w-6xl">
                 <EditorialHeader index="01" eyebrow="Selected work" title="Built and shipped from Brisbane" description="Live products we designed and built, not templates." tone="dark" />
-                <ul className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-2 lg:mt-20 lg:grid-cols-12 lg:gap-y-20">
+                <ul className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-2 lg:mt-20 lg:gap-y-20">
                     {builds.map((b, i) => {
                         const featured = i === 0;
                         const visual = <Visual b={b} />;
                         return (
-                            <li key={b.name} className={b.span}>
-                                <article className="group">
+                            <li key={b.name} className={featured ? "md:col-span-2" : ""}>
+                                <article className={`group ${featured ? "lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-10" : ""}`}>
                                     {b.external ? (
-                                        <a href={b.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="block">
+                                        <a href={b.href} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className={`block ${featured ? "lg:col-span-7" : ""}`}>
                                             {visual}
                                         </a>
                                     ) : (
-                                        <Link href={b.href} tabIndex={-1} aria-hidden="true" className="block">
+                                        <Link href={b.href} tabIndex={-1} aria-hidden="true" className={`block ${featured ? "lg:col-span-7" : ""}`}>
                                             {visual}
                                         </Link>
                                     )}
+                                    <div className={featured ? "lg:col-span-5" : ""}>
                                     <div className="mt-6 flex items-baseline justify-between gap-4 border-t border-white/10 pt-5 font-mono text-xs uppercase tracking-[0.16em] text-neutral-400">
                                         <span>{b.category}</span>
                                         <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
@@ -162,6 +130,7 @@ export default function SelectedBuilds() {
                                                 Case study <Arrow />
                                             </Link>
                                         )}
+                                    </div>
                                     </div>
                                 </article>
                             </li>

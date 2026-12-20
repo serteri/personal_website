@@ -29,6 +29,18 @@ const faqData: FaqItemData[] = [
         question: "Can I try the AI receptionist before committing?",
         answer: "Yes. Try the live demo on the AI Receptionist page, then start a 30-day Brisbane pilot for $99 AUD with $0 setup and 100 AI voice minutes."
     },
+    {
+        question: "Can you redesign my existing website without losing my domain or Google rankings?",
+        answer: "Yes. Your domain and email stay exactly where they are, and we set up clean 301 redirects from old pages to new ones so search rankings carry over. The new site is built and tested separately, then switched over with little or no downtime."
+    },
+    {
+        question: "What do you need from me to get started?",
+        answer: "A quick call, plus your logo and any photos you already have. We help structure the copy, so you don't need to arrive with it written."
+    },
+    {
+        question: "How do payments work, and who will I be working with?",
+        answer: "You work directly with the Brisbane-based studio, with no offshore handoff. Projects are split into clear milestones, typically a 50% deposit to start and 50% before launch."
+    },
 ];
 
 const FaqItem = ({ item, isOpen, onClick, id }: { item: FaqItemData; isOpen: boolean; onClick: () => void; id: string }) => (
