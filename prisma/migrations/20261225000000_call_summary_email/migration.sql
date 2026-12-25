@@ -11,3 +11,7 @@ CREATE TABLE "CallSummaryEmail" (
 
     CONSTRAINT "CallSummaryEmail_pkey" PRIMARY KEY ("retellCallId")
 );
+
+-- Only the app (the table owner) needs this table. With no policies, row level security hides it from any other role,
+-- including the Supabase Data API keys. It changes nothing for the owner.
+ALTER TABLE "CallSummaryEmail" ENABLE ROW LEVEL SECURITY;
