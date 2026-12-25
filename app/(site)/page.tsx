@@ -20,7 +20,8 @@ export default function Home() {
   return (
     <div className="overflow-x-clip bg-white text-ink">
       <main>
-        <Hero />
+        {/* The audit form appears only when /website-audit is deployed and switched on. */}
+        <Hero auditEnabled={process.env.WEBSITE_AUDIT_ENABLED?.trim() === 'true'} />
         <Services />
         <Receptionist />
         <Work />

@@ -16,7 +16,7 @@ export default function Faq() {
             <div className={`${wrap} grid gap-8 lg:grid-cols-[1fr_2fr]`}>
                 <div>
                     <p className={`${eyebrow} text-blue-700`}>FAQ</p>
-                    <h2 className={`${h2} mt-2 text-navy`}>Common questions</h2>
+                    <h2 className={`${h2} mt-2 text-navy`}>Before you book</h2>
                 </div>
                 <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white px-5">
                     {faqs.map(([q, a]) => (

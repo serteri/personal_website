@@ -1,48 +1,71 @@
 import Link from 'next/link';
-import BrowserShot from './BrowserShot';
-import { focusOnLight, primaryButton, secondaryButton, wrap } from './ui';
+import { AppWindow, Globe, PhoneCall } from 'lucide-react';
+import HeroAuditForm from './HeroAuditForm';
+import HeroPanel from './HeroPanel';
+import { focusOnDark, primaryButton, wrap } from './ui';
 
-export default function Hero() {
+// Shown until the audit is switched on.
+function CallPanel() {
+    const items = [
+        [Globe, 'Your website', 'Where enquiries are being lost'],
+        [PhoneCall, 'Your phone', 'What happens to calls you miss'],
+        [AppWindow, 'Your admin', 'What software or AI could take over'],
+    ] as const;
     return (
-        <section className="border-b border-slate-200 bg-slate-50 px-4 py-12 sm:px-6 md:py-16 lg:py-20">
-            <div className={`${wrap} grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]`}>
+        <HeroPanel>
+            <h2 className="text-2xl font-bold tracking-tight text-navy">Your free 20-minute call</h2>
+            <p className="mt-1 text-sm text-slate-600 sm:text-base">We look at three things and tell you what to do first.</p>
+            <ul className="mt-5 space-y-3">
+                {items.map(([Icon, title, text]) => (
+                    <li key={title} className="flex items-center gap-4 rounded-xl bg-blue-50 p-4">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
+                            <Icon aria-hidden="true" className="h-5 w-5" />
+                        </span>
+                        <div>
+                            <h3 className="font-semibold text-navy">{title}</h3>
+                            <p className="text-sm text-slate-600">{text}</p>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </HeroPanel>
+    );
+}
+
+export default function Hero({ auditEnabled }: { auditEnabled: boolean }) {
+    return (
+        <section className="relative overflow-hidden bg-navy px-4 py-8 text-white sm:px-6 md:py-12">
+            {/* Decoration only */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_20%,rgba(37,99,235,0.45),transparent_70%),radial-gradient(40%_60%_at_0%_100%,rgba(34,211,238,0.14),transparent_70%)]"
+            />
+            <div className={`${wrap} relative grid items-center gap-8 lg:grid-cols-2 lg:gap-14`}>
                 <div>
-                    <p className="text-sm font-semibold text-blue-700">Altiq Design · Albion, Brisbane</p>
-                    <h1 className="mt-4 text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-navy sm:text-5xl">
-                        Web Design, Software &amp; AI Solutions for Brisbane Businesses
-                    </h1>
-                    <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
-                        Get more enquiries from your website, stop losing jobs to missed calls and spend less of your week on manual admin.
+                    <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs font-semibold text-blue-100 sm:text-sm">
+                        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-cyan-300" />
+                        Altiq Design · Albion, Brisbane
                     </p>
-                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                        <Link href="/booking" className={`${primaryButton} ${focusOnLight}`}>
+                    <h1 className="mt-4 text-balance text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.25rem]">
+                        Web Design, Software &amp;{' '}
+                        <span className="bg-gradient-to-r from-blue-300 to-cyan-200 bg-clip-text text-transparent">AI Solutions</span> for Brisbane Businesses
+                    </h1>
+                    <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
+                        Win more enquiries, answer the calls you miss with AI and spend less time on admin.
+                    </p>
+                    <div className="mt-6 flex flex-col gap-1 sm:flex-row sm:gap-3">
+                        <Link href="/booking" className={`${primaryButton} ${focusOnDark}`}>
                             Book a Free 20-Minute Call
                         </Link>
-                        <a href="#work" className={`${secondaryButton} ${focusOnLight}`}>
+                        <a
+                            href="#work"
+                            className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-6 text-base font-semibold text-white underline underline-offset-4 hover:bg-white/10 sm:min-h-[48px] sm:border sm:border-white/30 sm:no-underline ${focusOnDark}`}
+                        >
                             See Our Work
                         </a>
                     </div>
                 </div>
-                <figure>
-                    <div className="relative pb-10 sm:pb-14">
-                        <BrowserShot
-                            src="/projects/providershield-tools.png"
-                            alt="ProviderShield feature overview: progress notes, document check, timesheet conflicts and participant records"
-                            host="providershield.com.au"
-                            sizes="(min-width: 1024px) 480px, 90vw"
-                            priority
-                            className="ml-auto w-[92%] shadow-xl shadow-slate-900/10"
-                        />
-                        <BrowserShot
-                            src="/projects/logivisa-occupation.png"
-                            alt="LogiVisa occupation page showing skills assessment references with their source and review date"
-                            host="logivisa.com"
-                            sizes="(min-width: 1024px) 300px, 55vw"
-                            className="absolute bottom-0 left-0 w-[56%] shadow-2xl shadow-slate-900/20"
-                        />
-                    </div>
-                    <figcaption className="mt-3 text-right text-sm text-slate-600">Our own products: ProviderShield and LogiVisa</figcaption>
-                </figure>
+                {auditEnabled ? <HeroAuditForm /> : <CallPanel />}
             </div>
         </section>
     );
