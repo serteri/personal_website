@@ -148,6 +148,19 @@ model CallLog {
   @@index([clientId, createdAt])
 }
 
+// Delivery record for call summary emails: one row per call, so repeated webhooks send once. Holds no personal data.
+// Kept apart from CallLog so the dashboard still works if this table has not been migrated yet.
+model CallSummaryEmail {
+  retellCallId String    @id
+  status       String    @default("sending") // "sending" | "sent" | "failed" | "skipped"
+  attempts     Int       @default(1)
+  reason       String?
+  providerId   String?
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
 // Passwordless client login. `token` stores the SHA-256 hash of the emailed token, never the raw value.
 model MagicLinkToken {
   id        String    @id @default(uuid())

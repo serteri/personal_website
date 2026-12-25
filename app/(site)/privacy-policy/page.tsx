@@ -135,7 +135,7 @@ export default function PrivacyPolicyPage() {
                         <li>
                             <strong>AI voice receptionist (Retell AI).</strong> When a call is forwarded to an AI Receptionist, an AI voice agent answers, asks questions, and decides how to
                             respond to the caller in real time. After the call, AI analysis writes a short call summary and flags whether the call looks like an emergency. The summary,
-                            emergency flag, caller number and call length are saved to the business&apos;s dashboard. Our public voice demo works the same way, using a fictional business.
+                            emergency flag, caller number and call length are saved to the business&apos;s dashboard, and may be emailed to the business with any caller details the agent collected. Our public voice demo works the same way, using a fictional business.
                             Call audio and transcripts are processed by Retell AI and may be recorded and retained by Retell according to how the agent is configured.
                         </li>
                         <li>
