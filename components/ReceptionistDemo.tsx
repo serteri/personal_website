@@ -10,7 +10,7 @@ import { services } from "@/lib/services";
 import { brisbaneToday, isBookableDay } from "@/lib/slots";
 import { DEFAULT_INDUSTRY, INDUSTRIES as VOICE_INDUSTRIES, INDUSTRY_KEYS, getIndustry, type IndustryKey } from "@/lib/voice-demo-industries";
 import DemoFollowUp from "./DemoFollowUp";
-import { track } from "@/lib/analytics";
+import { INVITE_STORAGE_KEY, track } from "@/lib/analytics";
 
 const MAX_USER_MESSAGES = 12;
 const SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
@@ -269,6 +269,17 @@ function HandoffCard({ h }: { h: Handoff }) {
     );
 }
 
+// The privacy guard moves ?invite= out of the address bar into sessionStorage before this runs.
+function readInviteToken(): string | null {
+    const fromUrl = new URLSearchParams(window.location.search).get("invite");
+    if (fromUrl) return fromUrl;
+    try {
+        return window.sessionStorage.getItem(INVITE_STORAGE_KEY);
+    } catch {
+        return null;
+    }
+}
+
 /* ---------- Tab 1: chat ---------- */
 
 type ChatMessage = {
@@ -287,6 +298,7 @@ function ChatTab({ industry }: { industry: Industry }) {
     const [loading, setLoading] = useState(false);
     const [limitReached, setLimitReached] = useState(false);
     const messagesContainerRef = useRef<HTMLDivElement>(null);
+    const demoTracked = useRef(false);
 
     const userCount = messages.filter((m) => m.role === "user").length;
     const atLimit = limitReached || userCount >= MAX_USER_MESSAGES;
@@ -300,7 +312,6 @@ function ChatTab({ industry }: { industry: Industry }) {
         const content = text.trim();
         if (!content || loading || atLimit) return;
         const next: ChatMessage[] = [...messages, { role: "user", content }];
-        const firstMessage = userCount === 0;
         setMessages(next);
         setInput("");
         setLoading(true);
@@ -316,7 +327,10 @@ function ChatTab({ industry }: { industry: Industry }) {
                 body: JSON.stringify({ messages: history, industry }),
             });
             const data: ApiReply = await res.json();
-            if (res.ok && firstMessage) track("ai_demo_start", { demo_type: "chat", industry });
+            if (res.ok && !data.limitReached && !demoTracked.current) {
+                demoTracked.current = true;
+                track("ai_demo_start", { demo_type: "chat", industry });
+            }
             if (data.limitReached) setLimitReached(true);
             setMessages((m) => [
                 ...m,
@@ -902,7 +916,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
 
     // Validate ?invite=TOKEN once (server marks first open + notifies us). An invite locks the console to its industry.
     useEffect(() => {
-        const token = new URLSearchParams(window.location.search).get("invite");
+        const token = readInviteToken();
         if (!token) {
             setInvite({ status: "none" });
             return;
