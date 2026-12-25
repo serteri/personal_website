@@ -8,7 +8,7 @@
     "start": "next start",
     "seo:monitor": "node scripts/seo-monitor/monitor.mjs",
     "test:seo-monitor": "node --test scripts/seo-monitor/monitor.test.mjs",
-    "test:call-summary": "node --experimental-strip-types --test tests/callSummaryEmail.test.mjs",
+    "test:call-summary": "node --experimental-strip-types --test tests/callSummaryEmail.test.mjs tests/callSummaryAlert.test.mjs",
     "lint": "eslint ."
   },
   "dependencies": {

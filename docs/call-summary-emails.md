@@ -196,3 +196,42 @@ Clean up:
 delete from "CallSummaryEmail" where "retellCallId" in (select "retellCallId" from "CallLog" where "clientId" = 'internal-test');
 delete from "Client" where id = 'internal-test';
 ```
+
+## Failure alerts
+
+When a summary that should have gone out does not, one alert per call is emailed to `ADMIN_NOTIFY_EMAIL` (or
+`NOTIFY_EMAIL`). It contains the call ID, a reason code and the time, and nothing about the caller or client.
+
+Before deploying, run in the Neon SQL Editor:
+
+```sql
+BEGIN;
+CREATE TABLE "CallSummaryAlert" (
+    "retellCallId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "CallSummaryAlert_pkey" PRIMARY KEY ("retellCallId")
+);
+ALTER TABLE "CallSummaryAlert" ENABLE ROW LEVEL SECURITY;
+COMMIT;
+```
+
+Without the table, alerts are still sent and only Resend's 24-hour idempotency key prevents repeats.
+
+| Reason | Meaning |
+| --- | --- |
+| `email_not_verified` | The client has never used a dashboard login link |
+| `http_403`, `http_422` | Sender or recipient rejected |
+| `http_429`, `http_5xx`, `TimeoutError` | Temporary; retried only if Retell redelivers the event |
+| `resend_key_missing` | `RESEND_API_KEY` is not set (the alert cannot be sent either) |
+| `delivery_record_error` | The database could not be read or written |
+| `unexpected_error`, `call_log_mismatch` | Check the server log for this call ID |
+
+### What alerts do not cover
+
+- **A Resend outage, a bad API key, an unverified sender or a used-up daily quota stops the alert as well as the
+  summary.** The only traces are then the `CallSummaryEmail` table and the server log
+  (`Call summary alert not sent`). Check the table regularly; an independent monitor would close this gap.
+- A temporary failure alerts straight away, even if a retry later succeeds.
+- Nothing alerts if `call_analyzed` never arrives, if the server stops mid-send (the row stays `sending`), or while
+  `CALL_SUMMARY_EMAILS_ENABLED` is off.
+- Alerts are not rate limited: many failing calls mean many alerts, which count towards the Resend quota.
