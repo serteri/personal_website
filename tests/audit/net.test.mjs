@@ -13,7 +13,7 @@ test('accepts ordinary addresses and drops query and fragment', () => {
 
 test('rejects unsafe or invalid addresses', () => {
     for (const bad of ['', 'not a url', 'ftp://example.com', 'file:///etc/passwd', 'javascript:alert(1)', 'localhost', 'http://localhost:80',
-        'intranet', 'printer.local', 'db.internal', 'https://user:pass@example.com', 'https://example.com:8080', 'http://[::1]:22', 'a'.repeat(400)]) {
+        'intranet', 'printer.local', 'db.internal', 'https://user:pass@example.com', 'https://example.com:8080', 'http://[::1]:22', 'http://169.254.169.254/', 'http://2130706433/', 'https://8.8.8.8/', 'http://[2606:4700:4700::1111]/', 'a'.repeat(400)]) {
         assert.throws(() => normalizeTarget(bad), InvalidTarget, bad);
     }
 });

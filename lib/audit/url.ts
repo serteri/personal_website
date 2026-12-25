@@ -18,6 +18,8 @@ export function normalizeTarget(input: string): URL {
         throw new InvalidTarget('That does not look like a website address.');
     }
     checkUrl(url);
+    // A business website has a domain name. Refusing bare IP addresses here also avoids queuing private ones.
+    if (isIP(url.hostname.replace(/^\[|\]$/g, ''))) throw new InvalidTarget('Enter the website’s domain name, not an IP address.');
     url.search = '';
     url.hash = '';
     return url;
