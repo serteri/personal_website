@@ -3,14 +3,14 @@ import { eyebrow, focusOnLight, h2, section, textLink, wrap } from './ui';
 
 const services = [
     {
-        title: 'Web Design',
+        title: 'Web Design & Customer Acquisition',
         text: 'A fast, mobile-first website that helps customers find you, understand what you do and send an enquiry.',
         points: ['New websites and redesigns', 'Local SEO foundations', 'Enquiry and booking forms'],
         href: '/services/conversion-websites',
         cta: 'Web design services',
     },
     {
-        title: 'AI Receptionist',
+        title: 'AI Receptionist & Lead Automation',
         text: 'A 24/7 AI voice and chat receptionist that answers the calls you can’t and sends you the job details.',
         points: ['Answers calls and website chat', 'Captures job, suburb and urgency', 'Live demo you can try'],
         href: '/ai-receptionist',

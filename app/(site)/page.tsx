@@ -2,6 +2,7 @@ import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 import Hero from "@/components/home/Hero";
+import AuditPromo from "@/components/home/AuditPromo";
 import Services from "@/components/home/Services";
 import Receptionist from "@/components/home/Receptionist";
 import Work from "@/components/home/Work";
@@ -21,6 +22,8 @@ export default function Home() {
     <div className="overflow-x-clip bg-white text-ink">
       <main>
         <Hero />
+        {/* Off until /website-audit exists and works: never show a button that leads nowhere. */}
+        {process.env.WEBSITE_AUDIT_ENABLED?.trim() === 'true' && <AuditPromo />}
         <Services />
         <Receptionist />
         <Work />
