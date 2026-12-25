@@ -138,5 +138,6 @@ test('a category is never shown as clear when it was not checked', () => {
     assert.equal(categoryStatus({ ...base, notChecked: [{ category: 'conversion', check: 'Contact and enquiry options' }] }, 'conversion').state, 'not_checked');
     assert.equal(headline({ ...base, pagesChecked: 0 }), 'We could not check this page.');
     assert.equal(headline({ ...base, findings: [{ severity: 'high' }] }), '1 issue needs attention first.');
+    assert.match(headline({ ...base, partial: true, findings: [{ severity: 'medium' }] }), /in the checks that ran/);
     assert.deepEqual([band(49), band(50), band(89), band(90)], ['Poor', 'Needs work', 'Needs work', 'Good']);
 });

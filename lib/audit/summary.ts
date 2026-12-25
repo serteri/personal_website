@@ -28,8 +28,10 @@ export function headline(report: AuditReport): string {
     const medium = countBy(report, 'medium');
     if (report.pagesChecked === 0 && !report.findings.length) return 'We could not check this page.';
     if (high) return `${high} ${high === 1 ? 'issue needs' : 'issues need'} attention first.`;
-    if (medium) return `No urgent problems found. ${medium} ${medium === 1 ? 'item is' : 'items are'} worth fixing.`;
-    if (report.findings.length) return 'Only minor issues were found.';
+    // With checks missing, "no urgent problems" only holds for what did run.
+    const scope = report.partial ? ' in the checks that ran' : '';
+    if (medium) return `No urgent problems found${scope}. ${medium} ${medium === 1 ? 'item is' : 'items are'} worth fixing.`;
+    if (report.findings.length) return `Only minor issues were found${scope}.`;
     return 'The checks that ran found no problems.';
 }
 
