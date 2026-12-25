@@ -109,19 +109,67 @@ Google plans to remove real-user (CrUX) data from this API. The audit uses only 
 
 The free plan allows 20 widgets and 10 hostnames per widget.
 
-## 6. Testing the real integrations safely
+## 6. Isolated preview environment, step by step
 
-Do this on a Vercel **preview** of `claude/website-audit-engine`, with a separate database.
+Only Preview settings for the branch `claude/website-audit-engine` change. Production variables, the production database and the flag stay as they are.
 
-1. In Neon, create a branch `audit-test` and run section 2 on it. It is a copy of production data, so treat it as private and delete it afterwards.
-2. In Vercel, add variables scoped to **Preview, this git branch only**: `DATABASE_URL` (the Neon branch), `PAGESPEED_API_KEY`, `WEBSITE_AUDIT_ENABLED=true`,
-   `AUDIT_IP_SALT`, and Cloudflare's test keys: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`.
-   Check the database override is in place **before** redeploying. Keep Vercel deployment protection on: the test keys let everyone through.
-3. Redeploy. Audit `altiqdesign.com`, `logivisa.com` and `providershield.com.au`. Compare the scores with https://pagespeed.web.dev (expect some run-to-run variation).
-4. Set the secret to `2x0000000000000000000000000000000AA` and redeploy: every submission must be refused.
-5. Real widget: add the preview's branch hostname to the widget, use the real keys, and submit once from a desktop and once from a phone. Remove the hostname afterwards.
-6. Send one contact request and confirm the email arrives and the row exists.
-7. Delete the branch-scoped variables and the Neon branch.
+### A. Neon: a separate database
+1. https://console.neon.tech → your project → **Branches** → **New branch**. Name `audit-test`. If offered, choose **schema only**, so no customer data is copied.
+   If you can only copy data, treat the branch as private and delete it after testing.
+2. Select `audit-test` → **SQL Editor**. Confirm the branch selector says `audit-test`, then run section 2, then section 3.
+3. **Connect** → pick `audit-test` → copy the connection string. Its host must differ from your production host.
+
+### B. Google PageSpeed key
+Follow section 4. Make a key just for testing, so you can delete it without touching the production one.
+
+### C. Turnstile
+No widget is needed yet. Cloudflare's test keys (below) work on any address.
+
+### D. Vercel: variables for this branch only
+1. https://vercel.com → project `personal-website-dv6z` → **Settings** → **Environment Variables**.
+2. For each row: choose environment **Preview** only, then select the git branch `claude/website-audit-engine`.
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | the `audit-test` connection string (add this first) |
+| `PAGESPEED_API_KEY` | the test key |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` |
+| `TURNSTILE_SECRET_KEY` | `1x0000000000000000000000000000000AA` |
+| `AUDIT_IP_SALT` | output of `openssl rand -hex 32` |
+| `ADMIN_NOTIFY_EMAIL` | your address |
+| `WEBSITE_AUDIT_ENABLED` | `true` (add last) |
+
+3. **Settings → Deployment Protection**: confirm previews require Vercel login. The test keys let every request through.
+4. **Deployments** → latest one for the branch → **Redeploy**.
+
+The preview still has any other Preview-wide keys (email, payments, voice). Test only the audit there.
+
+### E. Test
+1. Open the preview's `/`: the hero shows the audit form. Submit `altiqdesign.com`, then audit `logivisa.com` and `providershield.com.au`.
+2. Compare scores with https://pagespeed.web.dev. Some run-to-run variation is normal.
+3. Send one contact request. Check the email arrived and the row is in `AuditLead` **on the `audit-test` branch**.
+4. Set the secret to `2x0000000000000000000000000000000AA`, redeploy: every submission must be refused.
+5. Real widget: create it (section 5), add the preview's branch hostname to it, put the real keys on the branch, redeploy, and submit once from a desktop and once from a phone.
+6. In the function logs, check each audit finishes well inside 120 seconds.
+
+### F. Clean up
+Delete the branch-scoped variables, the Neon branch, the test PageSpeed key and the preview hostname in Turnstile.
+
+## Function region
+
+Put the functions next to the database, because one audit makes many database calls. Find the Neon region under the project's settings, or in the host name
+(`...<region>.aws.neon.tech`). Share only the region, never the connection string.
+
+| Neon region | Vercel region |
+| --- | --- |
+| `ap-southeast-2` (Sydney) | `syd1` |
+| `ap-southeast-1` (Singapore) | `sin1` |
+| `us-east-1` (N. Virginia) | keep `iad1` |
+| `us-east-2` (Ohio) | `cle1` |
+| `us-west-2` (Oregon) | `pdx1` |
+| `eu-central-1` (Frankfurt) | `fra1` |
+
+The region applies to the whole project, including the Retell voice webhooks, so change it only with approval and retest a demo call afterwards.
 
 ## 7. Operating cost estimate
 
@@ -143,7 +191,7 @@ Vercel charges are offset by the Pro plan's included usage credit. Check your Ne
 
 **Deploy**, checking each step before the next:
 
-1. Merge the homepage pull request. The flag is off, so the hero shows the call panel. Check the homepage, booking and demo.
+1. Merge the homepage pull request. **Done and verified on production.**
 2. Run section 2 on production Neon, then section 3.
 3. Merge the audit pull request with the flag still unset. `/website-audit` must return 404 and existing flows must work.
 4. Add the variables in section 1 except the flag.
