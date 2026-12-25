@@ -7,7 +7,7 @@ import { after as runAfterResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
 import { notifyPilotExhaustedOnce, pilotExhausted } from '@/lib/pilotLimit';
 import { sendCallSummaryEmail } from '@/lib/callSummaryEmail';
-import { callSummaryDeps } from '@/lib/callSummaryDeps';
+import { callSummaryDeps, reportSummaryFailure } from '@/lib/callSummaryDeps';
 import { siteUrl } from '@/lib/clientAuth';
 
 export const dynamic = 'force-dynamic';
@@ -165,9 +165,14 @@ export async function POST(req: Request) {
 }
 
 async function emailSummary(client: { id: string; email: string; businessName: string }, callId: string, analysis: Record<string, unknown>) {
+    // Runs after the response, so an alert can neither delay nor fail the webhook.
+    const report = (reason: string, retryable: boolean) => runAfterResponse(() => reportSummaryFailure(callId, reason, retryable));
     try {
         const log = await prisma.callLog.findUnique({ where: { retellCallId: callId } });
-        if (!log || log.clientId !== client.id) return 'skipped';
+        if (!log || log.clientId !== client.id) {
+            report('call_log_mismatch', false);
+            return 'skipped';
+        }
         return await sendCallSummaryEmail(
             {
                 callId,
@@ -180,10 +185,11 @@ async function emailSummary(client: { id: string; email: string; businessName: s
                 analysis,
                 dashboardUrl: `${siteUrl()}/dashboard`,
             },
-            callSummaryDeps
+            { ...callSummaryDeps, report }
         );
     } catch (error) {
         console.error('Call summary email error:', { callId, error: error instanceof Error ? error.name : 'unknown' });
+        report('unexpected_error', false);
         return 'failed';
     }
 }

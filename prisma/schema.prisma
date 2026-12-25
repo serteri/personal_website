@@ -161,6 +161,12 @@ model CallSummaryEmail {
   updatedAt    DateTime  @updatedAt
 }
 
+// One row per call the administrator has been alerted about, so an alert is sent once. Holds no personal data.
+model CallSummaryAlert {
+  retellCallId String   @id
+  createdAt    DateTime @default(now())
+}
+
 // Passwordless client login. `token` stores the SHA-256 hash of the emailed token, never the raw value.
 model MagicLinkToken {
   id        String    @id @default(uuid())

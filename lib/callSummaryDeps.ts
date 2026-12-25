@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import type { CallSummaryDeps } from '@/lib/callSummaryEmail';
+import { alertAdmin, type AlertDeps } from '@/lib/callSummaryAlert';
 
 const MAX_ATTEMPTS = 5;
 const STALE_MS = 60_000; // a 'sending' row older than this belongs to a request that died
@@ -57,3 +58,25 @@ export const callSummaryDeps: CallSummaryDeps = {
         }
     },
 };
+
+const alertDeps: AlertDeps = {
+    async claim(retellCallId) {
+        try {
+            await prisma.callSummaryAlert.create({ data: { retellCallId } });
+            return true;
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return false;
+            throw error;
+        }
+    },
+    async release(retellCallId) {
+        await prisma.callSummaryAlert.deleteMany({ where: { retellCallId } });
+    },
+    send: callSummaryDeps.send,
+};
+
+/** Never throws. */
+export async function reportSummaryFailure(callId: string, reason: string, retryable: boolean) {
+    const to = process.env.ADMIN_NOTIFY_EMAIL?.trim() || process.env.NOTIFY_EMAIL?.trim();
+    await alertAdmin({ callId, reason, retryable, at: new Date() }, to, alertDeps);
+}
