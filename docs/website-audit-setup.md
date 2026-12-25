@@ -37,10 +37,7 @@ One page, up to 20 internal links and 10 files, five redirects, 2 MB per respons
 90 s per audit, 120 s route limit (`maxDuration`), 10 s for the optional summary. A repeat of a complete audit within the cache period uses no quota.
 Three contact requests per visitor and 30 in total per day.
 
-## Vercel
-
-The project is on Pro. With fluid compute, Vercel's published default maximum duration is 300 s and Pro allows up to 800 s, so 120 s fits.
-**Not verified:** the project's own function settings (fluid compute, region, duration overrides). Check Project → Settings → Functions.
+Deployment steps, verified Vercel limits and costs: [website-audit-deployment.md](website-audit-deployment.md).
 
 ## What it does not do
 

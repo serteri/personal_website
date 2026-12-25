@@ -1,0 +1,164 @@
+# Website audit: deployment pack
+
+Nothing here has been run against production. Each step needs the owner's approval.
+
+## 1. Environment variables (Vercel project `personal-website-dv6z`, Production)
+
+| Name | Value | Required |
+| --- | --- | --- |
+| `PAGESPEED_API_KEY` | Google API key (section 4) | yes, or reports have no scores |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (section 5). Built into the page, so redeploy after changing it | yes |
+| `TURNSTILE_SECRET_KEY` | Turnstile secret key | yes, or every submission is refused |
+| `AUDIT_IP_SALT` | 32+ random characters: `openssl rand -hex 32` | recommended |
+| `WEBSITE_AUDIT_ENABLED` | `true`. Set last | yes |
+| `AUDIT_DAILY_LIMIT` | default 200 | no |
+| `AUDIT_IP_DAILY_LIMIT` | default 5 | no |
+| `AUDIT_CACHE_HOURS` | default 24 | no |
+| `AUDIT_AI_ENABLED` | leave unset (Haiku off) | no |
+
+Already needed by the site and reused here: `DATABASE_URL`, `RESEND_API_KEY`, `AUTH_EMAIL_FROM`, `ADMIN_NOTIFY_EMAIL`. `ANTHROPIC_API_KEY` is used only if `AUDIT_AI_ENABLED=true`.
+
+## 2. Migration SQL (Neon SQL Editor)
+
+Adds three tables and changes no existing one.
+
+```sql
+-- CreateTable: audit results. Serves as the result store, the cache and the de-duplication lock.
+CREATE TABLE "AuditRun" (
+    "id" TEXT NOT NULL,
+    "urlKey" TEXT NOT NULL,
+    "activeKey" TEXT,
+    "status" TEXT NOT NULL DEFAULT 'running',
+    "report" JSONB,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "finishedAt" TIMESTAMP(3),
+
+    CONSTRAINT "AuditRun_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "AuditRun_activeKey_key" ON "AuditRun"("activeKey");
+CREATE INDEX "AuditRun_urlKey_createdAt_idx" ON "AuditRun"("urlKey", "createdAt");
+
+-- CreateTable: daily limits shared by all server instances.
+CREATE TABLE "AuditCounter" (
+    "key" TEXT NOT NULL,
+    "day" TEXT NOT NULL,
+    "count" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "AuditCounter_pkey" PRIMARY KEY ("key", "day")
+);
+
+-- CreateTable: contact requests, only when a visitor chooses to send one.
+CREATE TABLE "AuditLead" (
+    "id" TEXT NOT NULL,
+    "runId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
+    "phone" TEXT,
+    "wantsReport" BOOLEAN NOT NULL,
+    "wantsAdvice" BOOLEAN NOT NULL,
+    "wantsConsultation" BOOLEAN NOT NULL,
+    "consentText" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "AuditLead_pkey" PRIMARY KEY ("id")
+);
+
+-- Only the app (the table owner) needs these tables.
+ALTER TABLE "AuditRun" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "AuditCounter" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "AuditLead" ENABLE ROW LEVEL SECURITY;
+```
+
+## 3. Verification queries
+
+```sql
+-- 1. three tables, row level security on
+select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relname in ('AuditRun','AuditCounter','AuditLead') order by 1;
+-- 2. columns
+select table_name, count(*) as columns from information_schema.columns
+where table_schema = 'public' and table_name in ('AuditRun','AuditCounter','AuditLead') group by 1 order by 1;
+-- 3. indexes
+select indexname from pg_indexes where schemaname = 'public' and tablename in ('AuditRun','AuditCounter','AuditLead') order by 1;
+```
+
+Expected: query 1 returns three rows with `relrowsecurity = t`; query 2 returns AuditCounter 3, AuditLead 10, AuditRun 7; query 3 returns five indexes
+(`AuditCounter_pkey`, `AuditLead_pkey`, `AuditRun_activeKey_key`, `AuditRun_pkey`, `AuditRun_urlKey_createdAt_idx`). Verified on a local Postgres 16.
+
+## 4. PageSpeed Insights API
+
+1. Open https://console.cloud.google.com and pick or create a project.
+2. APIs & Services → Library → "PageSpeed Insights API" → Enable.
+3. APIs & Services → Credentials → Create credentials → API key.
+4. Edit the key: API restrictions → only "PageSpeed Insights API". Leave application restrictions at "None" (Vercel's outgoing addresses change).
+5. Check your own limit under that API's Quotas tab. Google's documentation page does not state one.
+
+Test the key from your own computer. Do not paste it into chat or commit it.
+
+```bash
+curl -s "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https://www.altiqdesign.com/&strategy=mobile&key=$PAGESPEED_API_KEY" | head -c 300
+```
+
+Google plans to remove real-user (CrUX) data from this API. The audit uses only the Lighthouse lab data.
+
+## 5. Cloudflare Turnstile (free)
+
+1. Cloudflare dashboard → Turnstile → Add widget.
+2. Name "Altiq website audit". Hostnames: `altiqdesign.com`, `www.altiqdesign.com`. Mode: Managed.
+3. Create, then copy the site key and secret key into Vercel.
+
+The free plan allows 20 widgets and 10 hostnames per widget.
+
+## 6. Testing the real integrations safely
+
+Do this on a Vercel **preview** of `claude/website-audit-engine`, with a separate database.
+
+1. In Neon, create a branch `audit-test` and run section 2 on it. It is a copy of production data, so treat it as private and delete it afterwards.
+2. In Vercel, add variables scoped to **Preview, this git branch only**: `DATABASE_URL` (the Neon branch), `PAGESPEED_API_KEY`, `WEBSITE_AUDIT_ENABLED=true`,
+   `AUDIT_IP_SALT`, and Cloudflare's test keys: site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`.
+   Check the database override is in place **before** redeploying. Keep Vercel deployment protection on: the test keys let everyone through.
+3. Redeploy. Audit `altiqdesign.com`, `logivisa.com` and `providershield.com.au`. Compare the scores with https://pagespeed.web.dev (expect some run-to-run variation).
+4. Set the secret to `2x0000000000000000000000000000000AA` and redeploy: every submission must be refused.
+5. Real widget: add the preview's branch hostname to the widget, use the real keys, and submit once from a desktop and once from a phone. Remove the hostname afterwards.
+6. Send one contact request and confirm the email arrives and the row exists.
+7. Delete the branch-scoped variables and the Neon branch.
+
+## 7. Operating cost estimate
+
+Rates read from vercel.com, neon.com and developers.cloudflare.com on 25 December 2026. Usage figures are assumptions.
+
+| Item | Rate | 10 audits a day | Worst case, 200 a day |
+| --- | --- | --- | --- |
+| Vercel memory (2 GB assumed; 30 s typical, 100 s worst) | $0.0106/GB-hr (iad1) | < $0.10/month | about $3.50/month |
+| Vercel active CPU (about 2 s an audit) | $0.128/hr (iad1) | < $0.05 | about $0.45 |
+| Vercel invocations (about 35 an audit) | $0.60/million | < $0.01 | about $0.15 |
+| PageSpeed API, Turnstile | free | $0 | $0 |
+| Neon compute (0.25 CU) | Free: 100 CU-hours; Launch: $0.106/CU-hour | about 8 CU-hours | up to about 180 CU-hours: over Free, about $19 on Launch |
+| Neon storage (about 10 KB a report, 30 days) | $0.35/GB-month on Launch | negligible | negligible |
+| Haiku summary (off) | at most about $0.001 an audit if on | $0 | $0 (about $6 if on) |
+
+Vercel charges are offset by the Pro plan's included usage credit. Check your Neon plan and usage before launch.
+
+## 8. Deployment and rollback
+
+**Deploy**, checking each step before the next:
+
+1. Merge the homepage pull request. The flag is off, so the hero shows the call panel. Check the homepage, booking and demo.
+2. Run section 2 on production Neon, then section 3.
+3. Merge the audit pull request with the flag still unset. `/website-audit` must return 404 and existing flows must work.
+4. Add the variables in section 1 except the flag.
+5. Set `WEBSITE_AUDIT_ENABLED=true` and redeploy.
+6. Run one audit of your own site, one contact request, and check the function logs.
+
+**Roll back**
+
+- Fastest: Vercel → Deployments → Instant Rollback to the deployment before step 5.
+- Or: remove `WEBSITE_AUDIT_ENABLED` and redeploy. Page, API, links and sitemap entry disappear and the hero returns to the call panel.
+- Leave the tables in place. To remove them, export `AuditLead` first, then `DROP TABLE "AuditRun", "AuditCounter", "AuditLead";`.
+- Homepage only: revert its merge commit, or Instant Rollback.
+
+## Vercel limits (verified) and settings to check
+
+With fluid compute, Pro has a 300 s default and 800 s maximum duration and up to 4 GB memory, so this route's 120 s fits.
+Production functions currently run in `iad1` (US East), seen in the `x-vercel-id` response header.
+**Not verified** (dashboard only): that fluid compute is on, the memory size, and the Neon database region. Keep the function region near the database.
