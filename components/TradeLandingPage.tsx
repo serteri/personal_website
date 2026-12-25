@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import EditorialHeader from '@/components/EditorialHeader'
+import JobSummaryCard from '@/components/JobSummaryCard'
 import PlanCheckoutButton from '@/components/PlanCheckoutButton'
 import { tradeLandings, type TradeLanding } from '@/lib/tradeLandings'
 
@@ -52,6 +53,21 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                     </div>
                 </section>
 
+                {/* Problems */}
+                <section className="bg-white px-4 py-20 md:py-24">
+                    <div className="mx-auto max-w-6xl">
+                        <h2 className="max-w-3xl text-2xl font-semibold tracking-tight md:text-3xl">Where {t.trade} lose calls</h2>
+                        <div className="mt-10 grid gap-x-10 md:grid-cols-3">
+                            {t.problems.map((p) => (
+                                <div key={p.title} className="border-t border-neutral-950 py-6">
+                                    <h3 className="text-lg font-semibold tracking-tight">{p.title}</h3>
+                                    <p className="mt-3 leading-relaxed text-neutral-600">{p.text}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
                 {/* Scenarios */}
                 <section className="bg-stone-50 px-4 py-24 md:py-32">
                     <div className="mx-auto max-w-6xl">
@@ -97,6 +113,36 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                                 ))}
                             </ul>
                         </div>
+                    </div>
+                </section>
+
+                {/* Questions + example summaries */}
+                <section className="border-t border-neutral-200 bg-white px-4 py-24 md:py-32">
+                    <div className="mx-auto max-w-6xl">
+                        <h2 className="max-w-3xl text-2xl font-semibold tracking-tight md:text-3xl">What a {t.tradeSingular}’s receptionist asks, and what you get back</h2>
+                        <div className="mt-10 grid gap-10 lg:grid-cols-3">
+                            <ol className="space-y-4">
+                                {t.questions.map((q, i) => (
+                                    <li key={q} className="flex gap-4 border-t border-neutral-300 pt-4">
+                                        <span className="font-mono text-xs leading-6 text-neutral-500">{String(i + 1).padStart(2, '0')}</span>
+                                        <span>{q}</span>
+                                    </li>
+                                ))}
+                            </ol>
+                            <div className="grid gap-6 sm:grid-cols-2 lg:col-span-2">
+                                {t.examples.map((e) => (
+                                    <JobSummaryCard key={e.title} summary={e} />
+                                ))}
+                            </div>
+                        </div>
+                        <dl className="mt-16 grid gap-x-10 md:grid-cols-3">
+                            {t.benefits.map((b) => (
+                                <div key={b.title} className="border-t border-neutral-950 py-6">
+                                    <dt className="text-lg font-semibold tracking-tight">{b.title}</dt>
+                                    <dd className="mt-3 leading-relaxed text-neutral-600">{b.text}</dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
                 </section>
 

@@ -51,6 +51,9 @@ export default async function ServicePage({ params }: { params: Params }) {
                 { "@type": "ListItem", position: 3, name: s.title, item: url },
             ],
         },
+        ...(s.faqs
+            ? [{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }]
+            : []),
     ];
     const related = s.related.map((slug) =>
         slug === "ai-receptionist"
@@ -133,6 +136,49 @@ export default async function ServicePage({ params }: { params: Params }) {
                     </div>
                 </div>
             </section>
+
+            {s.sections?.map((sec, i) => (
+                <section key={sec.title} className={`${i % 2 ? "bg-stone-50" : "bg-white"} border-t border-neutral-200 px-4 py-20 md:py-24`}>
+                    <div className="mx-auto max-w-6xl">
+                        <h2 className="max-w-3xl text-balance text-2xl font-semibold tracking-tight md:text-3xl">{sec.title}</h2>
+                        {sec.intro && <p className="mt-4 max-w-2xl leading-relaxed text-neutral-600">{sec.intro}</p>}
+                        <div className="mt-10 grid gap-x-10 md:grid-cols-2">
+                            {sec.items.map((item) => (
+                                <div key={item.title} className="border-t border-neutral-300 py-6">
+                                    <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
+                                    <p className="mt-2 leading-relaxed text-neutral-600">{item.text}</p>
+                                    {item.delivers && <p className="mt-3 text-sm text-neutral-800"><span className="font-semibold">You get:</span> {item.delivers}</p>}
+                                </div>
+                            ))}
+                        </div>
+                        {i === 0 && (
+                            <p className="mt-6 text-neutral-700">
+                                Not sure which applies?{" "}
+                                <Link href="/contact" className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>Describe the problem in an enquiry</Link>
+                            </p>
+                        )}
+                    </div>
+                </section>
+            ))}
+
+            {s.faqs && (
+                <section className="border-t border-neutral-200 bg-white px-4 py-20 md:py-24">
+                    <div className="mx-auto max-w-3xl">
+                        <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Common questions</h2>
+                        <div className="mt-8 border-b border-neutral-300">
+                            {s.faqs.map((f) => (
+                                <details key={f.q} className="group border-t border-neutral-300">
+                                    <summary className={`flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold tracking-tight ${focus}`}>
+                                        {f.q}
+                                        <span aria-hidden="true" className="font-mono text-neutral-500 transition-transform duration-200 group-open:rotate-45">+</span>
+                                    </summary>
+                                    <p className="max-w-2xl pb-6 leading-relaxed text-neutral-600">{f.a}</p>
+                                </details>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            )}
 
             {/* Real examples */}
             {s.relatedProducts && s.relatedProducts.length > 0 && (

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-25T02:03:28.664Z",
+  "base": "http://localhost:3111",
+  "status": "changed",
+  "baselineFrom": "2026-12-25T01:57:00.141Z",
+  "counts": {
+    "pages": 17,
+    "sitemap": 17,
+    "new": 0,
+    "ongoing": 0,
+    "resolved": 0,
+    "changes": 13
+  },
+  "newFindings": [],
+  "resolvedFindings": [],
+  "changes": [
+    {
+      "code": "content_changed",
+      "url": "/ai-receptionist",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/ai-receptionist-brisbane-air-conditioning",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/ai-receptionist-brisbane-electricians",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/ai-receptionist-brisbane-plumbers",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/case-studies/flightagent",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/case-studies/logivisa",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/case-studies/provider-shield",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/contact",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/privacy-policy",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/services/ai-app-rescue",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/services/conversion-websites",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/services/document-workflow-automation",
+      "message": "Main page text changed"
+    },
+    {
+      "code": "content_changed",
+      "url": "/services/mvp-saas-engineering",
+      "message": "Main page text changed"
+    }
+  ],
+  "problems": []
+}

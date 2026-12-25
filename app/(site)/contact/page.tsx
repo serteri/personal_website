@@ -41,7 +41,9 @@ export default function ContactPage() {
                                 </div>
                                 <div>
                                     <dt className="text-neutral-500">Location</dt>
-                                    <dd className="mt-0.5 font-medium text-neutral-900">Albion, Brisbane QLD</dd>
+                                    <dd className="mt-0.5 font-medium text-neutral-900">Albion, Brisbane QLD
+                                        <span className="mt-1 block font-normal text-neutral-600">We meet clients at their business premises across Greater Brisbane, by appointment. We don’t have a walk-in shopfront.</span>
+                                    </dd>
                                 </div>
                                 <div>
                                     <dt className="text-neutral-500">Business hours</dt>

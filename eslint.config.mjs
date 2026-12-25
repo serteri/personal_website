@@ -9,6 +9,7 @@ export default [
   {ignores: [".next/**", "node_modules/**", "next-env.d.ts", "public/**", "prisma/**"]},
   {files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"]},
   {languageOptions: { globals: globals.browser }},
+  {files: ["scripts/**/*.mjs"], languageOptions: { globals: globals.node }},
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
