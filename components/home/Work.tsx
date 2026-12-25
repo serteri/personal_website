@@ -14,7 +14,7 @@ export default function Work() {
         <section id="work" className={`${section} scroll-mt-20 border-b border-slate-200 bg-slate-50`}>
             <div className={wrap}>
                 <p className={`${eyebrow} text-blue-700`}>Our Work</p>
-                <h2 className={`${h2} mt-2 text-navy`}>Built and shipped from Brisbane</h2>
+                <h2 className={`${h2} mt-2 text-navy`}>Live products we have built in Brisbane</h2>
                 <p className="mt-3 max-w-2xl text-slate-600">These are our own products, designed and built by us. They are not client commissions.</p>
                 <ul className="mt-8 grid gap-6 md:mt-10 md:grid-cols-3 md:gap-5">
                     {builds.map((b) => (

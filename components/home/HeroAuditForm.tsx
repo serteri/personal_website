@@ -2,8 +2,18 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Accessibility, ArrowRight, Gauge, Globe, HeartPulse, Search } from 'lucide-react';
 import { AUDIT_URL_KEY } from '@/lib/auditClient';
-import { focusOnLight, primaryButton } from './ui';
+import HeroPanel from './HeroPanel';
+import { focusOnLight } from './ui';
+
+// What is checked, deliberately without numbers: there is no score until a site has been measured.
+const CHECKS = [
+    [Gauge, 'Performance'],
+    [Search, 'SEO'],
+    [Accessibility, 'Accessibility'],
+    [HeartPulse, 'Website Health'],
+] as const;
 
 // The address is handed to /website-audit through sessionStorage, never the URL, so analytics cannot record it.
 // The input has no name attribute for the same reason: a submit without JavaScript sends nothing.
@@ -12,43 +22,54 @@ export default function HeroAuditForm() {
     const [url, setUrl] = useState('');
 
     return (
-        <form
-            action="/website-audit"
-            onSubmit={(e) => {
-                e.preventDefault();
-                try {
-                    sessionStorage.setItem(AUDIT_URL_KEY, url.trim());
-                } catch {
-                    // Storage blocked: the audit page just starts with an empty box.
-                }
-                router.push('/website-audit');
-            }}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/5 sm:p-8"
-        >
-            <h2 className="text-xl font-semibold tracking-tight text-navy">Free website audit</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Mobile speed, search basics, accessibility and how easily customers can contact you, with practical fixes. No email address needed to see results.
-            </p>
-            <label htmlFor="hero-audit-url" className="mt-5 block text-sm font-semibold text-navy">
-                Your website address
-            </label>
-            <input
-                id="hero-audit-url"
-                type="text"
-                inputMode="url"
-                autoComplete="url"
-                autoCapitalize="none"
-                spellCheck={false}
-                required
-                maxLength={300}
-                placeholder="yourbusiness.com.au"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                className={`mt-2 min-h-[48px] w-full rounded-lg border border-slate-400 px-4 text-base text-ink placeholder:text-slate-500 ${focusOnLight}`}
-            />
-            <button type="submit" className={`${primaryButton} ${focusOnLight} mt-3 w-full`}>
-                Get My Free Website Audit
-            </button>
-        </form>
+        <HeroPanel>
+            <form
+                action="/website-audit"
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    try {
+                        sessionStorage.setItem(AUDIT_URL_KEY, url.trim());
+                    } catch {
+                        // Storage blocked: the audit page just starts with an empty box.
+                    }
+                    router.push('/website-audit');
+                }}
+            >
+                <h2 className="text-2xl font-bold tracking-tight text-navy sm:text-[1.75rem]">Free website audit</h2>
+                <p className="mt-1 text-sm text-slate-600 sm:text-base">See what is holding your website back, with practical fixes.</p>
+                <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {CHECKS.map(([Icon, label]) => (
+                        <li key={label} className="flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-navy sm:flex-col sm:gap-1.5 sm:px-1 sm:py-3 sm:text-center">
+                            <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-blue-600 sm:h-6 sm:w-6" />
+                            {label}
+                        </li>
+                    ))}
+                </ul>
+                <label htmlFor="hero-audit-url" className="mt-5 block text-sm font-semibold text-navy">
+                    Your website address
+                </label>
+                <div className="relative mt-2">
+                    <Globe aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
+                    <input
+                        id="hero-audit-url"
+                        type="text"
+                        inputMode="url"
+                        autoComplete="url"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        required
+                        maxLength={300}
+                        placeholder="yourbusiness.com.au"
+                        value={url}
+                        onChange={(e) => setUrl(e.target.value)}
+                        className={`min-h-[56px] w-full rounded-xl border-2 border-slate-300 bg-slate-50 pl-12 pr-4 text-base text-ink placeholder:text-slate-500 focus:border-blue-600 focus:bg-white ${focusOnLight}`}
+                    />
+                </div>
+                <button type="submit" className={`mt-3 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-base font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 sm:text-lg ${focusOnLight}`}>
+                    Get My Free Website Audit <ArrowRight aria-hidden="true" className="h-5 w-5" />
+                </button>
+                <p className="mt-3 text-center text-xs text-slate-600">No email needed to see your results.</p>
+            </form>
+        </HeroPanel>
     );
 }
