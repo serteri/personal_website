@@ -29,7 +29,7 @@ const GENERIC = 'The audit could not be completed. Please try again, or book a c
 
 const input = 'mt-1 min-h-[48px] w-full rounded-lg border border-slate-400 bg-white px-4 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600';
 
-export default function AuditTool({ siteKey }: { siteKey: string }) {
+export default function AuditTool({ siteKey, intro }: { siteKey: string; intro: React.ReactNode }) {
     const [url, setUrl] = useState('');
     const [token, setToken] = useState('');
     const [state, setState] = useState<State>({ step: 'idle' });
@@ -118,32 +118,37 @@ export default function AuditTool({ siteKey }: { siteKey: string }) {
     return (
         <>
             <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={renderWidget} />
-            <form onSubmit={submit} className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-                <label htmlFor="audit-url" className="block text-sm font-semibold text-navy">
-                    Your website address
-                </label>
-                <input id="audit-url" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} required maxLength={300} placeholder="yourbusiness.com.au" value={url} onChange={(e) => setUrl(e.target.value)} className={input} />
-                <div ref={box} className="mt-3 empty:hidden" />
-                {!siteKey && <p className="mt-3 text-sm text-red-700">The audit is not available right now.</p>}
-                <button type="submit" disabled={running || !siteKey} className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-blue-600 px-6 font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60">
-                    {running ? 'Auditing…' : 'Get My Free Website Audit'}
-                </button>
-            </form>
+            <section className="bg-navy bg-[radial-gradient(60%_90%_at_80%_0%,rgba(37,99,235,0.45),transparent_70%)] px-4 py-10 text-white sm:px-6 md:py-14">
+                <div className="mx-auto max-w-3xl">
+                    {intro}
+                    <form onSubmit={submit} className="mt-6 rounded-2xl bg-white p-4 text-ink shadow-2xl shadow-blue-900/40 sm:p-6">
+                        <label htmlFor="audit-url" className="block text-sm font-semibold text-navy">
+                            Your website address
+                        </label>
+                        <input id="audit-url" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} required maxLength={300} placeholder="yourbusiness.com.au" value={url} onChange={(e) => setUrl(e.target.value)} className={input} />
+                        <div ref={box} className="mt-3 empty:hidden" />
+                        {!siteKey && <p className="mt-3 text-sm text-red-700">The audit is not available right now.</p>}
+                        <button type="submit" disabled={running || !siteKey} className="mt-3 inline-flex min-h-[52px] w-full items-center justify-center rounded-xl bg-blue-600 px-6 text-base font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60">
+                            {running ? 'Auditing…' : 'Get My Free Website Audit'}
+                        </button>
+                    </form>
 
-            <div role="status" aria-live="polite">
-                {running && (
-                    <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-                        <progress className="h-2 w-full" aria-label="Audit in progress" />
-                        <p className="mt-2 text-sm text-slate-600">
-                            {seconds < 10 ? 'Fetching your page and checking its links.' : seconds < 45 ? 'Waiting for Google’s mobile speed test.' : 'Still working. Slow sites can take up to two minutes.'}
-                        </p>
+                    <div role="status" aria-live="polite">
+                        {running && (
+                            <div className="mt-4 rounded-xl bg-white p-4">
+                                <progress className="h-2 w-full" aria-label="Audit in progress" />
+                                <p className="mt-2 text-sm text-slate-600">
+                                    {seconds < 10 ? 'Fetching your page and checking its links.' : seconds < 45 ? 'Waiting for Google’s mobile speed test.' : 'Still working. Slow sites can take up to two minutes.'}
+                                </p>
+                            </div>
+                        )}
+                        {state.step === 'error' && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{state.message}</p>}
                     </div>
-                )}
-                {state.step === 'error' && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{state.message}</p>}
-            </div>
+                </div>
+            </section>
 
             {state.step === 'done' && (
-                <div ref={resultHeading} tabIndex={-1} className="focus:outline-none">
+                <div ref={resultHeading} tabIndex={-1} className="mx-auto max-w-4xl scroll-mt-20 px-4 pt-8 focus:outline-none sm:px-6">
                     <AuditResults id={state.id} report={state.report} />
                 </div>
             )}

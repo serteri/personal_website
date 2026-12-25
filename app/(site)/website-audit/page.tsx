@@ -26,17 +26,21 @@ export default function WebsiteAuditPage() {
     if (!auditEnabled()) notFound();
 
     return (
-        <main className="bg-slate-50 px-4 py-10 sm:px-6 md:py-14">
-            <div className="mx-auto max-w-3xl">
-                <p className="text-sm font-semibold text-blue-700">Altiq Design · Brisbane</p>
-                <h1 className="mt-2 text-balance text-3xl font-semibold tracking-tight text-navy sm:text-4xl">Free Website Audit for Australian Businesses</h1>
-                <p className="mt-3 text-lg leading-relaxed text-slate-600">
-                    Enter your address to get a website health check with practical fixes. No email address is needed to see the results.
-                </p>
-                <AuditTool siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? ''} />
+        <main className="bg-slate-50 pb-12">
+            <AuditTool
+                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? ''}
+                intro={
+                    <>
+                        <p className="text-sm font-semibold text-cyan-200">Altiq Design · Brisbane</p>
+                        <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight sm:text-4xl">Free Website Audit for Australian Businesses</h1>
+                        <p className="mt-3 text-lg leading-relaxed text-slate-300">See your website’s health and what to fix first. No email address is needed to see the results.</p>
+                    </>
+                }
+            />
+            <div className="mx-auto max-w-4xl px-4 sm:px-6">
                 <section className="mt-12">
                     <h2 className="text-xl font-semibold tracking-tight text-navy">What the audit checks</h2>
-                    <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {CHECKS.map(([name, text]) => (
                             <div key={name} className="rounded-xl border border-slate-200 bg-white p-4">
                                 <dt className="font-semibold text-navy">{name}</dt>

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CONSENT_TEXT, getAudit, startAudit, submitLead } from '../../lib/audit/service.ts';
+import { band, categoryStatus, headline } from '../../lib/audit/summary.ts';
 
 function setup(over = {}) {
     const runs = new Map();
@@ -126,4 +127,16 @@ test('a failed admin email still confirms the saved request', async () => {
 test('the form shows the consent wording that is stored', () => {
     const form = readFileSync(new URL('../../components/audit/LeadForm.tsx', import.meta.url), 'utf8');
     assert.ok(form.includes(CONSENT_TEXT));
+});
+
+test('a category is never shown as clear when it was not checked', () => {
+    const base = { findings: [], notChecked: [], scores: [], metrics: [], pagesChecked: 1 };
+    assert.equal(categoryStatus(base, 'performance').state, 'not_checked');
+    assert.equal(categoryStatus(base, 'seo').state, 'clear');
+    assert.equal(categoryStatus({ ...base, pagesChecked: 0 }, 'seo').state, 'not_checked');
+    assert.equal(categoryStatus({ ...base, notChecked: [{ category: 'mobile', check: 'Horizontal overflow' }] }, 'mobile').state, 'partly');
+    assert.equal(categoryStatus({ ...base, notChecked: [{ category: 'conversion', check: 'Contact and enquiry options' }] }, 'conversion').state, 'not_checked');
+    assert.equal(headline({ ...base, pagesChecked: 0 }), 'We could not check this page.');
+    assert.equal(headline({ ...base, findings: [{ severity: 'high' }] }), '1 issue needs attention first.');
+    assert.deepEqual([band(49), band(50), band(89), band(90)], ['Poor', 'Needs work', 'Needs work', 'Good']);
 });
