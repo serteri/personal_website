@@ -1,24 +1,28 @@
 import Link from 'next/link';
-import { eyebrow, focusOnLight, h2, section, textLink, wrap } from './ui';
+import { AppWindow, Globe, PhoneCall } from 'lucide-react';
+import { eyebrow, focusOnLight, h2, textLink, wrap } from './ui';
 
 const services = [
     {
-        title: 'Web Design',
-        text: 'A fast, mobile-first website that helps customers find you, understand what you do and send an enquiry.',
+        icon: Globe,
+        outcome: 'Get found and get enquiries',
+        title: 'Web Design & Customer Acquisition',
         points: ['New websites and redesigns', 'Local SEO foundations', 'Enquiry and booking forms'],
         href: '/services/conversion-websites',
         cta: 'Web design services',
     },
     {
-        title: 'AI Receptionist',
-        text: 'A 24/7 AI voice and chat receptionist that answers the calls you can’t and sends you the job details.',
-        points: ['Answers calls and website chat', 'Captures job, suburb and urgency', 'Live demo you can try'],
+        icon: PhoneCall,
+        outcome: 'Never lose a missed call',
+        title: 'AI Receptionist & Lead Automation',
+        points: ['AI answers calls and website chat', 'Captures job, suburb and urgency', 'Live demo you can try'],
         href: '/ai-receptionist',
         cta: 'AI Receptionist details',
     },
     {
+        icon: AppWindow,
+        outcome: 'Cut the manual admin',
         title: 'Custom Software & Business Automation',
-        text: 'Web apps, internal tools and document workflows that replace spreadsheets and re-typing.',
         points: ['Web apps and SaaS products', 'Internal tools and dashboards', 'Document and workflow automation'],
         href: '/services/mvp-saas-engineering',
         cta: 'Software services',
@@ -27,16 +31,19 @@ const services = [
 
 export default function Services() {
     return (
-        <section id="services" className={`${section} scroll-mt-20 bg-white`}>
+        <section id="services" className="scroll-mt-20 bg-slate-50 px-4 py-10 sm:px-6 md:pb-16 md:pt-8">
             <div className={wrap}>
                 <p className={`${eyebrow} text-blue-700`}>Services</p>
-                <h2 className={`${h2} mt-2 text-navy`}>Three things, done properly</h2>
-                <ul className="mt-10 grid gap-4 md:grid-cols-3">
-                    {services.map((s) => (
-                        <li key={s.href} className="flex flex-col rounded-xl border border-slate-200 p-5 sm:p-6">
-                            <h3 className="text-xl font-semibold leading-snug tracking-tight text-navy md:min-h-[3.5rem]">{s.title}</h3>
-                            <p className="mt-3 leading-relaxed text-slate-600">{s.text}</p>
-                            <ul className="mb-6 mt-5 hidden space-y-2 border-t border-slate-100 pt-5 text-sm text-slate-700 sm:block">
+                <h2 className={`${h2} mt-2 text-navy`}>More enquiries, fewer missed calls, less admin</h2>
+                <ul className="mt-5 grid gap-4 md:grid-cols-3 md:gap-5">
+                    {services.map(({ icon: Icon, ...s }) => (
+                        <li key={s.href} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-lg sm:p-6">
+                            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy text-cyan-200">
+                                <Icon aria-hidden="true" className="h-6 w-6" />
+                            </span>
+                            <p className="mt-4 text-sm font-semibold text-blue-700">{s.outcome}</p>
+                            <h3 className="mt-1 text-xl font-bold leading-snug tracking-tight text-navy md:min-h-[3.5rem]">{s.title}</h3>
+                            <ul className="my-4 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
                                 {s.points.map((p) => (
                                     <li key={p} className="flex gap-2.5">
                                         <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" />
@@ -44,7 +51,7 @@ export default function Services() {
                                     </li>
                                 ))}
                             </ul>
-                            <Link href={s.href} className={`${textLink} ${focusOnLight} mt-auto self-start pt-2 text-blue-700 sm:pt-0`}>
+                            <Link href={s.href} className={`${textLink} ${focusOnLight} mt-auto self-start text-blue-700`}>
                                 {s.cta} <span aria-hidden="true">→</span>
                             </Link>
                         </li>

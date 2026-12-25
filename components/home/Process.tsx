@@ -11,7 +11,7 @@ export default function Process() {
         <section id="process" className={`${section} scroll-mt-20 bg-white`}>
             <div className={wrap}>
                 <p className={`${eyebrow} text-blue-700`}>How it works</p>
-                <h2 className={`${h2} mt-2 text-navy`}>Three steps, no surprises</h2>
+                <h2 className={`${h2} mt-2 text-navy`}>From first call to working solution</h2>
                 <ol className="mt-8 grid gap-6 md:grid-cols-3">
                     {steps.map((s, i) => (
                         <li key={s.title} className="flex gap-4 border-t-2 border-navy pt-5">
