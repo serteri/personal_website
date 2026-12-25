@@ -17,8 +17,7 @@ async function post(body: object): Promise<{ ok: boolean; message?: string }> {
 }
 
 // Shown after a demo call ends, or when the invite has no calls left.
-export default function DemoFollowUp({ token, contactName, remaining, onCallAgain }: {
-    token: string
+export default function DemoFollowUp({ contactName, remaining, onCallAgain }: {
     contactName: string | null
     remaining: number
     onCallAgain?: () => void
@@ -34,7 +33,7 @@ export default function DemoFollowUp({ token, contactName, remaining, onCallAgai
         e.preventDefault()
         setCb('sending')
         setCbError('')
-        const r = await post({ kind: 'callback', token, phone })
+        const r = await post({ kind: 'callback', phone })
         if (r.ok) setCb('done')
         else { setCb('idle'); setCbError(r.message ?? '') }
     }
@@ -42,7 +41,7 @@ export default function DemoFollowUp({ token, contactName, remaining, onCallAgai
     async function sendRating(value: (typeof RATINGS)[number]) {
         setRatingBusy(true)
         setRatingError('')
-        const r = await post({ kind: 'feedback', token, rating: value })
+        const r = await post({ kind: 'feedback', rating: value })
         if (r.ok) setRating(value)
         else setRatingError(r.message ?? '')
         setRatingBusy(false)

@@ -1,34 +1,37 @@
 import { NextResponse } from 'next/server';
 import { after } from 'next/server';
-import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { INVITE_COOKIE, inviteCookieOptions, readInviteCookie } from '@/lib/inviteSession';
 import { ALERT_EMAIL, escapeHtml, inviteState, sendMail } from '@/lib/demoInvites';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const isLimited = createRateLimiter(30, 10 * 60 * 1000);
-const bodySchema = z.object({ token: z.string().min(10).max(100) });
+
+// Unknown or expired invite: drop the cookie so later visits start clean.
+function rejected() {
+    const res = NextResponse.json({ valid: false });
+    res.cookies.set(INVITE_COOKIE, '', { ...inviteCookieOptions, maxAge: 0 });
+    return res;
+}
 
 export async function POST(req: Request) {
+    const token = await readInviteCookie();
+    if (!token) return NextResponse.json({ valid: false, none: true });
+
+    // Only visitors holding an invite cookie count against the limit.
     if (isLimited(clientIp(req))) return NextResponse.json({ valid: false }, { status: 429 });
 
-    let token: string;
-    try {
-        token = bodySchema.parse(await req.json()).token;
-    } catch {
-        return NextResponse.json({ valid: false });
-    }
-
     const invite = await prisma.demoInvite.findUnique({ where: { token } });
-    if (!invite) return NextResponse.json({ valid: false });
+    if (!invite) return rejected();
     const state = inviteState(invite);
     // Used-up links still get a friendly "what next" screen (book a call / callback) instead of a dead end.
     if (state === 'exhausted') {
         return NextResponse.json({ valid: false, exhausted: true, businessName: invite.businessName, industry: invite.industry, contactName: invite.contactName?.split(' ')[0] ?? null, maxCalls: invite.maxCalls });
     }
-    if (state !== 'ok') return NextResponse.json({ valid: false });
+    if (state !== 'ok') return rejected();
 
     // First open: atomic flip so concurrent tabs/refreshes send only one alert
     if (!invite.openedAt) {

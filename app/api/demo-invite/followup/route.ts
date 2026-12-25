@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { readInviteCookie } from '@/lib/inviteSession';
 import { ALERT_EMAIL, escapeHtml, sendMail } from '@/lib/demoInvites';
 
 export const dynamic = 'force-dynamic';
@@ -12,12 +13,10 @@ const isLimited = createRateLimiter(8, 10 * 60 * 1000);
 const bodySchema = z.discriminatedUnion('kind', [
     z.object({
         kind: z.literal('callback'),
-        token: z.string().min(10).max(100),
         phone: z.string().trim().regex(/^\+?[\d\s()-]{6,30}$/, 'Invalid phone number'),
     }),
     z.object({
         kind: z.literal('feedback'),
-        token: z.string().min(10).max(100),
         rating: z.enum(['Great', 'Needs tweaking', 'Not for us']),
     }),
 ]);
@@ -33,8 +32,11 @@ export async function POST(req: Request) {
     if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.path[0] === 'phone' ? 'Please enter a valid phone number.' : 'Invalid request.' }, { status: 400 });
     const body = parsed.data;
 
+    const token = await readInviteCookie();
+    if (!token) return NextResponse.json({ message: 'Invalid link.' }, { status: 404 });
+
     // Any real invite (even used up) may follow up; expiry only matters for making calls.
-    const invite = await prisma.demoInvite.findUnique({ where: { token: body.token } });
+    const invite = await prisma.demoInvite.findUnique({ where: { token } });
     if (!invite) return NextResponse.json({ message: 'Invalid link.' }, { status: 404 });
 
     const details = `<ul>

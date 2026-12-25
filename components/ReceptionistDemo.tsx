@@ -287,6 +287,7 @@ function ChatTab({ industry }: { industry: Industry }) {
     const [loading, setLoading] = useState(false);
     const [limitReached, setLimitReached] = useState(false);
     const messagesContainerRef = useRef<HTMLDivElement>(null);
+    const demoTracked = useRef(false);
 
     const userCount = messages.filter((m) => m.role === "user").length;
     const atLimit = limitReached || userCount >= MAX_USER_MESSAGES;
@@ -300,7 +301,6 @@ function ChatTab({ industry }: { industry: Industry }) {
         const content = text.trim();
         if (!content || loading || atLimit) return;
         const next: ChatMessage[] = [...messages, { role: "user", content }];
-        const firstMessage = userCount === 0;
         setMessages(next);
         setInput("");
         setLoading(true);
@@ -316,7 +316,10 @@ function ChatTab({ industry }: { industry: Industry }) {
                 body: JSON.stringify({ messages: history, industry }),
             });
             const data: ApiReply = await res.json();
-            if (res.ok && firstMessage) track("ai_demo_start", { demo_type: "chat", industry });
+            if (res.ok && !data.limitReached && !demoTracked.current) {
+                demoTracked.current = true;
+                track("ai_demo_start", { demo_type: "chat", industry });
+            }
             if (data.limitReached) setLimitReached(true);
             setMessages((m) => [
                 ...m,
@@ -639,12 +642,10 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
 function VoiceTab({
     invite,
     setInvite,
-    tokenRef,
     industryKey,
 }: {
     invite: InviteInfo;
     setInvite: React.Dispatch<React.SetStateAction<InviteInfo>>;
-    tokenRef: React.MutableRefObject<string | null>;
     industryKey: IndustryKey;
 }) {
     const [state, setState] = useState<CallState>("idle");
@@ -699,7 +700,7 @@ function VoiceTab({
     useEffect(() => teardown, []);
 
     async function startCall() {
-        if (state !== "idle" || invite.status !== "valid" || !tokenRef.current) return;
+        if (state !== "idle" || invite.status !== "valid") return;
         setError("");
         setSeconds(0);
         setCompletedCall(false);
@@ -711,8 +712,6 @@ function VoiceTab({
         try {
             const res = await fetch("/api/retell/create-web-call", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ inviteToken: tokenRef.current }),
             });
             const data = await res.json().catch(() => ({}));
             if (callIdRef.current !== id) return; // cancelled while waiting
@@ -777,11 +776,10 @@ function VoiceTab({
     const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
     const ss = String(seconds % 60).padStart(2, "0");
     const canCall = invite.status === "valid" && (invite.remaining > 0 || active);
-    const token = tokenRef.current;
     const contactName = invite.status === "valid" || invite.status === "exhausted" ? invite.contactName : null;
     const remaining = invite.status === "valid" ? invite.remaining : 0;
     // Post-demo conversion: after a call ends, or when a used-up link is opened
-    const showFollowUp = !!token && !active && (completedCall || invite.status === "exhausted");
+    const showFollowUp = !active && (completedCall || invite.status === "exhausted");
 
     return (
         <div className="mx-auto flex min-h-[30rem] w-full max-w-2xl flex-1 flex-col justify-center sm:min-h-[26rem] p-6 sm:p-10">
@@ -867,9 +865,8 @@ function VoiceTab({
                 </>
             )}
 
-            {showFollowUp && token && (
+            {showFollowUp && (
                 <DemoFollowUp
-                    token={token}
                     contactName={contactName}
                     remaining={remaining}
                     onCallAgain={remaining > 0 ? () => setCompletedCall(false) : undefined}
@@ -892,7 +889,6 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
     const [tab, setTab] = useState<"chat" | "voice">(defaultTab);
     const [pickedIndustry, setPickedIndustry] = useState<Industry>(DEFAULT_INDUSTRY);
     const [invite, setInvite] = useState<InviteInfo>({ status: "checking" });
-    const tokenRef = useRef<string | null>(null);
 
     // Deep links from the homepage: /ai-receptionist?industry=dental#demo preselects that persona
     useEffect(() => {
@@ -900,32 +896,26 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
         if (k && (INDUSTRY_KEYS as string[]).includes(k)) setPickedIndustry(k as Industry);
     }, []);
 
-    // Validate ?invite=TOKEN once (server marks first open + notifies us). An invite locks the console to its industry.
+    // Validate the invite cookie once (server marks first open + notifies us). An invite locks the console to its industry.
     useEffect(() => {
-        const token = new URLSearchParams(window.location.search).get("invite");
-        if (!token) {
-            setInvite({ status: "none" });
-            return;
-        }
-        tokenRef.current = token;
         let cancelled = false;
         fetch("/api/demo-invite/validate", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token }),
         })
             .then((r) => r.json())
             .then((d) => {
                 if (cancelled) return;
                 setInvite(
-                    d.valid && d.callsRemaining > 0
+                    d.none
+                        ? { status: "none" }
+                        : d.valid && d.callsRemaining > 0
                         ? { status: "valid", businessName: d.businessName, industry: d.industry ?? null, contactName: d.contactName ?? null, remaining: d.callsRemaining, max: d.maxCalls }
                         : d.exhausted
                           ? { status: "exhausted", contactName: d.contactName ?? null, industry: d.industry ?? null }
                           : { status: "invalid" }
                 );
             })
-            .catch(() => !cancelled && setInvite({ status: "invalid" }));
+            .catch(() => !cancelled && setInvite({ status: "none" }));
         return () => {
             cancelled = true;
         };
@@ -996,7 +986,7 @@ export default function ReceptionistDemo({ defaultTab = "chat" }: { defaultTab?:
                                 <ChatTab key={industry} industry={industry} />
                             </div>
                         ) : (
-                            <VoiceTab invite={invite} setInvite={setInvite} tokenRef={tokenRef} industryKey={industry} />
+                            <VoiceTab invite={invite} setInvite={setInvite} industryKey={industry} />
                         )}
                     </div>
                 </div>

@@ -3,33 +3,25 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
-import { GA_ID, isPrivatePath, track } from '@/lib/analytics';
+import { GA_ID, analyticsBlocked, track } from '@/lib/analytics';
 
-// Strips the private demo-invite token before GA ever reads the page URL.
+// The referrer is cut to its origin if it could carry a token (token URLs never load GA at all).
 const init = `
 window.dataLayer = window.dataLayer || [];
 function gtag(){window.dataLayer.push(arguments);}
 window.gtag = gtag;
 gtag('js', new Date());
 (function () {
-  var u = new URL(window.location.href);
   var cfg = {};
-  if (u.searchParams.has('invite')) {
-    u.searchParams.delete('invite');
-    cfg.page_location = u.toString();
+  if (/[?&]invite=|\\/(book\\/manage|admin|dashboard|embed)(\\/|$|\\?)/.test(document.referrer)) {
+    cfg.page_referrer = location.origin + '/';
   }
   gtag('config', '${GA_ID}', cfg);
 })();
 `;
 
 export default function Analytics() {
-    const pathname = usePathname();
-    const isPrivate = isPrivatePath(pathname);
-
-    // Also covers client-side navigation from a public page into a private one.
-    if (typeof window !== 'undefined') {
-        (window as unknown as Record<string, unknown>)[`ga-disable-${GA_ID}`] = isPrivate;
-    }
+    usePathname(); // re-render on navigation so a blocked document never mounts the GA scripts
 
     // One delegated listener covers every booking and phone link, so no link can be double-wired.
     useEffect(() => {
@@ -45,7 +37,7 @@ export default function Analytics() {
         return () => document.removeEventListener('click', onClick, true);
     }, []);
 
-    if (isPrivate) return null;
+    if (typeof window !== 'undefined' && analyticsBlocked()) return null;
     return (
         <>
             <Script id="ga-init" strategy="afterInteractive" dangerouslySetInnerHTML={{ __html: init }} />

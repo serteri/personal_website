@@ -10,6 +10,7 @@ import { Toaster } from 'react-hot-toast';
 import Footer from "@/components/Footer";
 import type { Metadata } from 'next';
 import Analytics from '@/components/Analytics';
+import { PRIVACY_GUARD } from '@/lib/analytics';
 import { OG_IMAGE, SITE, jsonLd } from '@/lib/seo';
 
 const SITE_TITLE = 'Brisbane Web Design, Software & AI Solutions | Altiq Design';
@@ -74,6 +75,8 @@ export default async function RootLayout({
     return (
         <html lang="en">
             <head>
+                {/* Must stay first: keeps private tokens away from analytics */}
+                <script dangerouslySetInnerHTML={{ __html: PRIVACY_GUARD }} />
                 {/* MANUEL OLARAK EKLEYECEĞİNİZ SATIR */}
                 <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="any" />
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: localBusinessJson }} />

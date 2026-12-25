@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { after } from 'next/server';
-import { z } from 'zod';
 import prisma from '@/lib/prisma';
 import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { readInviteCookie } from '@/lib/inviteSession';
 import { ALERT_EMAIL, escapeHtml, inviteState, sendMail } from '@/lib/demoInvites';
 import { getIndustry, resolveAgentId } from '@/lib/voice-demo-industries';
 
@@ -10,7 +10,6 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const isLimited = createRateLimiter(20, 10 * 60 * 1000); // blunt per-IP guard on top of per-invite limits
-const bodySchema = z.object({ inviteToken: z.string().min(10).max(100) });
 const FORBIDDEN = { error: 'This demo link is invalid, expired, or has no calls left.' };
 
 export async function POST(req: Request) {
@@ -22,12 +21,8 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Voice demo is not configured on the server.' }, { status: 500 });
     }
 
-    let token: string;
-    try {
-        token = bodySchema.parse(await req.json()).inviteToken;
-    } catch {
-        return NextResponse.json(FORBIDDEN, { status: 403 });
-    }
+    const token = await readInviteCookie();
+    if (!token) return NextResponse.json(FORBIDDEN, { status: 403 });
 
     const invite = await prisma.demoInvite.findUnique({ where: { token } });
     if (!invite || inviteState(invite) !== 'ok') return NextResponse.json(FORBIDDEN, { status: 403 });
