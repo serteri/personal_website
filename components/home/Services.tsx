@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { eyebrow, focusOnLight, h2, section, textLink, wrap } from './ui';
+import { eyebrow, focusOnLight, h2, textLink, wrap } from './ui';
 
 const services = [
     {
@@ -27,11 +27,11 @@ const services = [
 
 export default function Services() {
     return (
-        <section id="services" className={`${section} scroll-mt-20 bg-white`}>
+        <section id="services" className="scroll-mt-20 bg-white px-4 pb-16 pt-10 sm:px-6 md:pb-20 md:pt-12">
             <div className={wrap}>
                 <p className={`${eyebrow} text-blue-700`}>Services</p>
                 <h2 className={`${h2} mt-2 text-navy`}>Three things, done properly</h2>
-                <ul className="mt-10 grid gap-4 md:grid-cols-3">
+                <ul className="mt-6 grid gap-4 md:grid-cols-3">
                     {services.map((s) => (
                         <li key={s.href} className="flex flex-col rounded-xl border border-slate-200 p-5 sm:p-6">
                             <h3 className="text-xl font-semibold leading-snug tracking-tight text-navy md:min-h-[3.5rem]">{s.title}</h3>
