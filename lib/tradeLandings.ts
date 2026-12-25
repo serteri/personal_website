@@ -1,6 +1,8 @@
 // Copy for the Brisbane trade landing pages (/ai-receptionist-brisbane-*). Each trade is written around its own
 // real call types, triage rules and quoting flow. Keep claims to what the product does (see /ai-receptionist).
 
+import type { JobSummary } from '@/components/JobSummaryCard';
+
 export interface TradeLanding {
     slug: string;
     trade: string; // "plumbers"
@@ -17,6 +19,10 @@ export interface TradeLanding {
     urgent: string[];
     routine: string[];
     captured: string[];
+    problems: { title: string; text: string }[];
+    questions: string[]; // what the receptionist is set up to ask for this trade
+    examples: JobSummary[]; // fictional
+    benefits: { title: string; text: string }[];
     steps: { title: string; text: string }[];
     faqs: { q: string; a: string }[];
     serviceName: string;
@@ -74,6 +80,47 @@ export const tradeLandings: TradeLanding[] = [
             'Pre-listing and rental-compliance checks',
         ],
         captured: ['Caller name and best callback number', 'Suburb and street (so you can judge travel time)', 'What’s wrong, in their words', 'Urgency level and whether water is isolated', 'Owner, tenant or property manager', 'A short call summary, emailed to you straight away'],
+        problems: [
+            { title: 'You can’t answer with your head under a sink', text: 'A caller with water on the floor rings the next plumber rather than leave a message.' },
+            { title: 'Every call sounds urgent', text: 'A dripping tap and a flooding laundry both start with “it’s leaking”. Sorting them takes questions, not a voicemail.' },
+            { title: 'You drive out before knowing who pays', text: 'Tenants call, but owners or property managers approve the work.' },
+        ],
+        questions: [
+            'Is water still running, and can you turn it off at the isolation valve or meter?',
+            'Which suburb and street is the property in?',
+            'Is it one fixture or the whole house?',
+            'Is the hot water gas or electric, and is anyone without it now?',
+            'Are you the owner, a tenant or the property manager?',
+        ],
+        examples: [
+            {
+                urgency: 'Urgent',
+                title: 'Burst flexi hose • Newstead',
+                caller: 'Sam R. (fictional)',
+                fields: [
+                    { label: 'Water', value: 'Still running, valve not found' },
+                    { label: 'Where', value: 'Under kitchen sink, spreading to hallway' },
+                    { label: 'Caller is', value: 'Tenant; property manager to approve' },
+                ],
+                next: 'Call back now and talk them to the meter.',
+            },
+            {
+                urgency: 'Soon',
+                title: 'No hot water • Carindale',
+                caller: 'Mei L. (fictional)',
+                fields: [
+                    { label: 'System', value: 'Electric storage tank' },
+                    { label: 'Household', value: 'Includes a newborn' },
+                    { label: 'Since', value: 'This morning' },
+                ],
+                next: 'Book a same-day visit if you can.',
+            },
+        ],
+        benefits: [
+            { title: 'Call the flood before the drip', text: 'Urgency is on the summary, so your first callback goes to the job that cannot wait.' },
+            { title: 'Arrive knowing the approver', text: 'Owner, tenant or property manager is asked up front.' },
+            { title: 'Quote with context', text: 'Fixture count, hot water type and suburb are there before you ring back.' },
+        ],
         steps: [
             { title: 'Forward missed and after-hours calls', text: 'Keep your existing business number. Switch on call forwarding for calls you can’t pick up or after hours; it takes about 10 seconds from your phone settings.' },
             { title: 'Sam answers in friendly Australian English', text: 'It greets callers by your business name, asks the plumbing-specific questions above, and captures the job details instead of letting the caller ring the next plumber on Google.' },
@@ -155,6 +202,47 @@ export const tradeLandings: TradeLanding[] = [
             'Non-urgent faults such as a single dead outlet or flickering light',
         ],
         captured: ['Caller name and best callback number', 'Suburb and property type', 'What’s happening, in their words', 'Urgency level and whether power is fully out', 'Owner, tenant or property manager', 'A short call summary, emailed to you straight away'],
+        problems: [
+            { title: 'Your hands are in a live board', text: 'You should not be reaching for a phone, and a caller with no power will not wait.' },
+            { title: 'Network outages look like your jobs', text: 'Without one question about the neighbours, you can chase a fault that belongs to the network distributor.' },
+            { title: 'Safety calls hide among quote requests', text: 'A burning smell and a downlight quote can arrive five minutes apart.' },
+        ],
+        questions: [
+            'Is the whole property without power, or only some circuits?',
+            'Do your neighbours have power?',
+            'Does the safety switch or breaker reset, or trip again straight away?',
+            'Is there any burning smell, sparking or heat from an outlet or board?',
+            'Is it a house, unit or commercial site, and who approves the work?',
+        ],
+        examples: [
+            {
+                urgency: 'Urgent',
+                title: 'Safety switch will not reset • Coorparoo',
+                caller: 'Daniel K. (fictional)',
+                fields: [
+                    { label: 'Power', value: 'Half the house off' },
+                    { label: 'Started', value: 'After heavy rain' },
+                    { label: 'Burning smell', value: 'None reported' },
+                ],
+                next: 'Call back now; possible water ingress.',
+            },
+            {
+                urgency: 'Routine',
+                title: 'EV charger enquiry • The Gap',
+                caller: 'Aisha M. (fictional)',
+                fields: [
+                    { label: 'Property', value: 'House with garage' },
+                    { label: 'Switchboard', value: 'Age unknown' },
+                    { label: 'Timing', value: 'Within a few weeks' },
+                ],
+                next: 'Call to arrange a site quote.',
+            },
+        ],
+        benefits: [
+            { title: 'Keep your attention on the board', text: 'The call is answered while you finish the job safely.' },
+            { title: 'Skip the wasted call-out', text: 'The neighbour question separates a street outage from a house fault.' },
+            { title: 'Quote planned work later', text: 'Downlight, fan and EV charger enquiries are captured with property type for when you are free.' },
+        ],
         steps: [
             { title: 'Forward missed and after-hours calls', text: 'Keep your existing business number. Forward calls you can’t pick up (on-site, on a ladder or after hours); it takes about 10 seconds from your phone settings.' },
             { title: 'Sam answers in friendly Australian English', text: 'It greets callers by your business name, runs the outage and tripping triage, or takes quote details for planned work, and captures everything you need to call back with confidence.' },
@@ -236,6 +324,47 @@ export const tradeLandings: TradeLanding[] = [
             'Rental and property-manager compliance or inspection requests',
         ],
         captured: ['Caller name and best callback number', 'Suburb and property type (home or business)', 'System type: split, ducted, multi-head or commercial', 'What’s wrong, in their words', 'Urgency level and whether anyone is at risk from the heat', 'A short call summary, emailed to you straight away'],
+        problems: [
+            { title: 'Heatwaves stack calls', text: 'On a very hot day several breakdowns can ring while you are in a roof cavity.' },
+            { title: 'A quote and a breakdown need different questions', text: 'Ducted installs need home size and existing system; a breakdown needs symptoms and who is affected.' },
+            { title: 'Commercial failures cost by the hour', text: 'A shop or server room without cooling cannot wait behind a filter clean.' },
+        ],
+        questions: [
+            'Is it cooling at all, blowing warm, leaking or showing an error code?',
+            'Is it a split, ducted, multi-head or commercial system?',
+            'Is it a home or a business, and is anything business-critical affected?',
+            'Is anyone at home vulnerable to the heat?',
+            'For installs: how many rooms, and is it a replacement or a new system?',
+        ],
+        examples: [
+            {
+                urgency: 'Urgent',
+                title: 'Cool room area not cooling • Northgate',
+                caller: 'Chris T. (fictional)',
+                fields: [
+                    { label: 'Site', value: 'Café, open now' },
+                    { label: 'Symptom', value: 'Unit running, air warm' },
+                    { label: 'Since', value: 'About an hour' },
+                ],
+                next: 'Call back first; perishable stock at risk.',
+            },
+            {
+                urgency: 'Routine',
+                title: 'Ducted system quote • Kenmore',
+                caller: 'Helen W. (fictional)',
+                fields: [
+                    { label: 'Home', value: 'Four bedrooms' },
+                    { label: 'Existing', value: 'Old split in the lounge only' },
+                    { label: 'Wants', value: 'Zoned system' },
+                ],
+                next: 'Arrange a measure and quote.',
+            },
+        ],
+        benefits: [
+            { title: 'Triage the heatwave queue', text: 'Each summary shows symptom, system type and who is affected, so you choose the order.' },
+            { title: 'Price installs sooner', text: 'Room count and replacement or new are captured before your first callback.' },
+            { title: 'Protect trade customers', text: 'Business-critical calls are marked so they are not buried under servicing requests.' },
+        ],
         steps: [
             { title: 'Forward missed and after-hours calls', text: 'Keep your existing business number. Forward calls you can’t pick up (in a roof cavity, on an install or after hours); it takes about 10 seconds from your phone settings.' },
             { title: 'Sam answers in friendly Australian English', text: 'It greets callers by your business name, runs the breakdown triage or takes quote details for installs, and captures everything you need to call back with confidence.' },

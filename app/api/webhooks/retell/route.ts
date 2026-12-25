@@ -6,6 +6,9 @@ import prisma from '@/lib/prisma';
 import { after as runAfterResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
 import { notifyPilotExhaustedOnce, pilotExhausted } from '@/lib/pilotLimit';
+import { sendCallSummaryEmail } from '@/lib/callSummaryEmail';
+import { callSummaryDeps } from '@/lib/callSummaryDeps';
+import { siteUrl } from '@/lib/clientAuth';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -83,6 +86,12 @@ export async function POST(req: Request) {
         });
         // call_analyzed can race ahead of call_ended: a non-2xx makes Retell retry once the CallLog exists
         if (count === 0) return NextResponse.json({ error: 'Call not logged yet' }, { status: 503 });
+        // Off until it is confirmed that nothing outside this app already emails these summaries.
+        if (process.env.CALL_SUMMARY_EMAILS_ENABLED?.trim() === 'true') {
+            const outcome = await emailSummary(client, call.call_id, analyzed?.custom_analysis_data ?? {});
+            // The summary is already saved; the error only asks Retell to redeliver so the email is retried.
+            if (outcome === 'retry') return NextResponse.json({ error: 'Summary email not sent yet' }, { status: 503 });
+        }
         return NextResponse.json({ ok: true, updated: count });
     }
 
@@ -153,6 +162,30 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ ok: true, billedMinutes, overage });
+}
+
+async function emailSummary(client: { id: string; email: string; businessName: string }, callId: string, analysis: Record<string, unknown>) {
+    try {
+        const log = await prisma.callLog.findUnique({ where: { retellCallId: callId } });
+        if (!log || log.clientId !== client.id) return 'skipped';
+        return await sendCallSummaryEmail(
+            {
+                callId,
+                to: client.email,
+                businessName: client.businessName,
+                callerNumber: log.callerNumber,
+                durationSeconds: log.durationSeconds,
+                summary: log.summary,
+                isEmergency: log.isEmergency,
+                analysis,
+                dashboardUrl: `${siteUrl()}/dashboard`,
+            },
+            callSummaryDeps
+        );
+    } catch (error) {
+        console.error('Call summary email error:', { callId, error: error instanceof Error ? error.name : 'unknown' });
+        return 'failed';
+    }
 }
 
 // Pilot hard cap. Fails open: any lookup error lets the call through rather than dropping a paying client's call.

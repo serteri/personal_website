@@ -5,6 +5,7 @@ import ReceptionistDemo from "@/components/ReceptionistDemo";
 import EditorialHeader from "@/components/EditorialHeader";
 import PlanCheckoutButton from "@/components/PlanCheckoutButton";
 import { tradeLandings } from "@/lib/tradeLandings";
+import JobSummaryCard, { type JobSummary } from "@/components/JobSummaryCard";
 import TrackServiceView from "@/components/TrackServiceView";
 import { SITE, jsonLd } from "@/lib/seo";
 
@@ -23,6 +24,57 @@ const steps = [
     title: "Get an instant job summary",
     text: "Each call becomes a short summary with urgency, issue, suburb and callback number, sent to your dashboard and email straight away. Growth plan: callers can also be booked into your Google Calendar or Cal.com.",
   },
+];
+
+const comparison: { point: string; ai: string; human: string }[] = [
+  { point: "Availability", ai: "Answers forwarded calls day and night, including weekends.", human: "Depends on the service's staffed hours and your plan with them." },
+  { point: "Unusual or emotional calls", ai: "Follows its instructions. It can miss nuance a person would catch.", human: "Better at judgement, reassurance and anything off-script." },
+  { point: "Consistency", ai: "Asks the same triage questions on every call.", human: "Varies with the operator and how well they know your trade." },
+  { point: "Cost shape", ai: "Monthly plan with a voice-minute allowance and a per-minute overage.", human: "Often priced per call or per minute. Compare quotes." },
+  { point: "Best fit", ai: "Missed and after-hours calls where you need the details captured.", human: "Sensitive, complex or high-value calls that need a person." },
+];
+
+const useCases: { title: string; text: string; summary: JobSummary }[] = [
+  {
+    title: "Missed call while you're on a job",
+    text: "You can't pick up, so the call forwards. The receptionist takes the job details, and you call back when your hands are free.",
+    summary: {
+      urgency: "Soon",
+      title: "Leaking hot water system • Chermside",
+      caller: "Jordan (fictional)",
+      fields: [
+        { label: "Problem", value: "Water pooling under the tank since this morning" },
+        { label: "Hot water now", value: "Still working" },
+        { label: "Access", value: "Home after 3pm" },
+      ],
+      next: "Call back this afternoon to book a visit.",
+    },
+  },
+  {
+    title: "After-hours enquiry",
+    text: "A caller rings at night. Instead of voicemail, they get a conversation, and you start the day knowing who to ring first.",
+    summary: {
+      urgency: "Routine",
+      title: "Quote request • Wynnum",
+      caller: "Priya (fictional)",
+      fields: [
+        { label: "Job", value: "Two split-system air conditioners, new install" },
+        { label: "Property", value: "Owner-occupied townhouse" },
+        { label: "Timing", value: "Before the end of the month" },
+      ],
+      next: "Call in business hours to arrange a site quote.",
+    },
+  },
+];
+
+const inclusions: { row: string; pilot: string; starter: string; growth: string }[] = [
+  { row: "Price (AUD)", pilot: "$99 once, 30 days", starter: "$149 a month", growth: "$249 a month" },
+  { row: "Voice minutes included", pilot: "100", starter: "150 a month", growth: "400 a month" },
+  { row: "When minutes run out", pilot: "Calls stop being answered", starter: "$0.60 per extra minute", growth: "$0.50 per extra minute" },
+  { row: "Web chat", pilot: "Included", starter: "Included", growth: "Included" },
+  { row: "Job summaries", pilot: "Included", starter: "Included", growth: "Included" },
+  { row: "Calendar booking sync", pilot: "Not included", starter: "Not included", growth: "Google Calendar or Cal.com" },
+  { row: "Custom suburb and routing rules", pilot: "Not included", starter: "Not included", growth: "Included" },
 ];
 
 const pilotFeatures = ["$0 setup fee", "100 AI voice minutes", "24/7 Web Chat included", "Instant job summaries", "Cancel anytime"];
@@ -113,6 +165,19 @@ export default function AiReceptionistPage() {
         {/* Live demo console (ink surface) */}
         <ReceptionistDemo defaultTab="voice" />
 
+        {/* From demo to enquiry */}
+        <section aria-label="Next step after the demo" className="border-b border-neutral-200 bg-white px-4 py-12">
+          <div className="mx-auto flex max-w-6xl flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <p className="max-w-xl text-lg text-neutral-700">
+              <strong className="font-semibold text-neutral-950">Heard enough to picture it on your number?</strong> Tell us your trade and when you miss calls, and we&apos;ll tell you whether it fits.
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+              <Link href="/booking" className={`${btnPrimary} ${focusLight}`}>Book a 20-minute call</Link>
+              <Link href="/contact" className={`inline-flex min-h-[44px] items-center justify-center font-medium text-neutral-950 underline underline-offset-4 ${focusLight}`}>Send an enquiry</Link>
+            </div>
+          </div>
+        </section>
+
         {/* How it works */}
         <section className="bg-stone-50 px-4 py-24 md:py-36">
           <div className="mx-auto max-w-6xl">
@@ -155,10 +220,42 @@ export default function AiReceptionistPage() {
           </div>
         </section>
 
+        {/* Use cases with illustrative summaries */}
+        <section className="bg-white px-4 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
+            <EditorialHeader index="03" eyebrow="Use cases" title="Missed calls and after-hours calls" description="The people and jobs below are made up, to show the kind of detail a summary holds." />
+            <div className="mt-14 grid gap-x-10 gap-y-12 md:grid-cols-2">
+              {useCases.map((u) => (
+                <div key={u.title} className="flex flex-col">
+                  <h3 className="text-xl font-semibold tracking-tight">{u.title}</h3>
+                  <p className="mb-6 mt-3 leading-relaxed text-neutral-600">{u.text}</p>
+                  <div className="mt-auto"><JobSummaryCard summary={u.summary} /></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* AI vs human answering */}
+        <section className="bg-stone-50 px-4 py-24 md:py-32">
+          <div className="mx-auto max-w-6xl">
+            <EditorialHeader index="04" eyebrow="Compare" title="AI receptionist or human answering service?" description="Both stop calls going to voicemail. They are good at different things." />
+            <dl className="mt-14 border-b border-neutral-300">
+              {comparison.map((c) => (
+                <div key={c.point} className="grid gap-3 border-t border-neutral-300 py-6 md:grid-cols-[1fr_2fr_2fr] md:gap-8">
+                  <dt className="font-semibold">{c.point}</dt>
+                  <dd className="text-neutral-700"><span className="block font-mono text-[11px] uppercase tracking-wider text-neutral-500">AI receptionist</span>{c.ai}</dd>
+                  <dd className="text-neutral-700"><span className="block font-mono text-[11px] uppercase tracking-wider text-neutral-500">Human answering service</span>{c.human}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
         {/* Pricing */}
         <section id="pricing" className="scroll-mt-20 bg-white px-4 py-24 md:py-36">
           <div className="mx-auto max-w-6xl">
-            <EditorialHeader index="03" eyebrow="Pricing" title="Start with a 30-day pilot" description="All prices in AUD. Try it on real calls before you commit." />
+            <EditorialHeader index="05" eyebrow="Pricing" title="Start with a 30-day pilot" description="All prices in AUD. Try it on real calls before you commit." />
 
             {/* Featured pilot */}
             <div className="mt-14 rounded-lg border-2 border-neutral-950 p-8 md:mt-20 md:p-10">
@@ -213,7 +310,44 @@ export default function AiReceptionistPage() {
               ))}
             </div>
 
-            <div className="mt-6 border-t border-neutral-300 pt-6 text-sm text-neutral-600">
+            <h3 className="mt-14 text-xl font-semibold tracking-tight">What each option includes</h3>
+            <div className="mt-6 space-y-4 md:hidden">
+              {(["pilot", "starter", "growth"] as const).map((k) => (
+                <div key={k} className="rounded-lg border border-neutral-300 p-5">
+                  <h4 className="font-semibold capitalize">{k}</h4>
+                  <dl className="mt-3 space-y-2 text-sm">
+                    {inclusions.map((r) => (
+                      <div key={r.row} className="flex justify-between gap-4 border-t border-neutral-200 pt-2">
+                        <dt className="text-neutral-500">{r.row}</dt>
+                        <dd className="text-right font-medium">{r[k]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <table className="mt-6 hidden w-full text-left text-sm md:table">
+              <thead>
+                <tr className="border-b border-neutral-950">
+                  <th scope="col" className="py-3 pr-4"><span className="sr-only">Inclusion</span></th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">30-day pilot</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Starter</th>
+                  <th scope="col" className="py-3 font-semibold">Growth</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inclusions.map((r) => (
+                  <tr key={r.row} className="border-b border-neutral-200">
+                    <th scope="row" className="py-3 pr-4 font-medium text-neutral-500">{r.row}</th>
+                    <td className="py-3 pr-4">{r.pilot}</td>
+                    <td className="py-3 pr-4">{r.starter}</td>
+                    <td className="py-3">{r.growth}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="mt-10 border-t border-neutral-300 pt-6 text-sm text-neutral-600">
               <p>
                 Also available: a website + AI receptionist bundle and automated quote follow-up.{" "}
                 <Link href="/booking" className={`inline-flex min-h-[44px] items-center font-medium text-neutral-950 underline underline-offset-4 ${focusLight}`}>

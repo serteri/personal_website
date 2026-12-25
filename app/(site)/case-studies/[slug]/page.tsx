@@ -21,6 +21,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 const label = "font-mono text-xs uppercase tracking-wider text-muted";
 
+function Row({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <section className="grid grid-cols-1 gap-4 border-b border-line py-8 md:grid-cols-12">
+            <h2 className={`md:col-span-3 ${label}`}>{title}</h2>
+            <div className="min-w-0 md:col-span-9">{children}</div>
+        </section>
+    );
+}
+
 export default async function CaseStudyPage({ params }: { params: Params }) {
     const { slug } = await params;
     const cs = getCaseStudy(slug);
@@ -52,10 +61,10 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
                 </div>
 
                 <p className={`mt-10 ${label}`}>
-                    Our own product
+                    Company-owned product · built and run by Altiq Design
                     {cs.year ? ` · ${cs.year}` : ""}
                 </p>
-                <h1 className="mt-2 text-5xl font-extrabold tracking-tight">{cs.title}</h1>
+                <h1 className="mt-2 text-4xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{cs.title}</h1>
                 <p className="mt-4 text-lg text-muted">{cs.summary}</p>
 
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -80,49 +89,62 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
                 )}
 
                 <div className="mt-12 border-t border-ink/15">
-                    <section className="grid grid-cols-1 gap-4 border-b border-line py-8 md:grid-cols-12">
-                        <h2 className={`md:col-span-3 ${label}`}>01 / Problem</h2>
-                        <p className="md:col-span-9 text-lg leading-relaxed">{cs.problem}</p>
-                    </section>
-
-                    <section className="grid grid-cols-1 gap-4 border-b border-line py-8 md:grid-cols-12">
-                        <h2 className={`md:col-span-3 ${label}`}>02 / What we built</h2>
-                        <ul className="md:col-span-9 list-disc space-y-2 pl-5 text-lg">
+                    <Row title="Problem">
+                        <p className="text-lg leading-relaxed">{cs.problem}</p>
+                    </Row>
+                    <Row title="Solution">
+                        <p className="text-lg leading-relaxed">{cs.solution}</p>
+                    </Row>
+                    <Row title="What it does">
+                        <ul className="list-disc space-y-2 pl-5 text-lg">
                             {cs.built.map((b) => (
                                 <li key={b}>{b}</li>
                             ))}
                         </ul>
-                    </section>
-
+                    </Row>
+                    <Row title="Engineering decisions">
+                        <dl className="space-y-5">
+                            {cs.engineering.map((e) => (
+                                <div key={e.title}>
+                                    <dt className="text-lg font-semibold">{e.title}</dt>
+                                    <dd className="mt-1 leading-relaxed text-neutral-600">{e.text}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </Row>
+                    <Row title="Screenshots">
+                        <div className="space-y-8">
+                            {cs.screenshots.slice(1).map((shot) => (
+                                <figure key={shot.src}>
+                                    <Image src={shot.src} alt={shot.alt} width={1280} height={800} sizes="(max-width: 896px) 100vw, 660px" className="h-auto w-full rounded-lg border border-neutral-200" />
+                                    <figcaption className="mt-2 text-sm text-muted">{shot.caption}</figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                    </Row>
                     {cs.stack.length > 0 && (
-                        <section className="grid grid-cols-1 gap-4 border-b border-line py-8 md:grid-cols-12">
-                            <h2 className={`md:col-span-3 ${label}`}>03 / Stack</h2>
-                            <div className="md:col-span-9 flex flex-wrap gap-2">
+                        <Row title="Stack">
+                            <div className="flex flex-wrap gap-2">
                                 {cs.stack.map((s) => (
                                     <span key={s} className="rounded-full border border-neutral-200 bg-stone-50 px-3 py-1 font-mono text-xs uppercase tracking-wider">
                                         {s}
                                     </span>
                                 ))}
                             </div>
-                        </section>
+                        </Row>
                     )}
-
-                    <section className="grid grid-cols-1 gap-4 border-b border-line py-8 md:grid-cols-12">
-                        <h2 className={`md:col-span-3 ${label}`}>{cs.stack.length > 0 ? "04" : "03"} / Outcome</h2>
-                        <div className="md:col-span-9">
-                            <ul className="list-disc space-y-2 pl-5 text-lg">
-                                {cs.outcome.map((o) => (
-                                    <li key={o}>{o}</li>
-                                ))}
-                            </ul>
-                            {/* TODO(serter): add real metric — render nothing until a verified number exists */}
-                            {cs.metric && (
-                                <p className="mt-4 font-semibold">
-                                    {cs.metric.label}: {cs.metric.value}
-                                </p>
-                            )}
-                        </div>
-                    </section>
+                    <Row title="What it means for you">
+                        <ul className="list-disc space-y-2 pl-5 text-lg">
+                            {cs.demonstrates.map((d) => (
+                                <li key={d}>{d}</li>
+                            ))}
+                        </ul>
+                        {cs.metric && (
+                            <p className="mt-4 font-semibold">
+                                {cs.metric.label}: {cs.metric.value}
+                            </p>
+                        )}
+                    </Row>
                 </div>
 
                 <section className="pt-10">

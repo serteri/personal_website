@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const EMAIL = 'serter@altiqdesign.com';
-const UPDATED = '10 December 2026';
+const UPDATED = '25 December 2026';
 
 function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
     return (
@@ -114,6 +114,7 @@ export default function PrivacyPolicyPage() {
                     <p>We use a small number of cookies and similar technologies:</p>
                     <ul className={ul}>
                         <li><strong>Essential cookies</strong> keep you signed in to the client dashboard (a secure, HTTP-only session cookie) and protect our forms.</li>
+                        <li><strong>Demo link cookie.</strong> If you open a personal demo link, a short-lived cookie (HTTP-only, sent only to our own API) keeps that link active. It holds the invitation code and is removed when your browser session ends.</li>
                         <li><strong>Analytics cookies</strong> from Google Analytics help us understand how the site is used so we can improve it.</li>
                     </ul>
                     <p>
@@ -134,7 +135,7 @@ export default function PrivacyPolicyPage() {
                         <li>
                             <strong>AI voice receptionist (Retell AI).</strong> When a call is forwarded to an AI Receptionist, an AI voice agent answers, asks questions, and decides how to
                             respond to the caller in real time. After the call, AI analysis writes a short call summary and flags whether the call looks like an emergency. The summary,
-                            emergency flag, caller number and call length are saved to the business&apos;s dashboard. Our public voice demo works the same way, using a fictional business.
+                            emergency flag, caller number and call length are saved to the business&apos;s dashboard, and may be emailed to the business with any caller details the agent collected. Our public voice demo works the same way, using a fictional business.
                             Call audio and transcripts are processed by Retell AI and may be recorded and retained by Retell according to how the agent is configured.
                         </li>
                         <li>

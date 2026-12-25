@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local SEO monitor state and reports
+/.seo-monitor/
+
+# Google service account keys
+*service-account*.json
