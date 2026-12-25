@@ -1,99 +1,69 @@
-import React from 'react';
 import Link from 'next/link';
 import { services } from '@/lib/services';
 import { tradeLandings } from '@/lib/tradeLandings';
 
-// Linkleri daha kolay yönetmek için bir veri yapısı oluşturalım
-const footerLinks = {
-    // Homepage order: web, AI receptionist, software, then the two supporting services
-    whatWeDo: [
-        ...services.slice(0, 1).map((sv) => ({ name: sv.title, href: `/services/${sv.slug}` })),
-        { name: 'AI Voice & Receptionist', href: '/ai-receptionist' },
-        ...services.slice(1).map((sv) => ({ name: sv.title, href: `/services/${sv.slug}` })),
-    ],
-    trades: [
-        ...tradeLandings.map((t) => ({ name: `For Brisbane ${t.trade.charAt(0).toUpperCase()}${t.trade.slice(1)}`, href: `/${t.slug}` })),
-    ],
-    about: [
-        { name: 'Serter Iyigunlu', href: '/about' },
-        { name: 'Case Studies', href: '/#work' },
-    ]
-};
+const columns = [
+    {
+        title: 'Services',
+        links: [
+            // Homepage order: web, AI receptionist, software, then the two supporting services
+            ...services.slice(0, 1).map((s) => ({ name: s.title, href: `/services/${s.slug}` })),
+            { name: 'AI Voice & Receptionist', href: '/ai-receptionist' },
+            ...services.slice(1).map((s) => ({ name: s.title, href: `/services/${s.slug}` })),
+        ],
+    },
+    {
+        title: 'Brisbane trades',
+        links: tradeLandings.map((t) => ({ name: `For Brisbane ${t.trade.charAt(0).toUpperCase()}${t.trade.slice(1)}`, href: `/${t.slug}` })),
+    },
+    {
+        title: 'Company',
+        links: [
+            { name: 'Our Work', href: '/#work' },
+            { name: 'About Serter Iyigunlu', href: '/about' },
+            { name: 'Contact', href: '/contact' },
+            { name: 'Book a call', href: '/booking' },
+        ],
+    },
+];
 
-const Footer = () => {
-    return (
-        <footer className="bg-white border-t border-slate-200/80 text-slate-600 py-16 px-6 md:px-12">
-            <div className="container mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12">
-                    
-                    {/* Sütun 1: What We Do */}
-                    <div className="lg:col-span-1">
-                        <h3 className="text-sm font-semibold text-slate-900 mb-4">WHAT WE DO</h3>
-                        <ul className="space-y-3">
-                            {footerLinks.whatWeDo.map((link) => (
-                                <li key={link.name}>
-                                    <Link href={link.href} className="hover:text-blue-600 transition-colors">
-                                        {link.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
+const link = 'inline-flex min-h-[32px] items-center hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600';
 
-                    {/* Brisbane trades (SEO landing pages) */}
-                    <div className="lg:col-span-1">
-                        <h3 className="text-sm font-semibold text-slate-900 mb-4">BRISBANE TRADES</h3>
-                        <ul className="space-y-3">
-                            {footerLinks.trades.map((link) => (
-                                <li key={link.name}>
-                                    <Link href={link.href} className="hover:text-blue-600 transition-colors">
-                                        {link.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Sütun 2: About */}
-                    <div className="lg:col-span-1">
-                        <h3 className="text-sm font-semibold text-slate-900 mb-4">ABOUT</h3>
-                        <ul className="space-y-3">
-                            {footerLinks.about.map((link) => (
-                                <li key={link.name}>
-                                    <Link href={link.href} className="hover:text-blue-600 transition-colors">
-                                        {link.name}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    {/* Sütun 3: Contact Us */}
-                    <div className="lg:col-span-1">
-                        <h3 className="text-sm font-semibold text-slate-900 mb-4">CONTACT US</h3>
-                        <ul className="space-y-3">
-                            <li><Link href="/contact" className="hover:text-blue-600 transition-colors">Send an enquiry</Link></li>
-                            <li><Link href="/booking" className="hover:text-blue-600 transition-colors">Book a call</Link></li>
-                            <li><a href="mailto:serter@altiqdesign.com" className="hover:text-blue-600 transition-colors">serter@altiqdesign.com</a></li>
-                            <li><a href="tel:+61432672696" className="hover:text-blue-600 transition-colors">0432 672 696</a></li>
-                            <li>Albion, Brisbane QLD</li>
-                        </ul>
-                    </div>
-                    
-                    {/* Sütun 4: Copyright ve Diğerleri */}
-                    <div className="lg:col-span-2 lg:border-l lg:border-slate-200/80 lg:pl-12">
-                         <ul className="space-y-3">
-                            <li><Link href="/privacy-policy" className="hover:text-blue-600 transition-colors">Privacy Policy</Link></li>
-                            {/* Full page load on purpose: keeps the dashboard out of this page's analytics history */}
-                            <li><a href="/dashboard" className="hover:text-blue-600 transition-colors">Client Login</a></li>
-                            <li className="pt-4">© {new Date().getFullYear()} All Rights Reserved by Serter Iyigunlu.</li>
-
-                        </ul>
-                    </div>
+const Footer = () => (
+    <footer className="border-t border-slate-200 bg-white px-4 py-10 text-sm text-slate-600 sm:px-6">
+        <div className="mx-auto max-w-6xl">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.2fr_1fr_1fr_1fr]">
+                <div className="col-span-2 sm:col-span-1">
+                    <p className="font-semibold uppercase tracking-tight text-ink">Altiqdesign</p>
+                    <p className="mt-2">Albion, Brisbane QLD</p>
+                    <p>
+                        <a href="tel:+61432672696" className={link}>0432 672 696</a>
+                    </p>
+                    <p>
+                        <a href="mailto:serter@altiqdesign.com" className={link}>serter@altiqdesign.com</a>
+                    </p>
                 </div>
+                {columns.map((c) => (
+                    <div key={c.title}>
+                        <h2 className="font-semibold text-ink">{c.title}</h2>
+                        <ul className="mt-2">
+                            {c.links.map((l) => (
+                                <li key={l.href}>
+                                    <Link href={l.href} className={link}>{l.name}</Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
             </div>
-        </footer>
-    );
-};
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 border-t border-slate-200 pt-4">
+                <p>© {new Date().getFullYear()} Serter Iyigunlu. All rights reserved.</p>
+                <Link href="/privacy-policy" className={link}>Privacy Policy</Link>
+                {/* Full page load on purpose: keeps the dashboard out of this page's analytics history */}
+                <a href="/dashboard" className={link}>Client Login</a>
+            </div>
+        </div>
+    </footer>
+);
 
 export default Footer;

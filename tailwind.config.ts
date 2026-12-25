@@ -11,6 +11,7 @@ export default {
       colors: {
         paper: '#F8FAFC',
         ink: '#0F172A',
+        navy: '#0B1730',
         muted: '#475569',
         line: '#E2E8F0',
         cobalt: '#2563EB',

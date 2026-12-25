@@ -10,15 +10,7 @@ export default function DesktopNav() {
         <ul className="hidden md:flex items-center space-x-7">
             {NAV_LINKS.map((l) => (
                 <li key={l.href} className={l.href === '/what-we-do' ? 'group relative' : undefined}>
-                    <Link
-                        href={l.href}
-                        className={
-                            'highlight' in l && l.highlight
-                                ? `inline-flex min-h-[44px] items-center gap-2 rounded-full border border-neutral-300 px-3.5 text-sm font-medium text-neutral-950 transition-colors duration-150 hover:border-neutral-950 ${focus}`
-                                : `inline-flex min-h-[44px] items-center text-sm font-medium text-neutral-600 transition-colors duration-150 hover:text-neutral-950 ${focus}`
-                        }
-                    >
-                        {'highlight' in l && l.highlight && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
+                    <Link href={l.href} className={`inline-flex min-h-[44px] items-center text-sm font-medium text-neutral-600 transition-colors duration-150 hover:text-neutral-950 ${focus}`}>
                         {l.label}
                     </Link>
                     {l.href === '/what-we-do' && (
@@ -38,7 +30,7 @@ export default function DesktopNav() {
             <li>
                 <Link
                     href={NAV_CTA.href}
-                    className={`inline-flex min-h-[44px] items-center rounded-full bg-blue-600 px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700 ${focus}`}
+                    className={`inline-flex min-h-[44px] items-center rounded-lg bg-blue-600 px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700 ${focus}`}
                 >
                     {NAV_CTA.label}
                 </Link>
