@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 import { GA_ID, analyticsBlocked, track } from '@/lib/analytics';
 
-// The referrer is cut to its origin if it could carry a token (PRIVACY_GUARD has already cleaned the current URL).
+// The referrer is cut to its origin if it could carry a token (token URLs never load GA at all).
 const init = `
 window.dataLayer = window.dataLayer || [];
 function gtag(){window.dataLayer.push(arguments);}

@@ -14,35 +14,21 @@ export type AnalyticsEvent =
 const PRIVATE_PREFIXES = ['/book/manage', '/admin', '/dashboard', '/embed'];
 export const isPrivatePath = (path: string) => PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 
-export const INVITE_STORAGE_KEY = 'altiq_invite';
-
-// Runs as the first script in <head>, before GA or the app can read the address bar.
-// 1. A document that starts on a private URL never loads GA, even after client-side navigation away.
-// 2. A demo invite token is moved from the URL into sessionStorage (this tab only).
-// 3. GA's opt-out flag is a getter, so it is checked against the live URL every time GA wants to send.
+// Runs as the first script in <head>, before GA or the app.
+// 1. A document that starts on a private or token URL never loads GA, even after client-side navigation away.
+// 2. GA's opt-out flag is a getter, so it is checked against the live URL every time GA wants to send.
+// Demo invite tokens normally never reach a page at all (see proxy.ts); this is the backstop.
 export const PRIVACY_GUARD = `(function () {
   var prefixes = ${JSON.stringify(PRIVATE_PREFIXES)};
-  function isPrivate(p) {
-    return prefixes.some(function (x) { return p === x || p.indexOf(x + '/') === 0; });
+  function isPrivateUrl() {
+    var p = location.pathname;
+    return /[?&]invite=/i.test(location.search) || prefixes.some(function (x) { return p === x || p.indexOf(x + '/') === 0; });
   }
-  var blocked = isPrivate(location.pathname);
-  try {
-    var u = new URL(location.href);
-    var token = u.searchParams.get('invite');
-    if (token !== null) {
-      sessionStorage.setItem('${INVITE_STORAGE_KEY}', token);
-      u.searchParams.delete('invite');
-      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
-    }
-  } catch (e) {
-    blocked = true;
-  }
+  var blocked = isPrivateUrl();
   window.__altiqNoAnalytics = blocked;
   Object.defineProperty(window, 'ga-disable-${GA_ID}', {
     configurable: false,
-    get: function () {
-      return blocked || isPrivate(location.pathname) || /[?&]invite=/.test(location.search);
-    },
+    get: function () { return blocked || isPrivateUrl(); },
     set: function () {}
   });
 })();`;
