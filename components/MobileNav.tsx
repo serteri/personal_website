@@ -42,7 +42,6 @@ export default function MobileNav({ isOpen, closeMenu }: MobileNavProps) {
                                     className="flex min-h-[56px] items-center gap-2 text-lg font-medium tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
                                     onClick={closeMenu}
                                 >
-                                    {'highlight' in l && l.highlight && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
                                     {l.label}
                                 </Link>
                                 {l.href === '/what-we-do' && (
@@ -61,7 +60,7 @@ export default function MobileNav({ isOpen, closeMenu }: MobileNavProps) {
                         <li className="py-4">
                             <Link
                                 href={NAV_CTA.href}
-                                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-blue-600 px-8 text-base font-medium text-white transition-colors duration-150 hover:bg-blue-700"
+                                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg bg-blue-600 px-8 text-base font-medium text-white transition-colors duration-150 hover:bg-blue-700"
                                 onClick={closeMenu}
                             >
                                 {NAV_CTA.label}

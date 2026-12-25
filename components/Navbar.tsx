@@ -80,7 +80,7 @@ export default function Navbar() {
             }}
             transition={{ type: 'spring', stiffness: 200, damping: 25 }}
         >
-            <div className="w-full h-full px-4 flex justify-between items-center">
+            <div className="mx-auto flex h-full w-full max-w-[75rem] items-center justify-between px-4 sm:px-6">
                 {/* Logo */}
                 <Link href="/" className="flex min-h-[44px] items-center">
                     <span aria-hidden="true" className="mr-3 inline-block h-3 w-3 rounded-[3px] bg-[#2563EB]" />
@@ -94,7 +94,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-1 md:hidden">
                     <Link
                         href={NAV_CTA.href}
-                        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full bg-blue-600 px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700"
+                        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700"
                     >
                         {NAV_CTA.label}
                     </Link>
