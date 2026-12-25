@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { NAV_CTA, NAV_LINKS } from '@/lib/navLinks';
+import { NAV_CTA, NAV_LINKS, SERVICE_LINKS } from '@/lib/navLinks';
 
 interface MobileNavProps {
     isOpen: boolean;
@@ -32,7 +32,7 @@ export default function MobileNav({ isOpen, closeMenu }: MobileNavProps) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.15, ease: 'easeOut' }}
-                    className="absolute top-full left-0 z-40 w-full border-b border-neutral-200 bg-white text-neutral-950 md:hidden"
+                    className="absolute top-full left-0 z-40 w-full border-b border-neutral-200 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-white text-neutral-950 md:hidden"
                 >
                     <ul className="px-4 py-2">
                         {NAV_LINKS.map((l) => (
@@ -45,6 +45,17 @@ export default function MobileNav({ isOpen, closeMenu }: MobileNavProps) {
                                     {'highlight' in l && l.highlight && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
                                     {l.label}
                                 </Link>
+                                {l.href === '/what-we-do' && (
+                                    <ul className="pb-2 pl-4">
+                                        {SERVICE_LINKS.map((s) => (
+                                            <li key={s.href}>
+                                                <Link href={s.href} onClick={closeMenu} className="flex min-h-[44px] items-center text-base text-neutral-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                                                    {s.label}
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                             </li>
                         ))}
                         <li className="py-4">

@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caseStudies, getCaseStudy } from "@/lib/caseStudies";
-
-const SITE = "https://www.altiqdesign.com";
+import { services } from "@/lib/services";
+import { pageMetadata } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -16,11 +16,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     const { slug } = await params;
     const cs = getCaseStudy(slug);
     if (!cs) return {};
-    return {
-        title: `${cs.title} — Case Study`,
-        description: cs.summary,
-        alternates: { canonical: `${SITE}/case-studies/${cs.slug}` },
-    };
+    return pageMetadata({ title: `${cs.title} Case Study`, description: cs.summary, path: `/case-studies/${cs.slug}` });
 }
 
 const label = "font-mono text-xs uppercase tracking-wider text-muted";
@@ -56,7 +52,7 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
                 </div>
 
                 <p className={`mt-10 ${label}`}>
-                    {cs.category}
+                    Our own product
                     {cs.year ? ` · ${cs.year}` : ""}
                 </p>
                 <h1 className="mt-2 text-5xl font-extrabold tracking-tight">{cs.title}</h1>
@@ -128,6 +124,26 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
                         </div>
                     </section>
                 </div>
+
+                <section className="pt-10">
+                    <h2 className="text-2xl font-semibold tracking-tight">Want something like this for your business?</h2>
+                    <ul className="mt-3 flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-8">
+                        {services
+                            .filter((sv) => sv.caseStudies.includes(cs.slug))
+                            .map((sv) => (
+                                <li key={sv.slug}>
+                                    <Link href={`/services/${sv.slug}`} className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-4">
+                                        {sv.title}
+                                    </Link>
+                                </li>
+                            ))}
+                        <li>
+                            <Link href="/contact" className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-4">
+                                Send an enquiry
+                            </Link>
+                        </li>
+                    </ul>
+                </section>
             </div>
         </main>
     );

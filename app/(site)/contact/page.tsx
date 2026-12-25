@@ -1,14 +1,15 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
 import { BUSINESS_HOURS_LABEL } from '@/lib/slots';
 
-export const metadata: Metadata = {
-    title: 'Contact',
-    description: 'Talk to Altiq Design in Brisbane about custom software, web design or an AI voice receptionist for your business.',
-    alternates: { canonical: '/contact' },
-    openGraph: { title: 'Contact | Altiq Design', description: 'Get in touch with Altiq Design in Albion, Brisbane.', url: '/contact', siteName: 'Altiq Design', locale: 'en_AU', type: 'website' },
-};
+export const metadata: Metadata = pageMetadata({
+    title: 'Contact Altiq Design, Albion Brisbane',
+    description:
+        'Send an enquiry about web design, custom software, business automation or an AI receptionist. Albion, Brisbane. Call 0432 672 696.',
+    path: '/contact',
+});
 
 const EMAIL = 'serter@altiqdesign.com';
 

@@ -72,8 +72,11 @@ const Footer = () => {
                     <div className="lg:col-span-1">
                         <h3 className="text-sm font-semibold text-slate-900 mb-4">CONTACT US</h3>
                         <ul className="space-y-3">
-                            <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 transition-colors">instagram</a></li>
+                            <li><Link href="/contact" className="hover:text-blue-600 transition-colors">Send an enquiry</Link></li>
+                            <li><Link href="/booking" className="hover:text-blue-600 transition-colors">Book a call</Link></li>
+                            <li><a href="mailto:serter@altiqdesign.com" className="hover:text-blue-600 transition-colors">serter@altiqdesign.com</a></li>
                             <li><a href="tel:+61432672696" className="hover:text-blue-600 transition-colors">0432 672 696</a></li>
+                            <li>Albion, Brisbane QLD</li>
                         </ul>
                     </div>
                     

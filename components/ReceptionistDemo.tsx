@@ -10,6 +10,7 @@ import { services } from "@/lib/services";
 import { brisbaneToday, isBookableDay } from "@/lib/slots";
 import { DEFAULT_INDUSTRY, INDUSTRIES as VOICE_INDUSTRIES, INDUSTRY_KEYS, getIndustry, type IndustryKey } from "@/lib/voice-demo-industries";
 import DemoFollowUp from "./DemoFollowUp";
+import { track } from "@/lib/analytics";
 
 const MAX_USER_MESSAGES = 12;
 const SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
@@ -124,7 +125,10 @@ function BookingPicker() {
                             {free.map((t) => (
                                 <button
                                     key={t}
-                                    onClick={() => router.push(`/booking?date=${day}&time=${t}`)}
+                                    onClick={() => {
+                                        track("booking_cta_click", { page_path: window.location.pathname });
+                                        router.push(`/booking?date=${day}&time=${t}`);
+                                    }}
                                     className="min-h-[44px] rounded-lg border border-white/10 bg-white/[0.05] py-1.5 font-mono text-xs text-neutral-200 transition-colors hover:border-white hover:text-white"
                                 >
                                     {t}
@@ -296,6 +300,7 @@ function ChatTab({ industry }: { industry: Industry }) {
         const content = text.trim();
         if (!content || loading || atLimit) return;
         const next: ChatMessage[] = [...messages, { role: "user", content }];
+        const firstMessage = userCount === 0;
         setMessages(next);
         setInput("");
         setLoading(true);
@@ -311,6 +316,7 @@ function ChatTab({ industry }: { industry: Industry }) {
                 body: JSON.stringify({ messages: history, industry }),
             });
             const data: ApiReply = await res.json();
+            if (res.ok && firstMessage) track("ai_demo_start", { demo_type: "chat", industry });
             if (data.limitReached) setLimitReached(true);
             setMessages((m) => [
                 ...m,
@@ -724,6 +730,7 @@ function VoiceTab({
             client.on("call_started", () => {
                 if (callIdRef.current !== id) return;
                 connectedRef.current = true;
+                track("ai_demo_start", { demo_type: "voice", industry: industryKey });
                 setState("listening");
                 clearTimer();
                 const started = Date.now();

@@ -19,7 +19,7 @@ const builds: Build[] = [
     {
         image: "/projects/flightagent.png",
         name: "FlightAgent",
-        category: "SaaS",
+        category: "Our own product · SaaS",
         outcome: "Flight disruption alerts and EU261 compensation guidance in one place.",
         href: "https://flightagent.io",
         host: "flightagent.io",
@@ -30,7 +30,7 @@ const builds: Build[] = [
     {
         image: "/projects/logivisa.png",
         name: "LogiVisa",
-        category: "Web App",
+        category: "Our own product · Web app",
         outcome: "Occupation search, points calculation and visa comparison.",
         href: "https://logivisa.com",
         host: "logivisa.com",
@@ -41,7 +41,7 @@ const builds: Build[] = [
     {
         image: "/projects/providershield.png",
         name: "ProviderShield",
-        category: "SaaS",
+        category: "Our own product · SaaS",
         outcome: "Flags missing details in participant documentation before they become compliance risk.",
         href: "https://providershield.com.au",
         host: "providershield.com.au",
@@ -91,7 +91,7 @@ export default function SelectedBuilds() {
     return (
         <section id="work" className="bg-neutral-950 px-4 py-24 text-white scroll-mt-20 md:py-36">
             <div className="mx-auto max-w-6xl">
-                <EditorialHeader index="01" eyebrow="Selected work" title="Built and shipped from Brisbane" description="Live products we designed and built, not templates." tone="dark" />
+                <EditorialHeader index="01" eyebrow="Selected work" title="Built and shipped from Brisbane" description="Live products we own, designed and built ourselves. They are not client commissions." tone="dark" />
                 <ul className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-2 lg:mt-20 lg:gap-y-20">
                     {builds.map((b, i) => {
                         const featured = i === 0;

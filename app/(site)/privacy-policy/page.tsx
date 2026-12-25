@@ -1,20 +1,13 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: 'Privacy Policy',
     description:
-        'How Altiq Design (Brisbane, Queensland) collects, uses and protects personal information, including how we use AI and automated decision-making in our AI Receptionist, chat tools, booking system and billing.',
-    alternates: { canonical: '/privacy-policy' },
-    openGraph: {
-        title: 'Privacy Policy | Altiq Design',
-        description: 'How Altiq Design handles personal information.',
-        url: '/privacy-policy',
-        siteName: 'Altiq Design',
-        locale: 'en_AU',
-        type: 'website',
-    },
-};
+        'How Altiq Design collects, uses and protects personal information, including AI use in our receptionist, chat, booking and billing tools.',
+    path: '/privacy-policy',
+});
 
 const EMAIL = 'serter@altiqdesign.com';
 const UPDATED = '10 December 2026';

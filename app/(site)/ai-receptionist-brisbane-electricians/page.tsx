@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import TradeLandingPage from '@/components/TradeLandingPage';
 import { getTradeLanding } from '@/lib/tradeLandings';
@@ -5,18 +6,8 @@ import { getTradeLanding } from '@/lib/tradeLandings';
 const t = getTradeLanding('ai-receptionist-brisbane-electricians')!;
 
 export const metadata: Metadata = {
-    title: t.title,
-    description: t.description,
+    ...pageMetadata({ title: t.title, description: t.description, path: '/' + t.slug }),
     keywords: t.keywords,
-    alternates: { canonical: '/' + t.slug },
-    openGraph: {
-        title: t.title + ' | Altiq Design',
-        description: t.description,
-        url: '/' + t.slug,
-        siteName: 'Altiq Design',
-        locale: 'en_AU',
-        type: 'website',
-    },
 };
 
 export default function Page() {

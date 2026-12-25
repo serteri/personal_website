@@ -9,12 +9,12 @@ import { getServerSession } from 'next-auth/next';
 import { Toaster } from 'react-hot-toast';
 import Footer from "@/components/Footer";
 import type { Metadata } from 'next';
-import { GoogleAnalytics } from '@next/third-parties/google'
+import Analytics from '@/components/Analytics';
+import { OG_IMAGE, SITE, jsonLd } from '@/lib/seo';
 
-const SITE = 'https://www.altiqdesign.com';
-const SITE_TITLE = 'Altiq Design | Software, Web Design & AI Voice Receptionists in Brisbane';
+const SITE_TITLE = 'Brisbane Web Design, Software & AI Solutions | Altiq Design';
 const SITE_DESCRIPTION =
-    'Brisbane software and web development studio. We build custom software, conversion-focused websites and 24/7 AI voice receptionists that answer calls and book jobs for local businesses.';
+    'Brisbane web design, custom software, business automation and AI receptionists that help local businesses win more enquiries and cut admin.';
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE),
@@ -31,11 +31,13 @@ export const metadata: Metadata = {
         siteName: 'Altiq Design',
         locale: 'en_AU',
         type: 'website',
+        images: [OG_IMAGE],
     },
     twitter: {
         card: 'summary_large_image',
         title: SITE_TITLE,
         description: SITE_DESCRIPTION,
+        images: [OG_IMAGE.url],
     },
 };
 
@@ -44,14 +46,13 @@ const localBusinessJsonLd = {
     '@type': 'ProfessionalService',
     name: 'Altiq Design',
     url: SITE,
-    telephone: '0432 672 696',
-    description:
-        'Brisbane studio building custom software, web design and 24/7 AI voice receptionists for local businesses.',
+    telephone: '+61432672696',
+    email: 'serter@altiqdesign.com',
+    description: SITE_DESCRIPTION,
     areaServed: 'Brisbane, QLD, Australia',
     address: { '@type': 'PostalAddress', addressLocality: 'Brisbane', addressRegion: 'QLD', addressCountry: 'AU' },
 };
-// "<" escaped so the JSON can never close the script tag
-const localBusinessJson = JSON.stringify(localBusinessJsonLd).replace(/</g, '\\u003c');
+const localBusinessJson = jsonLd(localBusinessJsonLd);
 
 async function safeGetSession() {
     try {
@@ -97,8 +98,8 @@ export default async function RootLayout({
 
                 </div>
                 <Footer />
+                <Analytics />
             </body>
-            <GoogleAnalytics gaId="G-F7R1QT46BJ" />
         </html>
     );
 }

@@ -1,12 +1,14 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import BookingClient from './BookingClient';
 import { isValidDateStr, isValidSlot, isWithinWindow } from '@/lib/slots';
 
-export const metadata: Metadata = {
-    title: 'Book a Call',
-    description: 'Book a free 20-minute call with Altiq Design to talk software, web design or AI voice receptionists for your Brisbane business.',
-    alternates: { canonical: '/booking' },
-};
+export const metadata: Metadata = pageMetadata({
+    title: 'Book a Free 20-Minute Call',
+    description:
+        'Book a free 20-minute call with Altiq Design about web design, custom software, automation or an AI receptionist for your Brisbane business.',
+    path: '/booking',
+});
 
 
 // Optional deep link from the website's AI receptionist: /booking?date=YYYY-MM-DD&time=HH:MM
