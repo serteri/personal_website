@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ['/ai-receptionist', 0.9],
         ['/what-we-do', 0.8],
         ['/booking', 0.8],
+        ...(process.env.WEBSITE_AUDIT_ENABLED?.trim() === 'true' ? [['/website-audit', 0.8] as [string, number]] : []),
         ['/about', 0.6],
         ['/contact', 0.6],
         ['/privacy-policy', 0.3],

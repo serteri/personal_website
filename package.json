@@ -8,10 +8,12 @@
     "start": "next start",
     "seo:monitor": "node scripts/seo-monitor/monitor.mjs",
     "test:seo-monitor": "node --test scripts/seo-monitor/monitor.test.mjs",
+    "test:audit": "node --experimental-strip-types --test tests/audit/*.test.mjs",
     "test:call-summary": "node --experimental-strip-types --test tests/callSummaryEmail.test.mjs tests/callSummaryAlert.test.mjs",
     "lint": "eslint ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fullcalendar/core": "^6.1.17",
     "@fullcalendar/daygrid": "^6.1.17",
     "@fullcalendar/interaction": "^6.1.17",

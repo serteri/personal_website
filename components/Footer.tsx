@@ -9,6 +9,7 @@ const columns = [
             // Homepage order: web, AI receptionist, software, then the two supporting services
             ...services.slice(0, 1).map((s) => ({ name: s.title, href: `/services/${s.slug}` })),
             { name: 'AI Voice & Receptionist', href: '/ai-receptionist' },
+            ...(process.env.WEBSITE_AUDIT_ENABLED?.trim() === 'true' ? [{ name: 'Free Website Audit', href: '/website-audit' }] : []),
             ...services.slice(1).map((s) => ({ name: s.title, href: `/services/${s.slug}` })),
         ],
     },
