@@ -4,8 +4,9 @@ import Link from "next/link";
 import EditorialHeader from "@/components/EditorialHeader";
 import { notFound } from "next/navigation";
 import { getService, services } from "@/lib/services";
-
-const SITE = "https://www.altiqdesign.com";
+import { getCaseStudy } from "@/lib/caseStudies";
+import TrackServiceView from "@/components/TrackServiceView";
+import { SITE, jsonLd, pageMetadata } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -17,11 +18,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     const { slug } = await params;
     const s = getService(slug);
     if (!s) return {};
-    return {
-        title: s.title,
-        description: s.summary,
-        alternates: { canonical: `${SITE}/services/${s.slug}` },
-    };
+    return pageMetadata({ title: s.seo.title, description: s.seo.description, path: `/services/${s.slug}` });
 }
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600";
@@ -34,22 +31,76 @@ export default async function ServicePage({ params }: { params: Params }) {
 
     const timeline = /\d/.test(s.scope) ? s.scope.toLowerCase() : null;
 
+    const url = `${SITE}/services/${s.slug}`;
+    const schema = [
+        {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: s.title,
+            description: s.seo.description,
+            url,
+            areaServed: { "@type": "AdministrativeArea", name: "Brisbane, QLD, Australia" },
+            provider: { "@type": "ProfessionalService", name: "Altiq Design", url: SITE },
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: SITE },
+                { "@type": "ListItem", position: 2, name: "Services", item: `${SITE}/what-we-do` },
+                { "@type": "ListItem", position: 3, name: s.title, item: url },
+            ],
+        },
+    ];
+    const related = s.related.map((slug) =>
+        slug === "ai-receptionist"
+            ? { href: "/ai-receptionist", label: "AI Receptionist & Lead Automation" }
+            : { href: `/services/${slug}`, label: getService(slug)!.title }
+    );
+    const examples = s.caseStudies.map((slug) => ({ href: `/case-studies/${slug}`, label: `${getCaseStudy(slug)!.title} case study` }));
+
     return (
         <main className="overflow-x-clip bg-white text-neutral-950">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
+            <TrackServiceView service={s.slug} />
             {/* Header */}
             <section className="border-b border-neutral-200 bg-white px-4 py-20 md:py-28">
                 <div className="mx-auto max-w-6xl">
-                    <Link href="/#services" className={`inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-[0.16em] text-neutral-500 transition-colors duration-150 hover:text-neutral-950 ${focus}`}>
+                    <Link href="/what-we-do" className={`inline-flex min-h-[44px] items-center font-mono text-xs uppercase tracking-[0.16em] text-neutral-500 transition-colors duration-150 hover:text-neutral-950 ${focus}`}>
                         ← All services
                     </Link>
-                    <h1 className="mt-6 max-w-4xl text-balance text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">{s.title}</h1>
+                    <h1 className="mt-6 max-w-4xl text-balance text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">{s.seo.h1}</h1>
                     <p className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 md:text-xl">{s.summary}</p>
-                    <div className="mt-10">
+                    <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
                         <Link href="/booking" className={btn}>
                             Book a Call
                         </Link>
+                        <Link href="/contact" className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>
+                            Or send an enquiry
+                        </Link>
                     </div>
                     {timeline && <p className="mt-6 font-mono text-xs uppercase tracking-[0.12em] text-neutral-500">Typical timeline from kickoff: {timeline}</p>}
+                </div>
+            </section>
+
+            {/* Benefits + local context */}
+            <section className="bg-white px-4 py-20 md:py-24">
+                <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-12 md:grid-cols-2">
+                    <div>
+                        <h2 className="text-2xl font-semibold tracking-tight">What changes for your business</h2>
+                        <ul className="mt-6 space-y-3 text-neutral-700">
+                            {s.benefits.map((b) => (
+                                <li key={b} className="flex gap-3">
+                                    <span className="mt-2.5 h-px w-4 shrink-0 bg-neutral-950" aria-hidden="true" />
+                                    {b}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div>
+                        <h2 className="text-2xl font-semibold tracking-tight">{s.local.title}</h2>
+                        <p className="mt-6 leading-relaxed text-neutral-600">{s.local.text}</p>
+                    </div>
                 </div>
             </section>
 
@@ -87,7 +138,7 @@ export default async function ServicePage({ params }: { params: Params }) {
             {s.relatedProducts && s.relatedProducts.length > 0 && (
                 <section className="bg-white px-4 py-24 md:py-32">
                     <div className="mx-auto max-w-6xl">
-                        <EditorialHeader index="03" eyebrow="Selected work" title="Built and shipped by us" />
+                        <EditorialHeader index="03" eyebrow="Selected work" title="Our own products, built by us" />
                         <ul className="mt-14 grid gap-x-10 gap-y-14 md:mt-20 md:grid-cols-2">
                             {s.relatedProducts.map((prod) => (
                                 <li key={prod.name} className="flex flex-col">
@@ -136,6 +187,22 @@ export default async function ServicePage({ params }: { params: Params }) {
                     </ol>
                 </div>
             </section>
+
+            {/* Internal links */}
+            <nav aria-label="Related services and case studies" className="bg-white px-4 py-16">
+                <div className="mx-auto max-w-6xl">
+                    <h2 className="text-xl font-semibold tracking-tight">Related</h2>
+                    <ul className="mt-4 flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-8">
+                        {[...related, ...examples].map((l) => (
+                            <li key={l.href}>
+                                <Link href={l.href} className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>
+                                    {l.label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </nav>
 
             {/* Closing CTA */}
             <section className="bg-neutral-950 px-4 py-24 text-white md:py-32">

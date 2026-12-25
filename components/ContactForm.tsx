@@ -5,6 +5,7 @@ import { useForm, type SubmitHandler } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Check } from 'lucide-react'
+import { track } from '@/lib/analytics'
 
 const FormSchema = z.object({
     name: z.string().trim().min(2, 'Please enter your name.'),
@@ -36,6 +37,7 @@ export default function ContactForm() {
             const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
             const body = await res.json().catch(() => ({}))
             if (!res.ok) throw new Error(body.message || 'Something went wrong. Please try again.')
+            if (!data.website) track('contact_form_submit') // honeypot submissions are not enquiries
             reset()
             setStatus('sent')
         } catch (e) {

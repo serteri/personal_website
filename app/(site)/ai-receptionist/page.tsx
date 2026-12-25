@@ -1,16 +1,19 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from "next";
 import Link from "next/link";
 import ReceptionistDemo from "@/components/ReceptionistDemo";
 import EditorialHeader from "@/components/EditorialHeader";
 import PlanCheckoutButton from "@/components/PlanCheckoutButton";
 import { tradeLandings } from "@/lib/tradeLandings";
+import TrackServiceView from "@/components/TrackServiceView";
+import { SITE, jsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "AI Voice Receptionist for Brisbane Tradies & Clinics",
-  description:
-    "A 24/7 AI voice and chat receptionist for Brisbane tradies and clinics. Keep your number, forward missed calls, get instant job summaries. From $99 AUD.",
-  alternates: { canonical: "/ai-receptionist" },
-};
+export const metadata: Metadata = pageMetadata({
+    title: 'AI Receptionist Brisbane: 24/7 Call Answering',
+    description:
+        'A 24/7 AI voice and chat receptionist for Brisbane tradies and clinics. Keep your number and get instant job summaries. From $99 AUD.',
+    path: '/ai-receptionist',
+});
 
 const steps = [
   { n: "01", title: "Keep your existing business number", text: "No new number, no new phone. Your customers keep calling the number they already know." },
@@ -68,15 +71,29 @@ export default function AiReceptionistPage() {
   return (
     <div className="overflow-x-clip bg-white text-neutral-950">
       <main>
+        <TrackServiceView service="ai-receptionist" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLd({
+              "@context": "https://schema.org",
+              "@type": "Service",
+              name: "AI Voice & Receptionist",
+              url: `${SITE}/ai-receptionist`,
+              areaServed: { "@type": "AdministrativeArea", name: "Brisbane, QLD, Australia" },
+              provider: { "@type": "ProfessionalService", name: "Altiq Design", url: SITE },
+            }),
+          }}
+        />
         {/* Hero (sits under the light navbar) */}
         <section className="-mt-20 border-b border-neutral-200 bg-white px-4 pt-20">
           <div className="mx-auto flex min-h-[30rem] max-w-6xl flex-col justify-center py-20 md:min-h-[36rem] md:py-28">
             <p className="hero-rise font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">AI Voice &amp; Receptionist</p>
-            <h1 className="hero-rise mt-6 max-w-4xl text-balance text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-neutral-950 sm:text-6xl lg:text-7xl" style={{ animationDelay: "60ms" }}>
-              Never Miss Another Brisbane Job Call
+            <h1 className="hero-rise mt-6 max-w-4xl text-balance text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-neutral-950 sm:text-6xl" style={{ animationDelay: "60ms" }}>
+              AI Receptionist for Brisbane Businesses
             </h1>
             <p className="hero-rise mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 md:text-xl" style={{ animationDelay: "140ms" }}>
-              A 24/7 AI voice and chat receptionist. It answers every call, captures the job details and sends you an instant summary while you&apos;re on the tools.
+              Never miss another job call. A 24/7 AI voice and chat receptionist answers the calls you forward to it, captures the job details and sends you an instant summary while you&apos;re on the tools.
             </p>
             <div className="hero-rise mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8" style={{ animationDelay: "220ms" }}>
               <a href="#demo" className={`${btnPrimary} ${focusLight}`}>Try the live demo</a>
@@ -202,6 +219,14 @@ export default function AiReceptionistPage() {
                 <Link href="/booking" className={`inline-flex min-h-[44px] items-center font-medium text-neutral-950 underline underline-offset-4 ${focusLight}`}>
                   Book a call to discuss →
                 </Link>
+              </p>
+              <p className="mt-1">
+                Questions first?{" "}
+                <Link href="/contact" className={`inline-flex min-h-[44px] items-center font-medium text-neutral-950 underline underline-offset-4 ${focusLight}`}>Send an enquiry</Link>
+                {" · "}Related:{" "}
+                <Link href="/services/conversion-websites" className={`inline-flex min-h-[44px] items-center font-medium text-neutral-950 underline underline-offset-4 ${focusLight}`}>web design</Link>
+                {" · "}
+                <Link href="/services/document-workflow-automation" className={`inline-flex min-h-[44px] items-center font-medium text-neutral-950 underline underline-offset-4 ${focusLight}`}>business automation</Link>
               </p>
               <p className="mt-1">
                 Built for:{" "}

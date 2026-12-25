@@ -12,10 +12,10 @@ const AboutHero = () => {
             >
                 <p className="mb-6 font-mono text-xs uppercase tracking-wider text-muted">About</p>
                 <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight">
-                    We are <span className="text-cobalt">ALTIQDESIGN</span>.
+                    About <span className="text-cobalt">Altiq Design</span>
                 </h1>
                 <p className="mt-6 text-lg md:text-xl max-w-3xl text-muted">
-                    A creative studio dedicated to building powerful, engaging, and future-proof digital experiences that elevate brands.
+                    A Brisbane studio in Albion. We design and build websites, custom software, business automation and AI receptionists for local businesses, and we run our own products too.
                 </p>
             </motion.div>
         </section>

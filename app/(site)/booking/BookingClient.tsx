@@ -6,6 +6,7 @@ import { ArrowLeft, CalendarDays, CalendarX, Check, Clock, Globe } from 'lucide-
 import DatePicker, { monthOf, type MonthView } from '@/components/DatePicker'
 import SlotList, { SlotSkeleton } from '@/components/SlotList'
 import BookingForm from '@/components/BookingForm'
+import { track } from '@/lib/analytics'
 import { BUSINESS_HOURS_LABEL, MAX_DAYS_AHEAD, SLOT_MINUTES, TIMEZONE, brisbaneToday, isBookableDay, isWithinWindow } from '@/lib/slots'
 
 const longDate = (d: string) =>
@@ -41,6 +42,14 @@ export default function BookingClient({ initialDate, initialTime }: { initialDat
     const [notice, setNotice] = useState('')
     const [confirmed, setConfirmed] = useState<{ date: string; time: string; email: string } | null>(null)
     const seq = useRef(0) // ignore out-of-order responses
+    const started = useRef(false)
+
+    // booking_start: the visitor picked a time (by click or deep link). Once per visit.
+    useEffect(() => {
+        if (!time || started.current) return
+        started.current = true
+        track('booking_start')
+    }, [time])
 
     const showDay = useCallback(async (date: string, keepTime?: string) => {
         const id = ++seq.current

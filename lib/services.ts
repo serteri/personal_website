@@ -23,6 +23,11 @@ export interface Service {
     summary: string; // 2 sentences, page intro and meta description
     whoFor: string[];
     included: string[];
+    seo: { title: string; description: string; h1: string };
+    benefits: string[];
+    local: { title: string; text: string };
+    related: string[]; // service slugs, or "ai-receptionist"
+    caseStudies: string[]; // slugs in lib/caseStudies.ts
     process: ProcessStep[];
     relatedProducts?: RelatedProduct[];
 }
@@ -69,6 +74,15 @@ export const services: Service[] = [
                 image: "/projects/providershield.png",
             },
         ],
+        seo: {
+            title: "Web Design Brisbane for Small Businesses",
+            description: "Small business web design and website redesign in Brisbane: fast, mobile-first sites with enquiry forms that reach your inbox. Book a free call.",
+            h1: "Small Business Web Design in Brisbane",
+        },
+        benefits: ["Visitors can see what you do and how to contact you, on any screen.", "Each enquiry reaches you by email as soon as it is sent.", "You get full access, so you are not locked to us."],
+        local: { title: "Website redesign in Brisbane", text: "Already have a site? Your domain and email stay where they are, we set up 301 redirects from old pages to new ones to protect your search visibility, and the new site is built and tested separately before the switch. We are based in Albion and work with small businesses across Brisbane." },
+        related: ["ai-receptionist", "mvp-saas-engineering"],
+        caseStudies: ["flightagent", "logivisa", "provider-shield"],
         process: [
             { title: "Discovery & Design", text: "Review the current site and lead flow. Agree the one action the site must drive, then design the key pages for your sign-off." },
             { title: "Build & Test", text: "Build the site, forms and enquiry routing together. Review it on a live preview and test every lead path on real phones." },
@@ -110,6 +124,15 @@ export const services: Service[] = [
                 image: "/projects/logivisa.png",
             },
         ],
+        seo: {
+            title: "Custom Software Development Brisbane",
+            description: "Custom software and web app development in Brisbane: accounts, billing, database and deployment, with the source code in your repository.",
+            h1: "Custom Software Development in Brisbane",
+        },
+        benefits: ["Replace a spreadsheet-and-email process with one system.", "Give customers a login instead of a chain of messages.", "Keep the source code and hosting accounts in your name."],
+        local: { title: "Built in Brisbane", text: "You deal directly with our Albion studio. We agree scope and timeline in writing, and you click through working builds during the project." },
+        related: ["document-workflow-automation", "ai-app-rescue", "conversion-websites"],
+        caseStudies: ["flightagent", "logivisa"],
         process: [
             { title: "Discovery & Design", text: "Define the smallest version that proves the idea. Agree scope, data model and timeline, and design the key screens." },
             { title: "Build & Test", text: "Working builds you can click through during the project, tested before launch." },
@@ -145,6 +168,15 @@ export const services: Service[] = [
                 image: "/projects/providershield.png",
             },
         ],
+        seo: {
+            title: "Business Automation Brisbane",
+            description: "Business automation in Brisbane: turn PDFs, emails and spreadsheets into checked, traceable workflows with a human review step. Book a free call.",
+            h1: "Business Automation for Brisbane Teams",
+        },
+        benefits: ["Less time re-typing information between systems.", "Uncertain items go to a person instead of being guessed.", "Every automated decision can be traced."],
+        local: { title: "Starting with your real process", text: "For Brisbane businesses, we start from sample documents and the way your team works now, then agree what to automate and what stays with a person." },
+        related: ["mvp-saas-engineering", "ai-receptionist"],
+        caseStudies: ["provider-shield"],
         process: [
             { title: "Discovery & Design", text: "Walk through the real workflow and sample documents. Decide what to automate and what stays human." },
             { title: "Build & Test", text: "Build the pipeline and internal tool, and test it against your real samples." },
@@ -172,6 +204,15 @@ export const services: Service[] = [
             "Move to a proper production deployment",
             "Handover notes explaining how the app is structured",
         ],
+        seo: {
+            title: "AI App Rescue: Fix Lovable, Bolt & Cursor Apps",
+            description: "Brisbane studio that fixes AI-built prototypes: security, database and architecture work so a Lovable, Bolt or Cursor app is ready for real users.",
+            h1: "AI-App Rescue & Hardening",
+        },
+        benefits: ["Know what is risky before real users find it.", "Keep the work you have already done where it is sound.", "Get a written map of how the app is put together."],
+        local: { title: "Brisbane-based review", text: "Our Albion studio reviews the code, database and deployment, ranks the problems by risk and fixes the worst first." },
+        related: ["mvp-saas-engineering"],
+        caseStudies: [],
         process: [
             { title: "Discovery & Design", text: "Review the code, database and deployment. Rank issues by risk." },
             { title: "Build & Test", text: "Fix the highest-risk issues first, test, then restructure what blocks growth." },

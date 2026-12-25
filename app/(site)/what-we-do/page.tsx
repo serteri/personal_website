@@ -1,35 +1,28 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getService } from '@/lib/services';
 
-export const metadata: Metadata = {
-    title: 'What We Do',
+export const metadata: Metadata = pageMetadata({
+    title: 'Web, Software & AI Services Brisbane',
     description:
-        'Altiq Design is a Brisbane studio building custom websites, tailored web apps and software, and a 24/7 AI voice receptionist for local service businesses.',
-    alternates: { canonical: '/what-we-do' },
-    openGraph: {
-        title: 'What We Do | Altiq Design',
-        description: 'Custom websites, web apps and software, and an AI voice receptionist, built in Brisbane.',
-        url: '/what-we-do',
-        siteName: 'Altiq Design',
-        locale: 'en_AU',
-        type: 'website',
-    },
-};
+        'Website design and redesign, AI receptionists, custom software, workflow automation and AI-app rescue for Brisbane businesses.',
+    path: '/what-we-do',
+});
 
 const web = getService('conversion-websites')!;
 const software = getService('mvp-saas-engineering')!;
 
 // Same three pillars, in the same order, as the homepage.
 const pillars: { title: string; text: string; href: string; cta: string; primary?: boolean }[] = [
-    { title: web.title, text: web.summary, href: `/services/${web.slug}`, cta: 'See website services', primary: true },
+    { title: 'Web Design & Customer Acquisition', text: web.summary, href: `/services/${web.slug}`, cta: 'See website services', primary: true },
     {
-        title: 'AI Voice & Receptionist',
+        title: 'AI Receptionist & Lead Automation',
         text: 'A 24/7 AI voice and chat receptionist for local service businesses. It answers the calls you can’t, captures the caller’s details and emails you an instant summary. 30-day Brisbane pilot from $99 AUD.',
         href: '/ai-receptionist',
         cta: 'Try the live demo',
     },
-    { title: software.title, text: software.summary, href: `/services/${software.slug}`, cta: 'See software services' },
+    { title: 'Custom Software & Business Automation', text: software.summary, href: `/services/${software.slug}`, cta: 'See software services' },
 ];
 
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600';
@@ -43,7 +36,7 @@ export default function WhatWeDoPage() {
                 <section className="border-b border-neutral-200 px-4 py-20 md:py-28">
                     <div className="mx-auto max-w-6xl">
                         <p className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">What we do</p>
-                        <h1 className="mt-6 max-w-4xl text-balance text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">What we build, and who it’s for.</h1>
+                        <h1 className="mt-6 max-w-4xl text-balance text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">Web design, software and AI services in Brisbane</h1>
                         <p className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 md:text-xl">
                             A small Brisbane studio. We design and build websites, software and AI receptionists for local businesses, and we run our own products too.
                         </p>

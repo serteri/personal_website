@@ -5,6 +5,7 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { localDateKey } from '@/lib/dateKey';
+import { track } from '@/lib/analytics';
 
 
 interface BookingFormProps {
@@ -69,6 +70,8 @@ export default function BookingForm({date, time, onSuccess, onConflict}: Booking
             }
 
             // Parent shows the confirmation screen
+            // 201 only: the honeypot path answers 200 without creating a booking
+            if (response.status === 201) track('booking_completed');
             reset();
             onSuccess(payload.email);
 

@@ -7,7 +7,6 @@ const SITE = 'https://www.altiqdesign.com';
 
 // Public pages only: no /book/manage/*, /admin, /dashboard, /embed or invite-token URLs.
 export default function sitemap(): MetadataRoute.Sitemap {
-    const lastModified = new Date();
     const pages: [string, number][] = [
         ['', 1],
         ['/ai-receptionist', 0.9],
@@ -18,9 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ['/privacy-policy', 0.3],
     ];
     return [
-        ...pages.map(([path, priority]) => ({ url: `${SITE}${path}`, lastModified, priority })),
-        ...tradeLandings.map((t) => ({ url: `${SITE}/${t.slug}`, lastModified, priority: 0.8 })),
-        ...services.map((s) => ({ url: `${SITE}/services/${s.slug}`, lastModified, priority: 0.8 })),
-        ...caseStudies.map((c) => ({ url: `${SITE}/case-studies/${c.slug}`, lastModified, priority: 0.7 })),
+        ...pages.map(([path, priority]) => ({ url: `${SITE}${path}`, priority })),
+        ...tradeLandings.map((t) => ({ url: `${SITE}/${t.slug}`, priority: 0.8 })),
+        ...services.map((s) => ({ url: `${SITE}/services/${s.slug}`, priority: 0.8 })),
+        ...caseStudies.map((c) => ({ url: `${SITE}/case-studies/${c.slug}`, priority: 0.7 })),
     ];
 }

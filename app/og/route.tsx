@@ -1,11 +1,9 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'ALTIQDESIGN — SaaS, AI Workflows & Conversion Websites';
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+export const dynamic = 'force-static';
 
-// Swiss-style social card: concrete grey, cobalt square, heavy wordmark.
-export default function OpengraphImage() {
+// Social card served at a stable URL (/og) so every page's metadata can point at it.
+export function GET() {
     return new ImageResponse(
         (
             <div
@@ -26,15 +24,13 @@ export default function OpengraphImage() {
                     <div style={{ fontSize: 72, fontWeight: 700, letterSpacing: -2 }}>ALTIQDESIGN</div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ fontSize: 28, color: '#475569', letterSpacing: 4, marginBottom: 20 }}>
-                        PRODUCT & AUTOMATION STUDIO
-                    </div>
+                    <div style={{ fontSize: 28, color: '#475569', letterSpacing: 4, marginBottom: 20 }}>BRISBANE</div>
                     <div style={{ fontSize: 60, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1.1 }}>
-                        SaaS, AI Workflows & Conversion Websites
+                        Web Design, Software & AI Solutions
                     </div>
                 </div>
             </div>
         ),
-        { ...size }
+        { width: 1200, height: 630 }
     );
 }

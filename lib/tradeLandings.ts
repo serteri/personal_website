@@ -31,7 +31,7 @@ export const tradeLandings: TradeLanding[] = [
         tradeSingular: 'plumber',
         title: '24/7 AI Receptionist for Brisbane Plumbers',
         description:
-            'Never miss a burst pipe or blocked drain call again. A 24/7 AI receptionist for Brisbane and South East Queensland plumbers: answers after hours, triages urgency, and sends you the suburb, issue and callback number.',
+            '24/7 AI receptionist for Brisbane plumbers: answers after hours, triages burst pipes and blocked drains, and sends you the suburb and callback number.',
         eyebrow: 'For Brisbane & South East Queensland plumbers',
         h1: 'Stop losing burst-pipe jobs while you’re under a house.',
         subhead:
@@ -112,7 +112,7 @@ export const tradeLandings: TradeLanding[] = [
         tradeSingular: 'electrician',
         title: 'AI Receptionist for Brisbane Electricians',
         description:
-            'After-hours electrical call answering for Brisbane and South East Queensland electricians. An AI receptionist that handles power outages, tripping switchboards and quote requests, then sends you the job details instantly.',
+            'After-hours call answering for Brisbane electricians. An AI receptionist that triages outages and switchboard faults and sends you the job details.',
         eyebrow: 'For Brisbane & South East Queensland electricians',
         h1: 'Don’t let a power outage call go to voicemail while you’re on a switchboard.',
         subhead:
@@ -193,7 +193,7 @@ export const tradeLandings: TradeLanding[] = [
         tradeSingular: 'air conditioning technician',
         title: 'AI Receptionist for Brisbane Air Conditioning Techs',
         description:
-            'Never miss an AC breakdown call in a Brisbane heatwave. A 24/7 AI receptionist for Brisbane and South East Queensland air conditioning and HVAC businesses: answers while you’re in a roof cavity, triages urgent calls, and captures suburb, system type and callback number.',
+            '24/7 AI receptionist for Brisbane air conditioning businesses: answers while you’re on the job, triages breakdowns and captures suburb and system type.',
         eyebrow: 'For Brisbane & South East Queensland air conditioning businesses',
         h1: 'Don’t miss the AC breakdown call while you’re in a roof cavity.',
         subhead:

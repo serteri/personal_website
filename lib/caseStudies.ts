@@ -28,7 +28,7 @@ export const caseStudies: (CaseStudy & { coverImage?: string })[] = [
     {
         slug: "provider-shield",
         coverImage: "/projects/providershield.png",
-        title: "Provider Shield",
+        title: "ProviderShield",
         summary: "NDIS document review that flags missing information and inconsistencies in participant files before they become bigger problems.",
         tags: ["Compliance SaaS", "Document Review"],
         liveUrl: "https://providershield.com.au",
@@ -51,7 +51,7 @@ export const caseStudies: (CaseStudy & { coverImage?: string })[] = [
         slug: "logivisa",
         coverImage: "/projects/logivisa.png",
         title: "LogiVisa",
-        summary: "Know where you stand before you apply: a visa and immigration readiness assessment, crafted to convert.",
+        summary: "Research tools and a structured assessment for Australian visa and occupation information.",
         tags: ["Assessment Tool", "Immigration", "Web App"],
         liveUrl: "https://logivisa.com",
         category: "Own Product",
@@ -74,8 +74,8 @@ export const caseStudies: (CaseStudy & { coverImage?: string })[] = [
     {
         slug: "flightagent",
         coverImage: "/projects/flightagent.png",
-        title: "FlightAgent.io",
-        summary: "Flight disruption protection for travellers: support in place for when flights go wrong, crafted to convert.",
+        title: "FlightAgent",
+        summary: "Monitors booked flights, alerts travellers to delays and cancellations, and checks possible EU261/UK261 eligibility.",
         tags: ["Travel", "Protection", "Web App"],
         liveUrl: "https://flightagent.io",
         category: "Own Product",
