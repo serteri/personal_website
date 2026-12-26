@@ -167,6 +167,41 @@ model CallSummaryAlert {
   createdAt    DateTime @default(now())
 }
 
+// Free website audit (lib/audit). Runs hold no personal data and are deleted after 30 days.
+model AuditRun {
+  id         String    @id
+  urlKey     String
+  activeKey  String?   @unique // the address while it is being audited, so it is audited once at a time
+  status     String    @default("running") // "running" | "complete" | "partial" | "failed"
+  report     Json?
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([urlKey, createdAt])
+}
+
+model AuditCounter {
+  key   String
+  day   String
+  count Int    @default(0)
+
+  @@id([key, day])
+}
+
+// Only created when a visitor asks to be contacted.
+model AuditLead {
+  id                String   @id @default(uuid())
+  runId             String
+  name              String
+  email             String
+  phone             String?
+  wantsReport       Boolean
+  wantsAdvice       Boolean
+  wantsConsultation Boolean
+  consentText       String
+  createdAt         DateTime @default(now())
+}
+
 // Passwordless client login. `token` stores the SHA-256 hash of the emailed token, never the raw value.
 model MagicLinkToken {
   id        String    @id @default(uuid())
