@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import AuditTool from '@/components/audit/AuditTool';
 import { auditEnabled } from '@/lib/audit/store';
+import { cleanKey } from '@/lib/audit/turnstile';
 import { pageMetadata } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -28,7 +29,7 @@ export default function WebsiteAuditPage() {
     return (
         <main className="bg-slate-50 pb-12">
             <AuditTool
-                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? ''}
+                siteKey={cleanKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)}
                 intro={
                     <>
                         <p className="text-sm font-semibold text-cyan-200">Altiq Design · Brisbane</p>

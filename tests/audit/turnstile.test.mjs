@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { SITEVERIFY, verifyTurnstile } from '../../lib/audit/turnstile.ts';
+
+const SECRET = 'custom-secret-value-123';
+const TOKEN = 'visitor-token-456';
+const IP = '203.0.113.9';
+
+async function run(env, fetcher, token = TOKEN, ip = IP) {
+    const logs = [];
+    const ok = await verifyTurnstile(token, ip, env, fetcher, (m, d) => logs.push(`${m} ${JSON.stringify(d)}`));
+    const all = logs.join('\n');
+    for (const private_ of [SECRET, token, IP]) assert.ok(!all.includes(private_), 'log leaks a private value');
+    return { ok, log: all };
+}
+
+test('sends a form-encoded POST with secret, response and a real IP only', async () => {
+    let sent;
+    const fetcher = async (url, init) => ((sent = { url, init }), Response.json({ success: true }));
+    assert.equal((await run({ TURNSTILE_SECRET_KEY: ` "${SECRET}"\n` }, fetcher)).ok, true);
+    assert.equal(sent.url, SITEVERIFY);
+    assert.equal(sent.init.method, 'POST');
+    assert.ok(sent.init.body instanceof URLSearchParams);
+    assert.deepEqual(Object.fromEntries(sent.init.body), { secret: SECRET, response: TOKEN, remoteip: IP });
+    await run({ TURNSTILE_SECRET_KEY: SECRET }, fetcher, TOKEN, 'unknown');
+    assert.equal(sent.init.body.has('remoteip'), false);
+});
+
+test('each failure says why', async () => {
+    const env = { TURNSTILE_SECRET_KEY: SECRET, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'claude/website-audit-engine' };
+    const named = (name) => async () => { throw Object.assign(new Error(`${SECRET} ${TOKEN}`), { name }); };
+    const cases = [
+        [{}, null, /missing_secret.*"secretKey":"missing"/],
+        [env, named('TimeoutError'), /"reason":"timeout"/],
+        [env, named('TypeError'), /"reason":"network"/],
+        [env, async () => new Response('<html>', { status: 502 }), /http_status.*502/],
+        [env, async () => new Response('ok'), /bad_response/],
+        [env, async () => Response.json({ success: false, 'error-codes': ['invalid-input-secret', `${TOKEN}!`] }), /rejected.*invalid-input-secret.*"branch":"claude\/website-audit-engine"/],
+    ];
+    for (const [e, fetcher, expected] of cases) {
+        const r = await run(e, fetcher);
+        assert.equal(r.ok, false);
+        assert.match(r.log, expected);
+    }
+});
+
+test('names Cloudflare test keys, which shows a test widget paired with a different secret', async () => {
+    const env = { TURNSTILE_SECRET_KEY: SECRET, NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA' };
+    const { log } = await run(env, async () => Response.json({ success: false }), 'XXXX.DUMMY.TOKEN.XXXX');
+    assert.match(log, /"siteKey":"official-test-always-passes"/);
+    assert.match(log, /"secretKey":"other".*"tokenFromTestSiteKey":true/);
+});

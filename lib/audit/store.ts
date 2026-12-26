@@ -6,6 +6,7 @@ import { haiku, summarise } from './ai.ts';
 import { runAudit } from './engine.ts';
 import { pageSpeed } from './pagespeed.ts';
 import type { AuditStore, Deps, Lead } from './service.ts';
+import { verifyTurnstile } from './turnstile.ts';
 import type { AuditReport } from './types.ts';
 
 export const auditEnabled = () => process.env.WEBSITE_AUDIT_ENABLED?.trim() === 'true';
@@ -68,21 +69,6 @@ export const store: AuditStore = {
     },
 };
 
-async function verifyBot(token: string, ip: string): Promise<boolean> {
-    const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-    if (!secret) return false; // no bot protection configured means no public submissions
-    try {
-        const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-            method: 'POST',
-            body: new URLSearchParams({ secret, response: token, remoteip: ip }),
-            signal: AbortSignal.timeout(8000),
-        });
-        return ((await res.json()) as { success?: boolean }).success === true;
-    } catch {
-        return false;
-    }
-}
-
 export function deps(): Deps {
     const salt = process.env.AUDIT_IP_SALT?.trim() || process.env.AUTH_SECRET || 'altiq-audit';
     return {
@@ -92,7 +78,7 @@ export function deps(): Deps {
             globalDaily: positive(process.env.AUDIT_DAILY_LIMIT, 200),
             cacheHours: positive(process.env.AUDIT_CACHE_HOURS, 24),
         },
-        verifyBot,
+        verifyBot: (token, ip) => verifyTurnstile(token, ip, process.env),
         hashIp: (ip) => createHash('sha256').update(`${salt}:${ip}`).digest('hex').slice(0, 32),
         async run(target) {
             const report = await runAudit(target, { pageSpeed: pageSpeed(process.env.PAGESPEED_API_KEY?.trim()) });
