@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 
 export const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-export type BotFailure = 'missing_secret' | 'timeout' | 'network' | 'http_status' | 'bad_response' | 'rejected';
+export type BotFailure = 'missing_secret' | 'missing_token' | 'timeout' | 'network' | 'http_status' | 'bad_response' | 'rejected';
 
 // Cloudflare publishes these test values, so naming which one is configured reveals nothing.
 const TEST_SECRETS: Record<string, string> = {
@@ -46,6 +46,7 @@ export async function verifyTurnstile(
         return false;
     };
     if (!secret) return fail('missing_secret'); // no bot protection configured means no public submissions
+    if (!token) return fail('missing_token');
 
     const body = new URLSearchParams({ secret, response: token });
     if (isIP(ip)) body.set('remoteip', ip);

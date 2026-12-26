@@ -64,7 +64,7 @@ export async function startAudit(input: { url: unknown; token: unknown; ip: stri
         return reply(400, { error: error instanceof InvalidTarget ? error.message : 'That address cannot be audited.' });
     }
     const token = typeof input.token === 'string' ? input.token.slice(0, 4096) : '';
-    if (!token || !(await deps.verifyBot(token, input.ip))) return reply(403, { error: 'The automated-traffic check failed. Reload the page and try again.' });
+    if (!(await deps.verifyBot(token, input.ip))) return reply(403, { error: 'The automated-traffic check failed. Reload the page and try again.' });
 
     const now = deps.now();
     const urlKey = target.href;

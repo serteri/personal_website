@@ -10,7 +10,7 @@ async function run(env, fetcher, token = TOKEN, ip = IP) {
     const logs = [];
     const ok = await verifyTurnstile(token, ip, env, fetcher, (m, d) => logs.push(`${m} ${JSON.stringify(d)}`));
     const all = logs.join('\n');
-    for (const private_ of [SECRET, token, IP]) assert.ok(!all.includes(private_), 'log leaks a private value');
+    for (const private_ of [SECRET, token, IP].filter(Boolean)) assert.ok(!all.includes(private_), 'log leaks a private value');
     return { ok, log: all };
 }
 
@@ -42,6 +42,12 @@ test('each failure says why', async () => {
         assert.equal(r.ok, false);
         assert.match(r.log, expected);
     }
+});
+
+test('an empty token is refused and logged without calling Cloudflare', async () => {
+    const r = await run({ TURNSTILE_SECRET_KEY: SECRET }, null, '');
+    assert.equal(r.ok, false);
+    assert.match(r.log, /missing_token/);
 });
 
 test('names Cloudflare test keys, which shows a test widget paired with a different secret', async () => {
