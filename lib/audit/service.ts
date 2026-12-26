@@ -137,6 +137,7 @@ export async function submitLead(
     const lead: Lead = { runId: run.id, name, email, phone: phone || null, ...wants, consentText: CONSENT_TEXT };
     await deps.store.addLead(lead);
     // The request is saved, so a mail failure must not be reported to the visitor as a lost request.
-    await deps.notify(lead, run.report.url).catch(() => console.error('Audit lead alert failed:', { runId: run.id }));
+    // The reason is a short code such as http_403 or resend_key_missing, never the lead's details.
+    await deps.notify(lead, run.report.url).catch((error) => console.error('Audit lead alert failed:', { runId: run.id, reason: error instanceof Error ? error.message : 'unknown' }));
     return reply(200, { ok: true });
 }

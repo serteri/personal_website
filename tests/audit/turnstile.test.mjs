@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SITEVERIFY, verifyTurnstile } from '../../lib/audit/turnstile.ts';
+import { SITEVERIFY, usableSiteKey, verifyTurnstile } from '../../lib/audit/turnstile.ts';
 
 const SECRET = 'custom-secret-value-123';
 const TOKEN = 'visitor-token-456';
@@ -55,4 +55,17 @@ test('names Cloudflare test keys, which shows a test widget paired with a differ
     const { log } = await run(env, async () => Response.json({ success: false }), 'XXXX.DUMMY.TOKEN.XXXX');
     assert.match(log, /"siteKey":"official-test-always-passes"/);
     assert.match(log, /"secretKey":"other".*"tokenFromTestSiteKey":true/);
+});
+
+test('Cloudflare test keys never work in production', async () => {
+    const site = '1x00000000000000000000AA';
+    const secret = '1x0000000000000000000000000000000AA';
+    for (const env of [{ TURNSTILE_SECRET_KEY: secret }, { TURNSTILE_SECRET_KEY: SECRET, NEXT_PUBLIC_TURNSTILE_SITE_KEY: site }]) {
+        const r = await run({ ...env, VERCEL_ENV: 'production' }, async () => Response.json({ success: true }));
+        assert.equal(r.ok, false);
+        assert.match(r.log, /test_key_in_production/);
+    }
+    assert.equal(usableSiteKey({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: site, VERCEL_ENV: 'production' }), '');
+    assert.equal(usableSiteKey({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: site, VERCEL_ENV: 'preview' }), site);
+    assert.equal((await run({ TURNSTILE_SECRET_KEY: secret, VERCEL_ENV: 'preview' }, async () => Response.json({ success: true }))).ok, true);
 });

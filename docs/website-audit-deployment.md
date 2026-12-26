@@ -176,21 +176,24 @@ Vercel charges are offset by the Pro plan's included usage credit. Check your Ne
 
 ## 8. Deployment and rollback
 
-**Deploy**, checking each step before the next:
+The homepage redesign is already live. Each step needs approval and is checked before the next.
 
-1. Merge the homepage pull request. **Done and verified on production.**
-2. Run section 2 on production Neon, then section 3.
-3. Merge the audit pull request with the flag still unset. `/website-audit` must return 404 and existing flows must work.
-4. Add the variables in section 1 except the flag.
-5. Set `WEBSITE_AUDIT_ENABLED=true` and redeploy.
-6. Run one audit of your own site, one contact request, and check the function logs.
+**Deploy**
+
+1. Production Neon branch, SQL Editor: run section 2 inside `BEGIN; ... COMMIT;`, then section 3. First confirm none of the three tables exists.
+2. Vercel `personal-website-dv6z`, **Production** scope: add `PAGESPEED_API_KEY` (a new key), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`
+   (the real widget), `AUDIT_IP_SALT` (a new value). Check `ADMIN_NOTIFY_EMAIL`, `RESEND_API_KEY` and `AUTH_EMAIL_FROM` exist. Do not add `AUDIT_AI_ENABLED` or the flag.
+3. Merge the audit pull request. `/website-audit` must return 404; check booking, sign-in, contact and the AI demo.
+4. Add `WEBSITE_AUDIT_ENABLED=true` (Production) and redeploy.
+5. Run one audit of your own site and one contact request. Confirm the scores, the email, the `AuditLead` row and the function log.
+
+The code refuses Cloudflare's test keys when `VERCEL_ENV` is `production`.
 
 **Roll back**
 
-- Fastest: Vercel → Deployments → Instant Rollback to the deployment before step 5.
+- Fastest: Instant Rollback to the deployment from step 3, then undo the rollback later (Vercel stops publishing new pushes until you do).
 - Or: remove `WEBSITE_AUDIT_ENABLED` and redeploy. Page, API, links and sitemap entry disappear and the hero returns to the call panel.
 - Leave the tables in place. To remove them, export `AuditLead` first, then `DROP TABLE "AuditRun", "AuditCounter", "AuditLead";`.
-- Homepage only: revert its merge commit, or Instant Rollback.
 
 ## Vercel limits (verified) and settings to check
 

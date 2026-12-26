@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 
 export const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-export type BotFailure = 'missing_secret' | 'missing_token' | 'timeout' | 'network' | 'http_status' | 'bad_response' | 'rejected';
+export type BotFailure = 'missing_secret' | 'test_key_in_production' | 'missing_token' | 'timeout' | 'network' | 'http_status' | 'bad_response' | 'rejected';
 
 // Cloudflare publishes these test values, so naming which one is configured reveals nothing.
 const TEST_SECRETS: Record<string, string> = {
@@ -21,6 +21,12 @@ const TEST_SITE_KEYS: Record<string, string> = {
 
 /** A pasted value can arrive with spaces, a line break or quotes around it. Keys contain none of these. */
 export const cleanKey = (value: string | undefined) => (value ?? '').trim().replace(/^["']+|["']+$/g, '').trim();
+
+/** The key the page may use. Cloudflare's test keys accept everyone, so production never uses them. */
+export function usableSiteKey(env: Record<string, string | undefined>): string {
+    const key = cleanKey(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+    return env.VERCEL_ENV === 'production' && key in TEST_SITE_KEYS ? '' : key;
+}
 
 const kind = (value: string, known: Record<string, string>) => (value ? (known[value] ?? 'other') : 'missing');
 
@@ -46,6 +52,7 @@ export async function verifyTurnstile(
         return false;
     };
     if (!secret) return fail('missing_secret'); // no bot protection configured means no public submissions
+    if (env.VERCEL_ENV === 'production' && (secret in TEST_SECRETS || cleanKey(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) in TEST_SITE_KEYS)) return fail('test_key_in_production');
     if (!token) return fail('missing_token');
 
     const body = new URLSearchParams({ secret, response: token });
