@@ -114,8 +114,8 @@ The free plan allows 20 widgets and 10 hostnames per widget.
 Only Preview settings for the branch `claude/website-audit-engine` change. Production variables, the production database and the flag stay as they are.
 
 ### A. Neon: a separate database
-1. https://console.neon.tech → your project → **Branches** → **New branch**. Name `audit-test`. If offered, choose **schema only**, so no customer data is copied.
-   If you can only copy data, treat the branch as private and delete it after testing.
+1. https://console.neon.tech → your project → **Branches** → **New branch**. Name `audit-test`, parent your production branch, and choose **Schema only** (a Neon beta),
+   so no customer data is copied. If it is not offered, stop and ask before copying data.
 2. Select `audit-test` → **SQL Editor**. Confirm the branch selector says `audit-test`, then run section 2, then section 3.
 3. **Connect** → pick `audit-test` → copy the connection string. Its host must differ from your production host.
 
@@ -126,6 +126,7 @@ Follow section 4. Make a key just for testing, so you can delete it without touc
 No widget is needed yet. Cloudflare's test keys (below) work on any address.
 
 ### D. Vercel: variables for this branch only
+0. In **Settings → Environment Variables**, look at `DATABASE_URL`. If it is ticked for Preview, previews currently use production data, so the override below must be saved first.
 1. https://vercel.com → project `personal-website-dv6z` → **Settings** → **Environment Variables**.
 2. For each row: choose environment **Preview** only, then select the git branch `claude/website-audit-engine`.
 
@@ -155,21 +156,7 @@ The preview still has any other Preview-wide keys (email, payments, voice). Test
 ### F. Clean up
 Delete the branch-scoped variables, the Neon branch, the test PageSpeed key and the preview hostname in Turnstile.
 
-## Function region
-
-Put the functions next to the database, because one audit makes many database calls. Find the Neon region under the project's settings, or in the host name
-(`...<region>.aws.neon.tech`). Share only the region, never the connection string.
-
-| Neon region | Vercel region |
-| --- | --- |
-| `ap-southeast-2` (Sydney) | `syd1` |
-| `ap-southeast-1` (Singapore) | `sin1` |
-| `us-east-1` (N. Virginia) | keep `iad1` |
-| `us-east-2` (Ohio) | `cle1` |
-| `us-west-2` (Oregon) | `pdx1` |
-| `eu-central-1` (Frankfurt) | `fra1` |
-
-The region applies to the whole project, including the Retell voice webhooks, so change it only with approval and retest a demo call afterwards.
+See [vercel-region-syd1.md](vercel-region-syd1.md) for the function region change. It is separate from the audit launch.
 
 ## 7. Operating cost estimate
 
@@ -177,8 +164,8 @@ Rates read from vercel.com, neon.com and developers.cloudflare.com on 25 Decembe
 
 | Item | Rate | 10 audits a day | Worst case, 200 a day |
 | --- | --- | --- | --- |
-| Vercel memory (2 GB assumed; 30 s typical, 100 s worst) | $0.0106/GB-hr (iad1) | < $0.10/month | about $3.50/month |
-| Vercel active CPU (about 2 s an audit) | $0.128/hr (iad1) | < $0.05 | about $0.45 |
+| Vercel memory (2 GB assumed; 30 s typical, 100 s worst) | $0.0106/GB-hr (iad1; $0.0149 syd1) | < $0.10/month | about $3.50/month |
+| Vercel active CPU (about 2 s an audit) | $0.128/hr (iad1; $0.18 syd1) | < $0.05 | about $0.45 |
 | Vercel invocations (about 35 an audit) | $0.60/million | < $0.01 | about $0.15 |
 | PageSpeed API, Turnstile | free | $0 | $0 |
 | Neon compute (0.25 CU) | Free: 100 CU-hours; Launch: $0.106/CU-hour | about 8 CU-hours | up to about 180 CU-hours: over Free, about $19 on Launch |
@@ -208,5 +195,5 @@ Vercel charges are offset by the Pro plan's included usage credit. Check your Ne
 ## Vercel limits (verified) and settings to check
 
 With fluid compute, Pro has a 300 s default and 800 s maximum duration and up to 4 GB memory, so this route's 120 s fits.
-Production functions currently run in `iad1` (US East), seen in the `x-vercel-id` response header.
-**Not verified** (dashboard only): that fluid compute is on, the memory size, and the Neon database region. Keep the function region near the database.
+Production functions currently run in `iad1` (US East), seen in the `x-vercel-id` response header. The Neon database is in `ap-southeast-2` (Sydney).
+**Not verified** (dashboard only): that fluid compute is on, and the memory size.
