@@ -8,7 +8,13 @@ export type AnalyticsEvent =
     | 'booking_completed'
     | 'phone_click'
     | 'contact_form_submit'
-    | 'ai_demo_start';
+    | 'ai_demo_start'
+    // Website audit. No parameters may carry the audited address, contact details or report contents.
+    | 'website_audit_started'
+    | 'website_audit_completed'
+    | 'website_audit_failed'
+    | 'audit_report_requested'
+    | 'audit_consultation_clicked';
 
 // Pages whose URL is private (per-booking tokens) or that are staff/client areas: no analytics at all.
 const PRIVATE_PREFIXES = ['/book/manage', '/admin', '/dashboard', '/embed'];

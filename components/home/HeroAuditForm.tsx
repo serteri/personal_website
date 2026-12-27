@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Accessibility, ArrowRight, Gauge, Globe, HeartPulse, Search } from 'lucide-react';
 import { AUDIT_URL_KEY } from '@/lib/auditClient';
+import { urlError } from '@/lib/auditValidation';
+import FieldError from '@/components/audit/FieldError';
 import HeroPanel from './HeroPanel';
 import { focusOnLight } from './ui';
 
@@ -20,13 +22,19 @@ const CHECKS = [
 export default function HeroAuditForm() {
     const router = useRouter();
     const [url, setUrl] = useState('');
+    const [error, setError] = useState('');
+    const field = useRef<HTMLInputElement>(null);
 
     return (
         <HeroPanel>
             <form
                 action="/website-audit"
+                noValidate
                 onSubmit={(e) => {
                     e.preventDefault();
+                    const problem = urlError(url);
+                    setError(problem);
+                    if (problem) return field.current?.focus();
                     try {
                         sessionStorage.setItem(AUDIT_URL_KEY, url.trim());
                     } catch {
@@ -57,14 +65,21 @@ export default function HeroAuditForm() {
                         autoComplete="url"
                         autoCapitalize="none"
                         spellCheck={false}
-                        required
+                        ref={field}
+                        aria-required="true"
+                        aria-invalid={Boolean(error)}
+                        aria-describedby="hero-audit-url-error"
                         maxLength={300}
                         placeholder="yourbusiness.com.au"
                         value={url}
-                        onChange={(e) => setUrl(e.target.value)}
-                        className={`min-h-[56px] w-full rounded-xl border-2 border-slate-300 bg-slate-50 pl-12 pr-4 text-base text-ink placeholder:text-slate-500 focus:border-blue-600 focus:bg-white ${focusOnLight}`}
+                        onChange={(e) => {
+                            setUrl(e.target.value);
+                            setError('');
+                        }}
+                        className={`min-h-[56px] w-full rounded-xl border-2 border-slate-300 bg-slate-50 pl-12 pr-4 text-base text-ink placeholder:text-slate-500 focus:border-blue-600 focus:bg-white aria-[invalid=true]:border-red-600 aria-[invalid=true]:bg-red-50 ${focusOnLight}`}
                     />
                 </div>
+                <FieldError id="hero-audit-url-error" message={error} />
                 <button type="submit" className={`mt-3 inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-base font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-700 sm:text-lg ${focusOnLight}`}>
                     Get My Free Website Audit <ArrowRight aria-hidden="true" className="h-5 w-5" />
                 </button>

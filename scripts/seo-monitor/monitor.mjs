@@ -81,7 +81,7 @@ async function fetchChain(url, { timeoutMs }) {
 }
 
 // Only the rules for "*"; "*" wildcards and "$" anchors are honoured.
-export function disallowRules(robotsTxt) {
+export function disallowRules(robotsTxt, agent = '*') {
     const rules = [];
     let applies = false;
     let inAgents = false;
@@ -90,7 +90,8 @@ export function disallowRules(robotsTxt) {
         const value = rest.join(':').trim();
         const k = key.trim().toLowerCase();
         if (k === 'user-agent') {
-            applies = inAgents ? applies || value === '*' : value === '*';
+            const match = value.toLowerCase() === agent.toLowerCase();
+            applies = inAgents ? applies || match : match;
             inAgents = true;
         } else if (k) {
             inAgents = false;
