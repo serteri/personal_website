@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { track } from '@/lib/analytics';
-import { CATEGORIES, categoryStatus, countBy, headline, priorities, type CategoryStatus } from '@/lib/audit/summary';
+import { CATEGORIES, categoryStatus, countBy, countSuggestions, headline, priorities, type CategoryStatus } from '@/lib/audit/summary';
 import { CATEGORY_LABELS, type AuditReport, type Finding, type NotChecked, type Severity } from '@/lib/audit/types';
 import { CATEGORY_ICONS } from './categoryIcons';
 import LeadForm from './LeadForm';
@@ -15,10 +15,14 @@ const SEVERITY: Record<Severity, { label: string; badge: string; edge: string }>
 
 const STATUS: Record<CategoryStatus['state'], { tone: string; text: (n: number) => string }> = {
     issues: { tone: 'text-amber-900', text: (n) => `${n} to review` },
+    suggestions: { tone: 'text-slate-700', text: (n) => `${n} ${n === 1 ? 'suggestion' : 'suggestions'}` },
     clear: { tone: 'text-green-800', text: () => 'No issues found' },
     partly: { tone: 'text-slate-600', text: () => 'Partly checked' },
     not_checked: { tone: 'text-slate-600', text: () => 'Not checked' },
 };
+
+const SUGGESTION = { label: 'Suggestion', badge: 'bg-blue-100 text-blue-900', edge: 'border-l-blue-500' };
+const style = (f: Finding) => (f.kind === 'recommendation' ? SUGGESTION : SEVERITY[f.severity]);
 
 const card = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7';
 const h2 = 'text-xl font-bold tracking-tight text-navy sm:text-2xl';
@@ -43,12 +47,12 @@ function ConsultationCta() {
 }
 
 function FindingRow({ f, open }: { f: Finding; open: boolean }) {
-    const blocks = [['What we found', f.evidence], ['Business impact', f.why], ['Recommended fix', f.fix]];
+    const blocks = [['What we found', f.evidence], ['Why it may matter', f.why], ['Recommended action', f.fix]];
     return (
-        <details open={open} className={`group rounded-xl border border-l-4 border-slate-200 bg-white ${SEVERITY[f.severity].edge}`}>
+        <details open={open} className={`group rounded-xl border border-l-4 border-slate-200 bg-white ${style(f).edge}`}>
             <summary className={`flex min-h-[56px] cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden ${focus}`}>
                 <span className="flex-1">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${SEVERITY[f.severity].badge}`}>{SEVERITY[f.severity].label}</span>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${style(f).badge}`}>{style(f).label}</span>
                     <span className="mt-1 block font-semibold text-navy">{f.title}</span>
                 </span>
                 <ChevronDown aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
@@ -62,7 +66,7 @@ function FindingRow({ f, open }: { f: Finding; open: boolean }) {
                         </div>
                     ))}
                 </dl>
-                <p className="mt-3 text-xs text-slate-600">{f.kind === 'confirmed' ? 'Observed on your site.' : 'Our recommendation, based on what we saw.'}</p>
+                <p className="mt-3 text-xs text-slate-600">{f.kind === 'confirmed' ? 'Confirmed: observed by this check.' : 'Recommendation: advice based on what we saw, not a confirmed fault.'}</p>
             </div>
         </details>
     );
@@ -94,7 +98,11 @@ export default function AuditResults({ id, report, onRetry }: { id: string; repo
                 <h2 className="text-sm font-semibold text-blue-700">Your results</h2>
                 <p className="mt-1 text-2xl font-bold tracking-tight text-navy sm:text-3xl">{headline(report)}</p>
                 <p className="mt-2 break-all text-sm text-slate-600">
-                    {report.url} · checked {new Date(report.auditedAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}
+                    {report.url} · checked {new Date(report.auditedAt).toLocaleString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}
+                </p>
+                <p className="mt-1 text-xs text-slate-600">
+                    An automated check of this one page, some of its internal links and files, and one simulated mobile test. A complete result is reused for up to 24 hours, so check the time above. It is not a security
+                    test, an accessibility compliance review or a measure of search ranking.
                 </p>
                 <ul className="mt-4 flex flex-wrap gap-2">
                     {(['high', 'medium', 'low'] as const).map((s) => (
@@ -102,6 +110,9 @@ export default function AuditResults({ id, report, onRetry }: { id: string; repo
                             {countBy(report, s)} {SEVERITY[s].label.toLowerCase()}
                         </li>
                     ))}
+                    <li className={`rounded-full px-3 py-1 text-sm font-semibold ${SUGGESTION.badge}`}>
+                        {countSuggestions(report)} {countSuggestions(report) === 1 ? 'suggestion' : 'suggestions'}
+                    </li>
                 </ul>
                 {unreachable ? (
                     <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
@@ -210,7 +221,7 @@ export default function AuditResults({ id, report, onRetry }: { id: string; repo
 
             {report.notChecked.length > 0 && (
                 <section className="rounded-2xl border border-dashed border-slate-300 bg-slate-100 p-5 sm:p-7">
-                    <h2 className={h2}>What we could not check</h2>
+                    <h2 className={h2}>Inconclusive or not checked</h2>
                     <p className="mt-1 text-sm text-slate-600">These are unknown, not passed.</p>
                     <ul className="mt-4 space-y-3 text-sm text-slate-700">
                         {byReason(report.notChecked).map(([reason, checks]) => (

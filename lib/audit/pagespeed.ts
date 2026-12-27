@@ -48,7 +48,7 @@ const METRICS = [
 
 // [audit id, medium above, high above, why, fix]
 const THRESHOLDS = [
-    ['largest-contentful-paint', 2500, 4000, 'Visitors wait to see the main content, and many leave before it appears.', 'Compress and correctly size the main image, load it first and reduce what blocks rendering.'],
+    ['largest-contentful-paint', 2500, 4000, 'Visitors wait longer to see the main content, which is frustrating on a phone.', 'Compress and correctly size the main image, load it first and reduce what blocks rendering.'],
     ['cumulative-layout-shift', 0.1, 0.25, 'Content that jumps while loading causes mis-taps.', 'Give images and embeds fixed dimensions and avoid inserting content above what is already shown.'],
     ['total-blocking-time', 200, 600, 'The page looks ready but does not respond to taps.', 'Remove unused scripts and delay third-party tags.'],
 ] as const;
@@ -77,6 +77,19 @@ export function readLighthouse(lhr: Lighthouse): Pick<AuditReport, 'scores' | 'm
             id, category: 'performance', severity: a.numericValue > high ? 'high' : 'medium', kind: 'confirmed',
             title: `${METRICS.find((m) => m[0] === id)![1]} is above the recommended limit`,
             evidence: `Measured ${a.displayValue ?? a.numericValue} in a simulated mobile test (lab data).`, why, fix,
+        });
+    }
+    // Missing data is unknown, never a pass.
+    const performance = scores.find((s) => s.id === 'performance');
+    const missing = THRESHOLDS.filter(([id]) => typeof audits[id]?.numericValue !== 'number').map(([id]) => METRICS.find((m) => m[0] === id)![1]);
+    if (!performance) notChecked.push({ category: 'performance', check: 'Overall performance score', reason: 'PageSpeed did not return it.' });
+    if (missing.length) notChecked.push({ category: 'performance', check: missing.join(', '), reason: 'PageSpeed did not return these measurements.' });
+    if (!scores.some((s) => s.id === 'accessibility')) notChecked.push({ category: 'accessibility', check: 'Lighthouse accessibility tests, including contrast', reason: 'PageSpeed did not return them.' });
+    if (performance && performance.score < 50 && !findings.some((f) => f.category === 'performance')) {
+        findings.push({
+            id: 'performance-score', category: 'performance', severity: 'medium', kind: 'confirmed', title: 'The mobile performance score is low',
+            evidence: `Lighthouse scored this page ${performance.score} out of 100 in one simulated mobile test (lab data).`,
+            why: 'The page is likely to feel slow on a mid-range phone.', fix: 'Run the test again, then work through the slowest measurements first.',
         });
     }
     for (const [pattern, id, title, why, fix] of OPPORTUNITIES) {

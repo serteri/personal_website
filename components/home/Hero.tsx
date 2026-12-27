@@ -34,38 +34,41 @@ function CallPanel() {
 
 export default function Hero({ auditEnabled }: { auditEnabled: boolean }) {
     return (
-        <section className="relative overflow-hidden bg-navy px-4 py-8 text-white sm:px-6 md:py-12">
+        <section className="relative overflow-hidden bg-navy px-4 py-5 text-white sm:px-6 sm:py-8 md:py-12">
             {/* Decoration only */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_20%,rgba(37,99,235,0.45),transparent_70%),radial-gradient(40%_60%_at_0%_100%,rgba(34,211,238,0.14),transparent_70%)]"
             />
-            <div className={`${wrap} relative grid items-center gap-8 lg:grid-cols-2 lg:gap-14`}>
-                <div>
+            {/* Source order is the phone order: the form comes before the buttons. Wide screens place them in two columns. */}
+            <div className={`${wrap} relative grid items-center gap-5 md:gap-8 lg:grid-cols-2 lg:gap-x-14 lg:gap-y-6`}>
+                <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
                     <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs font-semibold text-blue-100 sm:text-sm">
                         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-cyan-300" />
                         Altiq Design · Albion, Brisbane
                     </p>
-                    <h1 className="mt-4 text-balance text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.25rem]">
+                    <h1 className="mt-3 text-balance text-[1.75rem] font-bold leading-[1.1] tracking-tight sm:mt-4 sm:text-5xl lg:text-[3.25rem]">
                         Web Design, Software &amp;{' '}
                         <span className="bg-gradient-to-r from-blue-300 to-cyan-200 bg-clip-text text-transparent">AI Solutions</span> for Brisbane Businesses
                     </h1>
-                    <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg">
+                    <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-300 sm:mt-4 sm:text-lg">
                         Win more enquiries, answer the calls you miss with AI and spend less time on admin.
                     </p>
-                    <div className="mt-6 flex flex-col gap-1 sm:flex-row sm:gap-3">
-                        <Link href="/booking" className={`${primaryButton} ${focusOnDark}`}>
-                            Book a Free 20-Minute Call
-                        </Link>
-                        <a
-                            href="#work"
-                            className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-6 text-base font-semibold text-white underline underline-offset-4 hover:bg-white/10 sm:min-h-[48px] sm:border sm:border-white/30 sm:no-underline ${focusOnDark}`}
-                        >
-                            See Our Work
-                        </a>
-                    </div>
                 </div>
-                {auditEnabled ? <HeroAuditForm /> : <CallPanel />}
+                <div className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${auditEnabled ? '' : 'order-last lg:order-none'}`}>
+                    {auditEnabled ? <HeroAuditForm /> : <CallPanel />}
+                </div>
+                <div className="flex flex-col gap-1 sm:flex-row sm:gap-3 lg:col-start-1 lg:row-start-2 lg:self-start">
+                    <Link href="/booking" className={`${primaryButton} ${focusOnDark}`}>
+                        Book a Free 20-Minute Call
+                    </Link>
+                    <a
+                        href="#work"
+                        className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-6 text-base font-semibold text-white underline underline-offset-4 hover:bg-white/10 sm:min-h-[48px] sm:border sm:border-white/30 sm:no-underline ${focusOnDark}`}
+                    >
+                        See Our Work
+                    </a>
+                </div>
             </div>
         </section>
     );
