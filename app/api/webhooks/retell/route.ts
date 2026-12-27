@@ -25,7 +25,7 @@ const payloadSchema = z.object({
         call_analysis: z
             .object({
                 call_summary: z.string().nullish(),
-                custom_analysis_data: z.record(z.unknown()).nullish(),
+                custom_analysis_data: z.record(z.string(), z.unknown()).nullish(),
             })
             .passthrough()
             .nullish(),

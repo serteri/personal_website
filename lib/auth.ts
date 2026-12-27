@@ -5,6 +5,11 @@ import GitHubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcrypt";
 import prisma from "@/lib/prisma";
+import { createRateLimiter } from "@/lib/rateLimit";
+
+// Per account and per server instance: slows password guessing without a new service.
+const tooManyAttempts = createRateLimiter(10, 15 * 60 * 1000);
+const INVALID = "Invalid email or password.";
 
 export const authOptions: AuthOptions = {
     // PrismaAdapter'ı singleton client'ımızla kullanıyoruz
@@ -28,7 +33,10 @@ export const authOptions: AuthOptions = {
             },
             async authorize(credentials) {
                 if (!credentials?.email || !credentials?.password) {
-                    throw new Error("Missing credentials.");
+                    throw new Error(INVALID);
+                }
+                if (tooManyAttempts(credentials.email.trim().toLowerCase())) {
+                    throw new Error("Too many attempts. Please try again later.");
                 }
 
                 const user = await prisma.user.findUnique({
@@ -36,7 +44,7 @@ export const authOptions: AuthOptions = {
                 });
 
                 if (!user || !user.hashedPassword) {
-                    throw new Error("No user found with this email.");
+                    throw new Error(INVALID); // same message for every failure: no account discovery
                 }
 
                 const isPasswordCorrect = await bcrypt.compare(
@@ -45,7 +53,7 @@ export const authOptions: AuthOptions = {
                 );
 
                 if (!isPasswordCorrect) {
-                    throw new Error("Incorrect password.");
+                    throw new Error(INVALID);
                 }
 
                 return {

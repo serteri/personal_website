@@ -75,9 +75,9 @@ export default function BookingForm({date, time, onSuccess, onConflict}: Booking
             reset();
             onSuccess(payload.email);
 
-        } catch (error: any) {
+        } catch (error) {
             console.error('Submission error:', error);
-            setSubmitMessage(error.message || 'An error occurred. Please try again.');
+            setSubmitMessage((error instanceof Error && error.message) || 'An error occurred. Please try again.');
         } finally {
             setIsSubmitting(false);
         }
