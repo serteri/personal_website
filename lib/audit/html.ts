@@ -1,68 +1,207 @@
-// Facts read from the server's HTML. Title, description, canonical, robots, H1 and links come from the SEO monitor.
-import { parseHtml } from '../../scripts/seo-monitor/monitor.mjs';
+// Facts read from the server's HTML in one pass. The page is supplied by strangers, so nothing here may take more
+// than linear time: no regular expression is run across the whole document looking for a closing tag.
+type Attrs = Record<string, string>;
 
-const attr = (tag: string, name: string): string | null => {
-    const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'));
-    if (m) return m[1] ?? m[2] ?? m[3] ?? '';
-    return new RegExp(`\\s${name}(?=[\\s/>])`, 'i').test(tag) ? '' : null;
-};
-const tags = (html: string, name: string) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map((m) => m[0]);
-const strip = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const MAX_TAG = 8192;
+const MAX_ITEMS = 2000;
+const MAX_TEXT = 200_000;
 
-export function readHtml(raw: string) {
-    const noComments = raw.replace(/<!--[\s\S]*?-->/g, '');
-    const jsonLd = [...noComments.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((m) => {
-        try {
-            JSON.parse(m[1]);
-            return true;
-        } catch {
-            return false;
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", nbsp: ' ' };
+const decode = (s: string) => s.replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/g, (_, e) => ENTITIES[e]);
+const tidy = (s: string) => decode(s).replace(/\s+/g, ' ').trim();
+
+function attributes(source: string): Attrs {
+    const attrs: Attrs = {};
+    for (const m of source.matchAll(/([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)) {
+        const name = m[1].toLowerCase();
+        if (!(name in attrs)) attrs[name] = decode(m[2] ?? m[3] ?? m[4] ?? '');
+    }
+    return attrs;
+}
+
+/** Index of the '>' that ends the tag opened at `from`, or of the next '<' if the tag is never closed. */
+function tagEnd(html: string, from: number): number {
+    let quote = '';
+    let last = '';
+    for (let i = from; i < html.length; i++) {
+        const c = html[i];
+        if (quote) {
+            if (c === quote) quote = '';
+        } else if ((c === '"' || c === "'") && last === '=') quote = c;
+        else if (c === '>' || c === '<') return i;
+        if (c !== ' ' && c !== '\n' && c !== '\t' && c !== '\r') last = c;
+    }
+    return html.length;
+}
+
+function scan(html: string, on: { open(name: string, attrs: Attrs, content: string): void; close(name: string): void; text(text: string): void }) {
+    let i = 0;
+    while (i < html.length) {
+        const lt = html.indexOf('<', i);
+        if (lt < 0) return on.text(html.slice(i));
+        if (lt > i) on.text(html.slice(i, lt));
+        if (html.startsWith('<!--', lt)) {
+            const end = html.indexOf('-->', lt + 4);
+            i = end < 0 ? html.length : end + 3;
+            continue;
         }
-    });
-    const html = noComments.replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ');
-    const metas = tags(html, 'meta');
-    const meta = (key: 'name' | 'property', value: string) => metas.find((t) => attr(t, key)?.toLowerCase() === value);
+        const next = html[lt + 1] ?? '';
+        if (!/[a-zA-Z/!?]/.test(next)) {
+            on.text('<');
+            i = lt + 1;
+            continue;
+        }
+        const end = tagEnd(html, lt + 1);
+        const raw = html.slice(lt + 1, Math.min(end, lt + MAX_TAG));
+        i = html[end] === '>' ? end + 1 : end;
+        const m = raw.match(/^(\/?)([a-zA-Z][a-zA-Z0-9:-]{0,30})/);
+        if (!m) continue;
+        const name = m[2].toLowerCase();
+        if (m[1]) {
+            on.close(name);
+            continue;
+        }
+        let content = '';
+        // The content of these is not markup a visitor sees, so it is skipped to the closing tag in one search.
+        if (/^(script|style|noscript|template|svg|title|textarea)$/.test(name) && !raw.endsWith('/')) {
+            const closing = new RegExp(`</${name}`, 'gi');
+            closing.lastIndex = i;
+            const found = closing.exec(html);
+            const stop = found ? found.index : html.length;
+            content = html.slice(i, stop);
+            i = found ? stop : html.length;
+        }
+        on.open(name, attributes(raw.slice(m[0].length)), content);
+    }
+}
 
-    const labelFor = new Set(tags(html, 'label').map((t) => attr(t, 'for')).filter(Boolean));
-    const wrapped = new Set([...html.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)].flatMap((m) => m[1].match(/<(input|select|textarea)\b[^>]*>/gi) ?? []));
+export function readHtml(html: string) {
+    const metas: Attrs[] = [];
+    const links: { href: string; text: string }[] = [];
+    const h1: string[] = [];
+    const fields: { attrs: Attrs; wrapped: boolean }[] = [];
+    const labelFor = new Set<string>();
+    const resources: string[] = [];
+    const headingLevels: number[] = [];
+    let title: string | null = null;
+    let lang: string | null = null;
+    let canonical = '';
+    let jsonLdBlocks = 0;
+    let jsonLdInvalid = 0;
+    let images = 0;
+    let imagesWithoutAlt = 0;
+    let forms = 0;
+    let scripts = 0;
+    let hasMain = false;
+    let inLabel = false;
+    let body: string[] = [];
+    let bodyLength = 0;
+    let link: { href: string; label: string; parts: string[] } | null = null;
+    let heading: string[] | null = null;
+
+    const push = <T>(list: T[], item: T) => {
+        if (list.length < MAX_ITEMS) list.push(item);
+    };
+    const endLink = () => {
+        if (link) push(links, { href: link.href, text: tidy(link.parts.join(' ')) || link.label });
+        link = null;
+    };
+    const endHeading = () => {
+        if (heading) push(h1, tidy(heading.join(' ')));
+        heading = null;
+    };
+
+    scan(html, {
+        open(name, a, content) {
+            if (name === 'html') lang = a.lang ?? null;
+            else if (name === 'body') [body, bodyLength] = [[], 0];
+            else if (name === 'title') title ??= tidy(content.slice(0, 1000));
+            else if (name === 'meta') push(metas, a);
+            else if (name === 'main') hasMain = true;
+            else if (name === 'form') forms++;
+            else if (name === 'label') {
+                inLabel = true;
+                if (a.for) labelFor.add(a.for);
+            } else if (name === 'input' || name === 'select' || name === 'textarea') push(fields, { attrs: a, wrapped: inLabel });
+            else if (name === 'img') {
+                images++;
+                if (!('alt' in a)) imagesWithoutAlt++;
+                if (a.src) push(resources, a.src);
+            } else if (name === 'script') {
+                if (a.src) {
+                    scripts++;
+                    push(resources, a.src);
+                } else if (a.type?.toLowerCase() === 'application/ld+json') {
+                    jsonLdBlocks++;
+                    try {
+                        JSON.parse(content);
+                    } catch {
+                        jsonLdInvalid++;
+                    }
+                }
+            } else if (name === 'link') {
+                if (a.rel?.toLowerCase() === 'stylesheet' && a.href) push(resources, a.href);
+                if (a.rel?.toLowerCase() === 'canonical') canonical ||= a.href ?? '';
+            } else if (name === 'a') {
+                endLink();
+                link = { href: a.href ?? '', label: a['aria-label'] ?? '', parts: [] };
+            } else if (/^h[1-6]$/.test(name)) {
+                push(headingLevels, Number(name[1]));
+                if (name === 'h1') {
+                    endHeading();
+                    heading = [];
+                }
+            }
+        },
+        close(name) {
+            if (name === 'a') endLink();
+            else if (name === 'h1') endHeading();
+            else if (name === 'label') inLabel = false;
+        },
+        text(t) {
+            if (link && link.parts.length < 50) link.parts.push(t.slice(0, 200));
+            if (heading && heading.length < 50) heading.push(t.slice(0, 200));
+            if (bodyLength < MAX_TEXT) {
+                body.push(t.slice(0, MAX_TEXT - bodyLength));
+                bodyLength += t.length;
+            }
+        },
+    });
+    endLink();
+    endHeading();
+
     // Controls that are hidden (such as a file input opened by a button) are not something a visitor has to read.
-    const hidden = (t: string) =>
-        attr(t, 'hidden') !== null || attr(t, 'aria-hidden') === 'true' || /(^|\s)hidden(\s|$)/.test(attr(t, 'class') ?? '') || /display\s*:\s*none/i.test(attr(t, 'style') ?? '');
-    const fields = [...tags(html, 'input'), ...tags(html, 'select'), ...tags(html, 'textarea')].filter(
-        (t) => !/^(hidden|submit|button|reset|image)$/i.test(attr(t, 'type') ?? '') && !hidden(t)
-    );
+    const hidden = (a: Attrs) => 'hidden' in a || a['aria-hidden'] === 'true' || (a.class ?? '').split(/\s+/).includes('hidden') || /display\s*:\s*none/i.test(a.style ?? '');
     const unlabelled = fields.filter(
-        (t) => !attr(t, 'aria-label') && !attr(t, 'aria-labelledby') && !attr(t, 'title') && !labelFor.has(attr(t, 'id') ?? '\0') && !wrapped.has(t)
+        ({ attrs: a, wrapped }) =>
+            !/^(hidden|submit|button|reset|image)$/i.test(a.type ?? '') && !hidden(a) && !a['aria-label'] && !a['aria-labelledby'] && !a.title && !labelFor.has(a.id ?? '\0') && !wrapped
     );
-    const images = tags(html, 'img');
-    const links = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((m) => ({
-        href: attr(`<a${m[1]}>`, 'href') ?? '',
-        text: strip(m[2]) || attr(`<a${m[1]}>`, 'aria-label') || '',
-    }));
-    const body = strip(html.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html);
+    const meta = (key: 'name' | 'property', value: string) => metas.find((m) => m[key]?.toLowerCase() === value);
+    const text = tidy(body.join(' '));
 
     return {
-        ...parseHtml(raw),
-        lang: attr(html.match(/<html\b[^>]*>/i)?.[0] ?? '', 'lang'),
-        viewport: attr(meta('name', 'viewport') ?? '', 'content'),
+        title: (title as string | null) ?? '',
+        description: (meta('name', 'description')?.content ?? '').trim(),
+        robots: metas.filter((m) => ['robots', 'googlebot'].includes(m.name?.toLowerCase())).map((m) => (m.content ?? '').slice(0, 200).toLowerCase()).join(','),
+        canonical,
+        h1,
+        hrefs: links.map((l) => l.href).filter(Boolean),
+        lang: lang as string | null,
+        viewport: meta('name', 'viewport')?.content ?? null,
         openGraph: ['og:title', 'og:description', 'og:image'].filter((p) => !meta('property', p)),
-        jsonLdBlocks: jsonLd.length,
-        jsonLdInvalid: jsonLd.filter((ok) => !ok).length,
-        headingLevels: [...html.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1])),
-        images: images.length,
-        imagesWithoutAlt: images.filter((t) => attr(t, 'alt') === null).length,
+        jsonLdBlocks,
+        jsonLdInvalid,
+        headingLevels,
+        images,
+        imagesWithoutAlt,
         unlabelledFields: unlabelled.length,
-        forms: tags(html, 'form').length,
-        hasMain: /<main\b/i.test(html),
+        forms,
+        hasMain,
         links,
-        phoneText: /(?:\+61[\s-]?[23478]|\(0[2378]\)|\b0[23478]|\b1[38]00)(?:[\s-]?\d){6,9}\b/.test(body),
-        textLength: body.length,
-        scripts: tags(noComments, 'script').filter((t) => attr(t, 'src')).length,
-        resources: [
-            ...images.map((t) => attr(t, 'src')),
-            ...tags(noComments, 'script').map((t) => attr(t, 'src')),
-            ...tags(noComments, 'link').filter((t) => attr(t, 'rel')?.toLowerCase() === 'stylesheet').map((t) => attr(t, 'href')),
-        ].filter((v): v is string => Boolean(v) && !v!.startsWith('data:')),
+        phoneText: /(?:\+61[\s-]?[23478]|\(0[2378]\)|\b0[23478]|\b1[38]00)(?:[\s-]?\d){6,9}\b/.test(text),
+        textLength: text.length,
+        scripts,
+        resources: resources.filter((r) => !r.startsWith('data:')),
     };
 }
 

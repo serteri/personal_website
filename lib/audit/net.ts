@@ -73,6 +73,8 @@ export function request(url: URL, opts: FetchOptions = {}, policy: NetPolicy = S
     const { method = 'GET', timeoutMs = 10_000, maxBytes = 2_000_000, signal } = opts;
     try {
         policy.checkUrl(url);
+        // Before anything is created: destroying a request that has no error handler yet crashes the process.
+        if (signal?.aborted) return Promise.reject(new SafeFetchError('timeout'));
     } catch (error) {
         return Promise.reject(error instanceof InvalidTarget ? new SafeFetchError('blocked') : error);
     }
@@ -112,7 +114,6 @@ export function request(url: URL, opts: FetchOptions = {}, policy: NetPolicy = S
         });
         const onAbort = () => finish(new SafeFetchError('timeout'));
         const timer = setTimeout(onAbort, timeoutMs);
-        if (signal?.aborted) return onAbort();
         signal?.addEventListener('abort', onAbort);
 
         req.on('error', (e: NodeJS.ErrnoException) => {

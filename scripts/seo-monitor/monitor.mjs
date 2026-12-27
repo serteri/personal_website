@@ -100,7 +100,7 @@ export function disallowRules(robotsTxt, agent = '*') {
     }
     return rules;
 }
-export const blocked = (pathname, rules) =>
+const blocked = (pathname, rules) =>
     rules.some((r) => new RegExp(`^${r.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}`).test(pathname));
 
 export async function crawl(base, { timeoutMs = 15000, concurrency = 4, maxPages = 200 } = {}) {

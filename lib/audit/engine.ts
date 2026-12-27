@@ -1,6 +1,7 @@
 // Runs one audit: robots.txt, the page, a few of its links, and PageSpeed. Never invents a result: anything that
 // could not be observed goes to notChecked.
-import { blocked, disallowRules } from '../../scripts/seo-monitor/monitor.mjs';
+import { disallowRules } from '../../scripts/seo-monitor/monitor.mjs';
+import { blocked } from './robots.ts';
 import { readHtml, type PageFacts } from './html.ts';
 import { follow, request, SafeFetchError, STRICT, type NetPolicy, type Followed } from './net.ts';
 import { readLighthouse, type PageSpeed } from './pagespeed.ts';
@@ -158,7 +159,7 @@ export async function runAudit(target: URL, deps: EngineDeps): Promise<AuditRepo
                 const u = new URL(h, finalUrl);
                 u.hash = '';
                 u.search = '';
-                return /^https?:$/.test(u.protocol) ? [[u.href, u] as const] : [];
+                return /^https?:$/.test(u.protocol) && u.href.length <= 2000 ? [[u.href, u] as const] : [];
             } catch {
                 return [];
             }
@@ -171,7 +172,7 @@ export async function runAudit(target: URL, deps: EngineDeps): Promise<AuditRepo
                 let res = await follow(u, { method: 'HEAD', signal, timeoutMs: 8000 }, policy);
                 if ([403, 405, 501].includes(res.status)) res = await follow(u, { signal, timeoutMs: 8000, maxBytes: 1000 }, policy);
                 if (kind === 'links') report.linksChecked++;
-                if ([404, 410].includes(res.status) || res.status >= 500) broken[kind].push(`${u.pathname} (${res.status})`);
+                if ([404, 410].includes(res.status) || res.status >= 500) broken[kind].push(`${u.pathname.slice(0, 150)} (${res.status})`);
                 else if (res.status >= 400) unknown++;
             } catch {
                 unknown++;
@@ -189,7 +190,7 @@ export async function runAudit(target: URL, deps: EngineDeps): Promise<AuditRepo
         if (!page) return;
         const { body } = await robots(finalUrl.origin);
         if (body === null) add('no-robots', 'seo', 'low', 'No robots.txt found', '/robots.txt did not return a text file.', 'It is where crawlers look for rules and the sitemap address.', 'Add a simple robots.txt naming the sitemap.', 'recommendation');
-        const listed = body?.match(/^\s*sitemap:\s*(\S+)/im)?.[1];
+        const listed = body?.match(/^[ \t]*sitemap:[ \t]*(\S{1,500})/im)?.[1];
         try {
             const res = await follow(new URL(listed ?? '/sitemap.xml', finalUrl.origin), { signal, maxBytes: 200_000 }, policy);
             if (res.status === 404 || (res.status === 200 && !/<(urlset|sitemapindex)\b/i.test(res.body))) add('no-sitemap', 'seo', 'low', 'No XML sitemap found', `Checked ${listed ? 'the address in robots.txt' : '/sitemap.xml'}.`, 'A sitemap helps search engines find your pages.', 'Publish a sitemap and list it in robots.txt.', 'recommendation');
