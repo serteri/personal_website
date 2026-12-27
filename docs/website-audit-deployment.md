@@ -195,6 +195,18 @@ The code refuses Cloudflare's test keys when `VERCEL_ENV` is `production`.
 - Or: remove `WEBSITE_AUDIT_ENABLED` and redeploy. Page, API, links and sitemap entry disappear and the hero returns to the call panel.
 - Leave the tables in place. To remove them, export `AuditLead` first, then `DROP TABLE "AuditRun", "AuditCounter", "AuditLead";`.
 
+## Data retention
+
+`vercel.json` runs `/api/cron/audit-cleanup` once a day (also after every audit). Production needs `CRON_SECRET`; without it the job is refused.
+
+| Data | Kept |
+|---|---|
+| Audit results (`AuditRun`) | at most 30 days |
+| Scrambled IP counters (`AuditCounter`) | at most two days |
+| Contact requests (`AuditLead`) | until the person asks for deletion |
+
+Check after launch: Vercel, Settings, Cron Jobs, then Run; the log must show 200. Rolling back removes the job until the newer deployment is restored.
+
 ## Vercel limits (verified) and settings to check
 
 With fluid compute, Pro has a 300 s default and 800 s maximum duration and up to 4 GB memory, so this route's 120 s fits.

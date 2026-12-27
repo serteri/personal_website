@@ -64,8 +64,10 @@ export const store: AuditStore = {
     },
     async cleanup(now) {
         const ago = (days: number) => new Date(now.getTime() - days * 86_400_000);
-        await prisma.auditRun.deleteMany({ where: { createdAt: { lt: ago(30) } } });
-        await prisma.auditCounter.deleteMany({ where: { day: { lt: ago(2).toISOString().slice(0, 10) } } });
+        // The privacy policy promises 30 days for results and two days for the scrambled IP address. This runs daily,
+        // so results go at 29 days, and only today's counters are kept (yesterday's are not needed for any limit).
+        await prisma.auditRun.deleteMany({ where: { createdAt: { lt: ago(29) } } });
+        await prisma.auditCounter.deleteMany({ where: { day: { lt: now.toISOString().slice(0, 10) } } });
     },
 };
 
