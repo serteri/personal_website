@@ -16,6 +16,6 @@ export async function POST(req: Request) {
         return NextResponse.json(r.body, { status: r.status });
     } catch (error) {
         console.error('Audit start error:', { error: error instanceof Error ? error.name : 'unknown' });
-        return NextResponse.json({ error: 'The audit is unavailable right now. Please try again later.' }, { status: 503 });
+        return NextResponse.json({ code: 'unavailable', error: 'The audit is unavailable right now. Please try again later.' }, { status: 503 });
     }
 }

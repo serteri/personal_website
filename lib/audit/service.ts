@@ -61,10 +61,10 @@ export async function startAudit(input: { url: unknown; token: unknown; ip: stri
     try {
         target = normalizeTarget(typeof input.url === 'string' ? input.url : '');
     } catch (error) {
-        return reply(400, { error: error instanceof InvalidTarget ? error.message : 'That address cannot be audited.' });
+        return reply(400, { code: 'invalid_url', error: error instanceof InvalidTarget ? error.message : 'That address cannot be audited.' });
     }
     const token = typeof input.token === 'string' ? input.token.slice(0, 4096) : '';
-    if (!(await deps.verifyBot(token, input.ip))) return reply(403, { error: 'The automated-traffic check failed. Reload the page and try again.' });
+    if (!(await deps.verifyBot(token, input.ip))) return reply(403, { code: 'bot_check', error: 'Complete the “I am human” check again, then retry.' });
 
     const now = deps.now();
     const urlKey = target.href;
@@ -76,10 +76,10 @@ export async function startAudit(input: { url: unknown; token: unknown; ip: stri
         await deps.store.finish(active.id, 'failed', null);
     }
     if (!(await deps.store.hit(`ip:${deps.hashIp(input.ip)}`, day(now), deps.limits.perIpDaily))) {
-        return reply(429, { error: 'You have reached today’s audit limit. Please try again tomorrow, or book a call and we will look with you.' });
+        return reply(429, { code: 'rate_limit', error: 'You have reached today’s audit limit. Please try again tomorrow, or book a call and we will look with you.' });
     }
     if (!(await deps.store.hit('global', day(now), deps.limits.globalDaily))) {
-        return reply(429, { error: 'The free audit is at today’s capacity. Please try again tomorrow.' });
+        return reply(429, { code: 'capacity', error: 'The free audit is at today’s capacity. Please try again tomorrow.' });
     }
 
     const { id, created } = await deps.store.create(urlKey);

@@ -26,13 +26,15 @@ export const priorities = (report: AuditReport) => report.findings.filter((f) =>
 export function headline(report: AuditReport): string {
     const high = countBy(report, 'high');
     const medium = countBy(report, 'medium');
+    if (report.findings.some((f) => f.id === 'unreachable')) return 'We could not reach this website.';
     if (report.pagesChecked === 0 && !report.findings.length) return 'We could not check this page.';
     if (high) return `${high} ${high === 1 ? 'issue needs' : 'issues need'} attention first.`;
     // With checks missing, "no urgent problems" only holds for what did run.
-    const scope = report.partial ? ' in the checks that ran' : '';
-    if (medium) return `No urgent problems found${scope}. ${medium} ${medium === 1 ? 'item is' : 'items are'} worth fixing.`;
+    const incomplete = report.partial || report.notChecked.length > 0;
+    const scope = incomplete ? ' in the completed checks' : '';
+    if (medium) return `No urgent issues found${scope}. ${medium} ${medium === 1 ? 'item is' : 'items are'} worth fixing.`;
     if (report.findings.length) return `Only minor issues were found${scope}.`;
-    return 'The checks that ran found no problems.';
+    return 'The completed checks found no problems.';
 }
 
 // Lighthouse's own score bands.

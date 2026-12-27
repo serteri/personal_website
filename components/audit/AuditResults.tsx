@@ -83,7 +83,8 @@ function services(findings: Finding[]) {
     ].filter(Boolean) as { href: string; title: string; text: string }[];
 }
 
-export default function AuditResults({ id, report }: { id: string; report: AuditReport }) {
+export default function AuditResults({ id, report, onRetry }: { id: string; report: AuditReport; onRetry: () => void }) {
+    const unreachable = report.findings.find((f) => f.id === 'unreachable');
     const top = priorities(report);
     const help = services(report.findings);
 
@@ -102,7 +103,16 @@ export default function AuditResults({ id, report }: { id: string; report: Audit
                         </li>
                     ))}
                 </ul>
-                {report.partial && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">This is a partial result, so it is not a complete picture. See “What we could not check” below.</p>}
+                {unreachable ? (
+                    <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                        <p>{unreachable.evidence} Check the address for typos, or try again later.</p>
+                        <button type="button" onClick={onRetry} className={`mt-2 min-h-[44px] rounded-lg border border-red-300 bg-white px-4 font-semibold ${focus}`}>
+                            Check the address and try again
+                        </button>
+                    </div>
+                ) : (
+                    report.partial && <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">This is a partial result, so it is not a complete picture. See “What we could not check” below.</p>
+                )}
                 {report.aiSummary && (
                     <p className="mt-4 rounded-lg bg-blue-50 p-3 text-sm text-slate-800">
                         <strong>AI-written summary:</strong> {report.aiSummary}
