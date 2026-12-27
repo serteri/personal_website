@@ -1,11 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // @ts-ignore
-  eslint: {
-    // Uyarı: Bu ayar ESLint hatalarını üretim (production) yapısında yok sayar.
-    ignoreDuringBuilds: true,
-  },
   // Embeds must be frameable from any client website
   async headers() {
     // Private URLs carry tokens or client data: never send them as a Referer, never index them.
