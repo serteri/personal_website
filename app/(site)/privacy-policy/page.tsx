@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
                             <li>
                                 <strong>Website audit.</strong> The website address you submit (without anything after a &ldquo;?&rdquo;) and the results, kept for 30 days. We send that address
                                 to Google PageSpeed Insights, use Cloudflare Turnstile to block automated abuse, and keep a scrambled form of your IP address for up to two days to limit use.
-                                If you ask us to contact you, we keep your name, email, optional phone number and consent until you ask us to delete them. This does not subscribe you to marketing.
+                                If you ask us to contact you, we keep your name, email, optional phone number, the website address that was audited and your consent until you ask us to delete them. This does not subscribe you to marketing.
                             </li>
                         )}
                         <li>

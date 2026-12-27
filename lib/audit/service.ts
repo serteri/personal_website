@@ -12,6 +12,7 @@ export interface Run {
 }
 export interface Lead {
     runId: string;
+    website: string;
     name: string;
     email: string;
     phone: string | null;
@@ -134,7 +135,9 @@ export async function submitLead(
     if (!(await deps.store.hit(`lead:${deps.hashIp(ip)}`, today, 3)) || !(await deps.store.hit('lead:global', today, 30))) {
         return reply(429, { error: 'Too many requests today. Please use the contact page instead.' });
     }
-    const lead: Lead = { runId: run.id, name, email, phone: phone || null, ...wants, consentText: CONSENT_TEXT };
+    // Never store anything after a "?" or "#": a redirect can add private values to the audited address.
+    const website = run.report.url.split(/[?#]/)[0];
+    const lead: Lead = { runId: run.id, website, name, email, phone: phone || null, ...wants, consentText: CONSENT_TEXT };
     await deps.store.addLead(lead);
     // The request is saved, so a mail failure must not be reported to the visitor as a lost request.
     // The reason is a short code such as http_403 or resend_key_missing, never the lead's details.

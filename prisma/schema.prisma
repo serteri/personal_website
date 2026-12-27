@@ -192,6 +192,7 @@ model AuditCounter {
 model AuditLead {
   id                String   @id @default(uuid())
   runId             String
+  website           String? // kept after the AuditRun is deleted by retention
   name              String
   email             String
   phone             String?
