@@ -30,6 +30,7 @@ export default function HeroAuditForm() {
             <form
                 action="/website-audit"
                 noValidate
+                className="flex flex-col"
                 onSubmit={(e) => {
                     e.preventDefault();
                     const problem = urlError(url);
@@ -44,8 +45,8 @@ export default function HeroAuditForm() {
                 }}
             >
                 <h2 className="text-2xl font-bold tracking-tight text-navy sm:text-[1.75rem]">Free website audit</h2>
-                <p className="mt-1 text-sm text-slate-600 sm:text-base">See what is holding your website back, with practical fixes.</p>
-                <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <p className="mt-1 hidden text-sm text-slate-600 sm:block sm:text-base">See what is holding your website back, with practical fixes.</p>
+                <ul className="order-last mt-4 grid grid-cols-2 gap-2 sm:order-none sm:grid-cols-4">
                     {CHECKS.map(([Icon, label]) => (
                         <li key={label} className="flex items-center gap-2 rounded-xl bg-blue-50 px-3 py-2 text-xs font-semibold text-navy sm:flex-col sm:gap-1.5 sm:px-1 sm:py-3 sm:text-center">
                             <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-blue-600 sm:h-6 sm:w-6" />
@@ -53,7 +54,7 @@ export default function HeroAuditForm() {
                         </li>
                     ))}
                 </ul>
-                <label htmlFor="hero-audit-url" className="mt-5 block text-sm font-semibold text-navy">
+                <label htmlFor="hero-audit-url" className="mt-3 block sm:mt-5 text-sm font-semibold text-navy">
                     Your website address
                 </label>
                 <div className="relative mt-2">

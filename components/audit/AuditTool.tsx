@@ -75,6 +75,7 @@ export default function AuditTool({ siteKey, intro }: { siteKey: string; intro: 
         if (!siteKey || !box.current || !window.turnstile || box.current.childElementCount) return;
         widget.current = window.turnstile.render(box.current, {
             sitekey: siteKey,
+            action: 'website_audit', // checked by the server (lib/audit/turnstile.ts)
             callback: (t: string) => {
                 setToken(t);
                 setCheckProblem('');
