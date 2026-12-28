@@ -3,7 +3,7 @@ import { isIP } from 'node:net';
 
 export const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-export type BotFailure = 'missing_secret' | 'test_key_in_production' | 'missing_token' | 'timeout' | 'network' | 'http_status' | 'bad_response' | 'rejected';
+export type BotFailure = 'missing_secret' | 'test_key_in_production' | 'missing_token' | 'timeout' | 'network' | 'http_status' | 'bad_response' | 'rejected' | 'wrong_action' | 'wrong_hostname';
 
 // Cloudflare publishes these test values, so naming which one is configured reveals nothing.
 const TEST_SECRETS: Record<string, string> = {
@@ -18,6 +18,10 @@ const TEST_SITE_KEYS: Record<string, string> = {
     '2x00000000000000000000BB': 'official-test-always-fails',
     '3x00000000000000000000FF': 'official-test-forces-challenge',
 };
+
+/** The widget names what it was solved for, so a token from another form or site cannot be used here. */
+export const TURNSTILE_ACTION = 'website_audit';
+const HOSTNAMES = ['www.altiqdesign.com', 'altiqdesign.com'];
 
 /** A pasted value can arrive with spaces, a line break or quotes around it. Keys contain none of these. */
 export const cleanKey = (value: string | undefined) => (value ?? '').trim().replace(/^["']+|["']+$/g, '').trim();
@@ -64,13 +68,20 @@ export async function verifyTurnstile(
         const name = error instanceof Error ? error.name : 'unknown';
         return fail(name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network', { error: name });
     }
-    let data: { success?: unknown; 'error-codes'?: unknown };
+    let data: { success?: unknown; 'error-codes'?: unknown; action?: unknown; hostname?: unknown };
     try {
         data = await res.json();
     } catch {
         return fail(res.ok ? 'bad_response' : 'http_status', { status: res.status });
     }
-    if (res.ok && data?.success === true) return true;
+    if (res.ok && data?.success === true) {
+        // Enforced in production only: Cloudflare's test keys answer with made-up values.
+        if (env.VERCEL_ENV !== 'production') return true;
+        if (data.action !== TURNSTILE_ACTION) return fail('wrong_action');
+        const host = typeof data.hostname === 'string' && /^[a-z0-9.-]{1,100}$/i.test(data.hostname) ? data.hostname.toLowerCase() : '';
+        const expected = env.TURNSTILE_HOSTNAMES?.split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+        return (expected?.length ? expected : HOSTNAMES).includes(host) ? true : fail('wrong_hostname', { hostname: host });
+    }
     // Only Cloudflare's short code names are logged, never anything else from the reply.
     const errorCodes = (Array.isArray(data?.['error-codes']) ? data['error-codes'] : []).filter((c): c is string => typeof c === 'string' && /^[a-z-]{1,40}$/.test(c));
     return fail(res.ok ? 'rejected' : 'http_status', { status: res.status, errorCodes });

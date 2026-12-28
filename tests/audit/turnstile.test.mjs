@@ -69,3 +69,14 @@ test('Cloudflare test keys never work in production', async () => {
     assert.equal(usableSiteKey({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: site, VERCEL_ENV: 'preview' }), site);
     assert.equal((await run({ TURNSTILE_SECRET_KEY: secret, VERCEL_ENV: 'preview' }, async () => Response.json({ success: true }))).ok, true);
 });
+
+test('in production a token must be for this form on this site', async () => {
+    const env = { TURNSTILE_SECRET_KEY: SECRET, VERCEL_ENV: 'production' };
+    const answer = (extra) => async () => Response.json({ success: true, action: 'website_audit', hostname: 'www.altiqdesign.com', ...extra });
+    assert.equal((await run(env, answer({}))).ok, true);
+    assert.equal((await run(env, answer({ hostname: 'altiqdesign.com' }))).ok, true);
+    assert.match((await run(env, answer({ action: 'login' }))).log, /wrong_action/);
+    assert.match((await run(env, answer({ action: undefined }))).log, /wrong_action/);
+    assert.match((await run(env, answer({ hostname: 'evil.example' }))).log, /wrong_hostname.*evil\.example/);
+    assert.equal((await run({ ...env, VERCEL_ENV: 'preview' }, answer({ hostname: 'example.com', action: '' }))).ok, true);
+});

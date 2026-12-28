@@ -33,7 +33,7 @@ test('robots wildcards match without backtracking', () => {
     assert.ok(matches('/shop/cart', '/*/cart'));
     assert.ok(!matches('/shop', '/shop$x'));
     const started = Date.now();
-    assert.equal(blocked(`/${'a'.repeat(5000)}`, Array(2000).fill(`/${'*a'.repeat(100)}*b`)), false);
+    assert.equal(blocked(`/${'a'.repeat(5000)}`, Array(2000).fill({ allow: false, pattern: `/${'*a'.repeat(100)}*b` })), false);
     assert.ok(Date.now() - started < 1000);
 });
 

@@ -13,7 +13,7 @@ const hits = [];
 const PAGE = `<!doctype html><html><head><title>Joe's Plumbing</title></head><body>
 <h2>Welcome</h2><h4>Skip</h4><p>Call us on 0412 345 678. ${'Plumbing across Brisbane. '.repeat(20)}</p>
 <img src="/missing.png"><form><input type="text" name="q"></form>
-<a href="/about">About</a> <a href="/gone?x=1">Old page</a> <a href="/private/area">Staff</a></body></html>`;
+<a href="/about">About</a> <a href="/gone">Old page</a> <a href="/basket?add=1">Add</a> <a href="/private/area">Staff</a></body></html>`;
 
 before(async () => {
     server = http.createServer((req, res) => {
@@ -34,6 +34,7 @@ const lighthouse = {
     audits: {
         'largest-contentful-paint': { numericValue: 5200, displayValue: '5.2 s' },
         'cumulative-layout-shift': { numericValue: 0.02, displayValue: '0.02' },
+        'total-blocking-time': { numericValue: 90, displayValue: '90 ms' },
         'render-blocking-resources': { score: 0.4, title: 'Eliminate render-blocking resources' },
         'color-contrast': { score: 0, title: 'Contrast is insufficient', details: { items: [{ node: { selector: 'a.x' } }] } },
         'target-size': { score: 1 },
@@ -63,6 +64,7 @@ test('respects robots.txt for links and only reads', async () => {
     hits.length = 0;
     await runAudit(new URL(`${origin}/`), { pageSpeed: good, policy });
     assert.ok(!hits.some((h) => h.includes('/private')));
+    assert.ok(!hits.some((h) => h.includes('/basket')), 'a link that could act was followed');
     assert.ok(hits.every((h) => /^(GET|HEAD) /.test(h)));
 });
 
