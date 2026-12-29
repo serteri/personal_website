@@ -11,7 +11,7 @@ export const LIMITS = {
     // Emails a link worth three paid voice calls to any address given.
     demoRequest: { ip: rule('demo.ip', 3, HOUR), email: rule('demo.email', 3, DAY), all: rule('demo.all', 20, DAY) },
     demoFollowUp: { ip: rule('followup.ip', 8, 10 * MIN), all: rule('followup.all', 60, DAY) },
-    // Paid voice minutes: each call is at most three minutes.
+    // Paid voice minutes. The 3-minute cut-off is in the browser only; set the maximum on the Retell agents too.
     webCall: { ip: rule('call.ip', 20, 10 * MIN), all: rule('call.all', 40, DAY) },
     // Paid AI replies.
     receptionist: { ip: rule('chat.ip', 20, 10 * MIN), ipDay: rule('chat.ipday', 100, DAY), all: rule('chat.all', 500, DAY) },
