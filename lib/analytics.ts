@@ -7,6 +7,10 @@ export type AnalyticsEvent =
     | 'booking_start'
     | 'booking_completed'
     | 'phone_click'
+    | 'email_click'
+    | 'demo_request_submit'
+    | 'demo_callback_request'
+    | 'checkout_start' // leaving for Stripe, not a completed payment
     | 'contact_form_submit'
     | 'ai_demo_start'
     // Website audit. No parameters may carry the audited address, contact details or report contents.

@@ -546,6 +546,7 @@ function DemoRequestForm({ invalid, industry, agent }: { invalid: boolean; indus
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+            if (!f.get("website")) track("demo_request_submit"); // honeypot submissions are not enquiries
             setState("done");
         } catch (err) {
             setError(err instanceof Error ? err.message : "Something went wrong.");

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Phone } from 'lucide-react'
+import { track } from '@/lib/analytics'
 
 const RATINGS = ['Great', 'Needs tweaking', 'Not for us'] as const
 
@@ -34,7 +35,7 @@ export default function DemoFollowUp({ contactName, remaining, onCallAgain }: {
         setCb('sending')
         setCbError('')
         const r = await post({ kind: 'callback', phone })
-        if (r.ok) setCb('done')
+        if (r.ok) { track('demo_callback_request'); setCb('done') }
         else { setCb('idle'); setCbError(r.message ?? '') }
     }
 
