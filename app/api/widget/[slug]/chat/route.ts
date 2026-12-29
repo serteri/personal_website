@@ -2,15 +2,15 @@ import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import type { ChatWidget } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { callLlm, extractJson, llmConfigured } from '@/lib/llm';
 import { escapeHtml, sendMail } from '@/lib/demoInvites';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const MAX_USER_MESSAGES = 20;
-const isLimited = createRateLimiter(40, 10 * 60 * 1000); // per IP
 
 const requestSchema = z.object({
     conversationId: z.string().uuid(),
@@ -84,10 +84,6 @@ function transcriptOf(messages: { role: string; content: string }[], reply: stri
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    if (isLimited(clientIp(req))) {
-        return NextResponse.json({ reply: 'You are sending messages very quickly. Please try again in a few minutes.' }, { status: 429 });
-    }
-
     let body;
     try {
         body = requestSchema.parse(await req.json());
@@ -111,6 +107,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     if (!llmConfigured()) {
         console.error('Widget chat misconfigured: no ANTHROPIC_API_KEY / OPENAI_API_KEY');
         return NextResponse.json({ reply: "Sorry, the chat isn't available right now. Please call us instead." }, { status: 503 });
+    }
+
+    // Everything is counted per widget, so one client's traffic cannot use up another's.
+    const visitor = `${widget.slug}|${clientIp(req)}`;
+    const quota = await limit([LIMITS.widgetChat.ip, visitor], [LIMITS.widgetChat.ipDay, visitor], [LIMITS.widgetChat.widget, widget.slug]);
+    if (!quota.ok) {
+        const reply =
+            quota.blocked === LIMITS.widgetChat.widget.name
+                ? 'This chat is very busy today. Please call us instead.'
+                : 'You are sending messages very quickly. Please try again in a few minutes.';
+        return NextResponse.json({ reply }, { status: 429 });
     }
 
     const controller = new AbortController();
@@ -139,6 +146,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         });
     } catch (error) {
         console.error('Widget chat error:', slug, error);
+        await quota.release();
         return NextResponse.json({ reply: "Sorry, I'm having trouble right now. Please try again, or call us directly." }, { status: 502 });
     } finally {
         clearTimeout(timer);

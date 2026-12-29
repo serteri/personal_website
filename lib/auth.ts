@@ -5,10 +5,8 @@ import GitHubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcrypt";
 import prisma from "@/lib/prisma";
-import { createRateLimiter } from "@/lib/rateLimit";
+import { limit, LIMITS } from "@/lib/limits";
 
-// Per account and per server instance: slows password guessing without a new service.
-const tooManyAttempts = createRateLimiter(10, 15 * 60 * 1000);
 const INVALID = "Invalid email or password.";
 
 export const authOptions: AuthOptions = {
@@ -31,11 +29,14 @@ export const authOptions: AuthOptions = {
                 email: { label: "Email", type: "text" },
                 password: { label: "Password", type: "password" },
             },
-            async authorize(credentials) {
+            async authorize(credentials, req) {
                 if (!credentials?.email || !credentials?.password) {
                     throw new Error(INVALID);
                 }
-                if (tooManyAttempts(credentials.email.trim().toLowerCase())) {
+                // Keyed on the caller's address too, so a stranger cannot lock someone else's account.
+                const ip = String(req?.headers?.["x-forwarded-for"] ?? "").split(",")[0].trim() || "unknown";
+                const quota = await limit([LIMITS.signIn.pair, `${credentials.email.trim().toLowerCase()}|${ip}`], [LIMITS.signIn.ip, ip]);
+                if (!quota.ok) {
                     throw new Error("Too many attempts. Please try again later.");
                 }
 
@@ -43,8 +44,13 @@ export const authOptions: AuthOptions = {
                     where: { email: credentials.email },
                 });
 
+                const reject = async () => {
+                    await limit([LIMITS.signIn.failures]); // alert only
+                    return new Error(INVALID);
+                };
+
                 if (!user || !user.hashedPassword) {
-                    throw new Error(INVALID); // same message for every failure: no account discovery
+                    throw await reject(); // same message for every failure: no account discovery
                 }
 
                 const isPasswordCorrect = await bcrypt.compare(
@@ -53,8 +59,9 @@ export const authOptions: AuthOptions = {
                 );
 
                 if (!isPasswordCorrect) {
-                    throw new Error(INVALID);
+                    throw await reject();
                 }
+                await quota.release(); // only failed attempts count
 
                 return {
                     id: user.id,

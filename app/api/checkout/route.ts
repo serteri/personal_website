@@ -2,18 +2,14 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getStripe } from '@/lib/stripe';
 import { planPrices } from '@/lib/receptionistPlans';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 
-const isLimited = createRateLimiter(10, 10 * 60 * 1000);
 const bodySchema = z.object({ plan: z.enum(['pilot', 'starter', 'growth']) });
 
 export async function POST(req: Request) {
-    if (isLimited(clientIp(req))) {
-        return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
-    }
-
     let plan;
     try {
         plan = bodySchema.parse(await req.json()).plan;
@@ -25,6 +21,11 @@ export async function POST(req: Request) {
     if (!config) {
         console.error('Checkout misconfigured: missing Stripe price env vars for plan', plan);
         return NextResponse.json({ error: 'Checkout is not configured for this plan yet.' }, { status: 500 });
+    }
+
+    const quota = await limit([LIMITS.checkout.ip, clientIp(req)], [LIMITS.checkout.all]);
+    if (!quota.ok) {
+        return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
     }
 
     const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || new URL(req.url).origin;

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { inviteLink, isAdmin, newInviteToken } from '@/lib/demoInvites';
+import { inviteLink, isAdmin, MAX_DEMO_CALLS, newInviteToken } from '@/lib/demoInvites';
 import { DEFAULT_INDUSTRY, INDUSTRY_KEYS } from '@/lib/voice-demo-industries';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,7 @@ const bodySchema = z.object({
     phone: z.string().trim().max(30).optional().or(z.literal('')),
     notes: z.string().trim().max(500).optional().or(z.literal('')),
     industry: z.enum(INDUSTRY_KEYS).default(DEFAULT_INDUSTRY),
-    maxCalls: z.coerce.number().int().min(1).max(20).default(3),
+    maxCalls: z.coerce.number().int().min(1).max(MAX_DEMO_CALLS).default(MAX_DEMO_CALLS),
     expiresInDays: z.coerce.number().int().min(1).max(90).default(14),
 });
 

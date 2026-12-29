@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
+import { limit as alerts } from '@/lib/limits';
+import { SITE } from '../limit';
 import { after } from 'next/server';
 import { haiku, summarise } from './ai.ts';
 import { runAudit } from './engine.ts';
@@ -57,6 +59,8 @@ export const store: AuditStore = {
             INSERT INTO "AuditCounter" ("key", "day", "count") VALUES (${key}, ${day}, 1)
             ON CONFLICT ("key", "day") DO UPDATE SET "count" = "AuditCounter"."count" + 1 WHERE "AuditCounter"."count" < ${limit}
             RETURNING "count"`;
+        // Site-wide audit quotas get the same 80% alert as everything else.
+        if (key.endsWith('global') && rows.length === 1) await alerts.watch(`audit.${key}`, SITE, rows[0].count, limit, day);
         return rows.length === 1;
     },
     async addLead(lead: Lead) {

@@ -3,7 +3,7 @@ import { after } from 'next/server';
 import prisma from '@/lib/prisma';
 import { createRateLimiter, clientIp } from '@/lib/rateLimit';
 import { INVITE_COOKIE, inviteCookieOptions, readInviteCookie } from '@/lib/inviteSession';
-import { ALERT_EMAIL, escapeHtml, inviteState, sendMail } from '@/lib/demoInvites';
+import { ALERT_EMAIL, escapeHtml, inviteState, sendMail, callLimit } from '@/lib/demoInvites';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     const state = inviteState(invite);
     // Used-up links still get a friendly "what next" screen (book a call / callback) instead of a dead end.
     if (state === 'exhausted') {
-        return NextResponse.json({ valid: false, exhausted: true, businessName: invite.businessName, industry: invite.industry, contactName: invite.contactName?.split(' ')[0] ?? null, maxCalls: invite.maxCalls });
+        return NextResponse.json({ valid: false, exhausted: true, businessName: invite.businessName, industry: invite.industry, contactName: invite.contactName?.split(' ')[0] ?? null, maxCalls: callLimit(invite) });
     }
     if (state !== 'ok') return rejected();
 
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
 <li><strong>Contact:</strong> ${escapeHtml(invite.contactName ?? '-')}</li>
 <li><strong>Email:</strong> ${escapeHtml(invite.email)}</li>
 <li><strong>Source:</strong> ${escapeHtml(invite.source)}</li>
-<li><strong>Calls:</strong> ${invite.callsUsed} / ${invite.maxCalls}</li>
+<li><strong>Calls:</strong> ${invite.callsUsed} / ${callLimit(invite)}</li>
 </ul>`,
                 })
             );
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
         businessName: invite.businessName,
         industry: invite.industry,
         contactName: invite.contactName?.split(' ')[0] ?? null,
-        callsRemaining: invite.maxCalls - invite.callsUsed,
-        maxCalls: invite.maxCalls,
+        callsRemaining: callLimit(invite) - invite.callsUsed,
+        maxCalls: callLimit(invite),
     });
 }

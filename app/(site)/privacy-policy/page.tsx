@@ -167,7 +167,7 @@ export default function PrivacyPolicyPage() {
                             or a gas, water or electrical fault. Please share only what you need to.
                         </li>
                         <li>Call details such as the time and length of a call, and the plan and usage of the business account that receives it.</li>
-                        <li>Technical information such as your IP address, used for spam protection and rate limiting.</li>
+                        <li>Technical information such as your IP address, used for spam protection and rate limiting. To count requests we keep only a scrambled form of it, and on some forms of your email address, for up to two days.</li>
                     </ul>
 
                     <h3 className={h3}>6.3 Decisions made solely by automated systems</h3>

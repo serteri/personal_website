@@ -136,7 +136,7 @@ export function CreateInviteForm() {
                 </div>
                 <div>
                     <label htmlFor="i-max" className="mb-1 block text-xs font-semibold text-slate-600">Max calls</label>
-                    <input id="i-max" name="maxCalls" type="number" min={1} max={20} defaultValue={3} className={input} />
+                    <input id="i-max" name="maxCalls" type="number" min={1} max={3} defaultValue={3} className={input} />
                 </div>
                 <div>
                     <label htmlFor="i-days" className="mb-1 block text-xs font-semibold text-slate-600">Expires in (days)</label>
@@ -190,29 +190,10 @@ async function patchInvite(id: string, body: unknown): Promise<string | null> {
     return (await res?.json().catch(() => ({})))?.error || "Request failed.";
 }
 
-export function CallsCell({ id, used, max }: { id: string; used: number; max: number }) {
-    const router = useRouter();
-    const [busy, setBusy] = useState(false);
+export function CallsCell({ used, max }: { used: number; max: number }) {
     return (
-        <span className="inline-flex items-center gap-2 whitespace-nowrap">
-            <span className="font-mono text-slate-700">
-                {used} / {max}
-            </span>
-            <button
-                type="button"
-                disabled={busy}
-                title="Grant 3 more demo calls"
-                onClick={async () => {
-                    setBusy(true);
-                    const err = await patchInvite(id, { action: "add_calls" });
-                    setBusy(false);
-                    if (err) window.alert(err);
-                    else router.refresh();
-                }}
-                className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-500 transition-colors hover:border-blue-600 hover:text-blue-600 disabled:opacity-50"
-            >
-                +3
-            </button>
+        <span className="whitespace-nowrap font-mono text-slate-700">
+            {used} / {max}
         </span>
     );
 }

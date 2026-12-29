@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { readInviteCookie } from '@/lib/inviteSession';
-import { ALERT_EMAIL, escapeHtml, sendMail } from '@/lib/demoInvites';
+import { ALERT_EMAIL, escapeHtml, sendMail, callLimit } from '@/lib/demoInvites';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const isLimited = createRateLimiter(8, 10 * 60 * 1000);
 
 const bodySchema = z.discriminatedUnion('kind', [
     z.object({
@@ -26,8 +26,6 @@ const oneLine = (v: string) => v.replace(/[\r\n]+/g, ' ').trim();
 // Post-demo actions from the invite link: callback request (phone only) or 1-click feedback.
 // The invite supplies name/email, so visitors only type a phone number. Always emails the owner.
 export async function POST(req: Request) {
-    if (isLimited(clientIp(req))) return NextResponse.json({ message: 'Too many requests. Please try again later.' }, { status: 429 });
-
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.path[0] === 'phone' ? 'Please enter a valid phone number.' : 'Invalid request.' }, { status: 400 });
     const body = parsed.data;
@@ -39,12 +37,15 @@ export async function POST(req: Request) {
     const invite = await prisma.demoInvite.findUnique({ where: { token } });
     if (!invite) return NextResponse.json({ message: 'Invalid link.' }, { status: 404 });
 
+    const quota = await limit([LIMITS.demoFollowUp.ip, clientIp(req)], [LIMITS.demoFollowUp.all]);
+    if (!quota.ok) return NextResponse.json({ message: 'Too many requests. Please try again later.' }, { status: 429 });
+
     const details = `<ul>
 <li><strong>Business:</strong> ${escapeHtml(invite.businessName)}</li>
 <li><strong>Contact:</strong> ${escapeHtml(invite.contactName ?? '-')}</li>
 <li><strong>Email:</strong> ${escapeHtml(invite.email)}</li>
 <li><strong>Invite phone:</strong> ${escapeHtml(invite.phone ?? '-')}</li>
-<li><strong>Calls used:</strong> ${invite.callsUsed} / ${invite.maxCalls}</li>
+<li><strong>Calls used:</strong> ${invite.callsUsed} / ${callLimit(invite)}</li>
 </ul>`;
 
     const ok =
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
                   html: `<p>Voice demo feedback from <strong>${escapeHtml(invite.businessName)}</strong>: <strong>${escapeHtml(body.rating)}</strong></p>${details}`,
               });
 
+    if (!ok) await quota.release();
     if (!ok) return NextResponse.json({ message: 'Could not send that right now. Please try again, or book a call below.' }, { status: 502 });
     return NextResponse.json({ ok: true });
 }

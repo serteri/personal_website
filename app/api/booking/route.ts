@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { clientIp } from '@/lib/rateLimit';
 import { z } from 'zod';
 import { randomBytes } from 'crypto';
 import { getDbBusy, getGoogleBusy } from '@/lib/availability';
 import { createCalendarEvent } from '@/lib/googleCalendar';
 import { manageUrlFor, sendBookingEmails } from '@/lib/bookingEmail';
 import { CLOSED_DAY_MESSAGE, SLOT_MINUTES, brisbaneInstant, isBookableDay, isValidDateStr, isValidSlot, isWithinWindow, overlaps, slotInterval } from '@/lib/slots';
+import { limit, LIMITS } from '@/lib/limits';
+import type { Quota } from '@/lib/limit';
 
 // Strict server-side validation. `date` is the Brisbane calendar day (YYYY-MM-DD), `time` a slot from lib/slots.
 const bookingSchema = z.object({
@@ -19,33 +22,6 @@ const bookingSchema = z.object({
     website: z.string().max(200).optional(), // honeypot: real users never fill this
 });
 
-// Best-effort per-IP rate limit (in memory: per server instance).
-const RATE_LIMIT = 3;
-const RATE_WINDOW_MS = 60_000;
-const hits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-    const now = Date.now();
-    const recent = (hits.get(ip) ?? []).filter(t => now - t < RATE_WINDOW_MS);
-    if (recent.length >= RATE_LIMIT) {
-        hits.set(ip, recent);
-        return true;
-    }
-    recent.push(now);
-    hits.set(ip, recent);
-    if (hits.size > 5000) {
-        for (const [key, times] of hits) {
-            if (times.every(t => now - t >= RATE_WINDOW_MS)) hits.delete(key);
-        }
-    }
-    return false;
-}
-
-function clientIp(req: Request): string {
-    return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-        || req.headers.get('x-real-ip')
-        || 'unknown';
-}
 
 // Public endpoint: returns ONLY the date and time slot of upcoming bookings.
 // Never select or return personal data (name, email, phone, ids) here.
@@ -70,12 +46,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-    if (isRateLimited(clientIp(req))) {
-        return NextResponse.json(
-            { message: 'Too many requests. Please try again in a minute.' },
-            { status: 429, headers: { 'Retry-After': '60' } }
-        );
-    }
+    // Set once a daily place is held; handed back unless the booking is saved.
+    let held: Quota | null = null;
+    let saved = false;
 
     try {
         const body = await req.json();
@@ -94,11 +67,22 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'Please choose a future date and time.' }, { status: 400 });
         }
 
+        // Rejected input never counts. Short burst limit first, to protect the calendar lookup.
+        const ip = clientIp(req);
+        if (!(await limit([LIMITS.booking.ip, ip])).ok) {
+            return NextResponse.json({ message: 'Too many requests. Please try again in a minute.' }, { status: 429, headers: { 'Retry-After': '60' } });
+        }
+
         const clash = () => NextResponse.json({ message: 'That time slot is no longer available.' }, { status: 409 });
 
         // Fresh Google check (not cached) before taking the slot.
         const googleBusy = await getGoogleBusy(date, true);
         if (googleBusy.some(b => overlaps(slot, b))) return clash();
+
+        held = await limit([LIMITS.booking.ipDay, ip], [LIMITS.booking.all]);
+        if (!held.ok) {
+            return NextResponse.json({ message: 'We cannot take more online bookings today. Please call or email us.' }, { status: 429 });
+        }
 
         // Only database work runs inside the transaction; Google/Resend calls stay outside it.
         // Double-booking guard: check Bookings (incl. legacy hourly rows) + Availability blocks and insert atomically.
@@ -117,6 +101,7 @@ export async function POST(req: Request) {
         });
 
         if (!created) return clash();
+        saved = true;
 
         // Saved. Calendar event + emails are best-effort: a failure must never lose or fail the booking.
         const name = `${firstName} ${lastName}`;
@@ -144,5 +129,7 @@ export async function POST(req: Request) {
         }
         console.error("Booking API Error:", error);
         return NextResponse.json({ message: 'An unexpected error occurred' }, { status: 500 });
+    } finally {
+        if (!saved) await held?.release();
     }
 }

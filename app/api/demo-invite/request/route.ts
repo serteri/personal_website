@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { DEFAULT_INDUSTRY, INDUSTRY_KEYS } from '@/lib/voice-demo-industries';
 import { ALERT_EMAIL, escapeHtml, inviteLink, inviteState, newInviteToken, sendMail } from '@/lib/demoInvites';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const byIp = createRateLimiter(3, 60 * 60 * 1000);
 const DAY = 24 * 60 * 60 * 1000;
 
 const bodySchema = z.object({
@@ -30,13 +30,14 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Please check your details and try again.' }, { status: 400 });
     }
     if (body.website?.trim()) return NextResponse.json(OK); // bots: pretend success, do nothing
-    if (byIp(clientIp(req))) {
-        return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
-    }
     if (!process.env.RESEND_API_KEY?.trim()) {
         console.error('Demo invite request misconfigured: RESEND_API_KEY missing');
         return NextResponse.json({ error: 'Requests are temporarily unavailable.' }, { status: 503 });
     }
+
+    const tooMany = () => NextResponse.json({ error: 'Too many requests. Please try again later, or contact us.' }, { status: 429 });
+    const quota = await limit([LIMITS.demoRequest.ip, clientIp(req)], [LIMITS.demoRequest.email, body.email]);
+    if (!quota.ok) return tooMany();
 
     // One inbound invite per email per 24h: re-send the same link instead of minting new free calls.
     const existing = await prisma.demoInvite.findFirst({
@@ -45,13 +46,21 @@ export async function POST(req: Request) {
     });
     if (existing) {
         if (inviteState(existing) === 'ok') {
-            await sendMail({
+            const resent = await sendMail({
                 to: existing.email,
                 subject: 'Your ALTIQDESIGN live voice demo link',
                 html: prospectEmail(existing.contactName ?? body.contactName, inviteLink(existing.token)),
             });
+            if (!resent) await quota.release();
         }
         return NextResponse.json(OK);
+    }
+
+    // The site-wide ceiling counts new invites only (each is worth three paid calls), not re-sent links.
+    const site = await limit([LIMITS.demoRequest.all]);
+    if (!site.ok) {
+        await quota.release();
+        return tooMany();
     }
 
     const invite = await prisma.demoInvite.create({
@@ -76,6 +85,7 @@ export async function POST(req: Request) {
     });
     if (!sent) {
         await prisma.demoInvite.delete({ where: { id: invite.id } }).catch(() => undefined);
+        await Promise.all([quota.release(), site.release()]);
         return NextResponse.json({ error: 'We could not send your demo link. Please try again shortly.' }, { status: 502 });
     }
 
