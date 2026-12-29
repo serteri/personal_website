@@ -1,3 +1,4 @@
+import { LOGO_URL } from '@/lib/brand';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getGuide, guides } from '@/lib/guides';
@@ -23,7 +24,7 @@ export default async function Page({ params }: Props) {
         description: g.description,
         dateModified: g.updated,
         url: `${SITE}/guides/${g.slug}`,
-        author: { '@type': 'Organization', name: 'Altiq Design', url: SITE },
+        author: { '@type': 'Organization', name: 'Altiq Design', url: SITE, logo: LOGO_URL },
     };
     const link = 'inline-flex min-h-[44px] items-center font-medium underline underline-offset-4';
 

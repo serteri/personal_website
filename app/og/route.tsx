@@ -1,9 +1,14 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import { LOGO } from '@/lib/brand';
 
 export const dynamic = 'force-static';
 
 // Social card served at a stable URL (/og) so every page's metadata can point at it.
-export function GET() {
+export async function GET() {
+    const file = await readFile(join(process.cwd(), 'public', LOGO.src));
+    const logo = `data:image/svg+xml;base64,${file.toString('base64')}`;
     return new ImageResponse(
         (
             <div
@@ -19,9 +24,8 @@ export function GET() {
                     borderTop: '16px solid #0F172A',
                 }}
             >
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                    <div style={{ width: 40, height: 40, background: '#2563EB', marginRight: 24 }} />
-                    <div style={{ fontSize: 72, fontWeight: 700, letterSpacing: -2 }}>ALTIQDESIGN</div>
+                <div style={{ display: 'flex' }}>
+                    <img src={logo} width={727} height={100} alt="" />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div style={{ fontSize: 28, color: '#475569', letterSpacing: 4, marginBottom: 20 }}>BRISBANE</div>

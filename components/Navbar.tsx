@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from 'next/navigation';
 import { FiMenu, FiX } from "react-icons/fi";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
@@ -10,6 +11,7 @@ import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import DesktopNav from './DesktopNav';
 import MobileNav from './MobileNav';
 import { NAV_CTA } from '@/lib/navLinks';
+import { LOGO } from '@/lib/brand';
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -80,11 +82,10 @@ export default function Navbar() {
             }}
             transition={{ type: 'spring', stiffness: 200, damping: 25 }}
         >
-            <div className="mx-auto flex h-full w-full max-w-[75rem] items-center justify-between px-4 sm:px-6">
+            <div className="mx-auto flex h-full w-full max-w-[75rem] items-center justify-between px-3 min-[360px]:px-4 sm:px-6">
                 {/* Logo */}
-                <Link href="/" className="flex min-h-[44px] items-center">
-                    <span aria-hidden="true" className="mr-3 inline-block h-3 w-3 rounded-[3px] bg-[#2563EB]" />
-                    <span className={`text-lg font-semibold uppercase tracking-tight text-neutral-950`}>ALTIQDESIGN</span>
+                <Link href="/" className="flex min-h-[44px] shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                    <Image {...LOGO} unoptimized priority className="h-5 w-auto min-[360px]:h-[22px] min-[390px]:h-6 md:h-[30px] lg:h-8" />
                 </Link>
 
                 {/* MASAÜSTÜ NAV COMPONENT'İ */}
@@ -94,7 +95,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-1 md:hidden">
                     <Link
                         href={NAV_CTA.href}
-                        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700"
+                        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg bg-blue-600 px-2.5 min-[360px]:px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700"
                     >
                         {NAV_CTA.label}
                     </Link>
