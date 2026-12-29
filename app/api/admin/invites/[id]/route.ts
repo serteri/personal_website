@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { isAdmin } from '@/lib/demoInvites';
+import { callLimit, isAdmin } from '@/lib/demoInvites';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +14,6 @@ const blankToNull = (max: number) =>
         .transform((v) => (v === '' ? null : v));
 
 const bodySchema = z.union([
-    z.object({ action: z.literal('add_calls') }),
     z.object({ action: z.literal('expire') }),
     z
         .object({ notes: blankToNull(500).optional(), phone: blankToNull(30).optional() })
@@ -36,14 +35,12 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
     const data: Prisma.DemoInviteUpdateInput =
         'action' in body
-            ? body.action === 'add_calls'
-                ? { maxCalls: { increment: 3 } }
-                : { expiresAt: new Date() }
+            ? { expiresAt: new Date() }
             : { ...(body.notes !== undefined && { notes: body.notes }), ...(body.phone !== undefined && { phone: body.phone }) };
 
     try {
         const invite = await prisma.demoInvite.update({ where: { id }, data });
-        return NextResponse.json({ ok: true, maxCalls: invite.maxCalls });
+        return NextResponse.json({ ok: true, maxCalls: callLimit(invite) });
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
             return NextResponse.json({ error: 'Invite not found.' }, { status: 404 });

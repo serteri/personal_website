@@ -10,10 +10,6 @@ export const dynamic = 'force-dynamic';
 const bodySchema = z.object({ plan: z.enum(['pilot', 'starter', 'growth']) });
 
 export async function POST(req: Request) {
-    if (await limit(clientIp(req), LIMITS.checkout.ip)) {
-        return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
-    }
-
     let plan;
     try {
         plan = bodySchema.parse(await req.json()).plan;
@@ -27,7 +23,8 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Checkout is not configured for this plan yet.' }, { status: 500 });
     }
 
-    if (await limit('all', LIMITS.checkout.all)) {
+    const quota = await limit([LIMITS.checkout.ip, clientIp(req)], [LIMITS.checkout.all]);
+    if (!quota.ok) {
         return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
     }
 

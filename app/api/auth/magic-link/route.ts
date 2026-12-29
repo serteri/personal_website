@@ -20,20 +20,23 @@ export async function POST(req: Request) {
     } catch {
         return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
     }
-    // Checked before the account lookup, so known and unknown addresses behave the same.
-    if (await limit(clientIp(req), LIMITS.magicLink.ip) || (await limit(email, LIMITS.magicLink.email)) || (await limit('all', LIMITS.magicLink.all))) {
-        return NextResponse.json({ error: 'Too many requests. Please try again in a few minutes.' }, { status: 429 });
-    }
-
     const apiKey = process.env.RESEND_API_KEY?.trim();
     if (!apiKey) {
         console.error('Magic link misconfigured: RESEND_API_KEY missing');
         return NextResponse.json({ error: 'Login is temporarily unavailable.' }, { status: 503 });
     }
 
+    // Counted before the account lookup, so known and unknown addresses behave the same.
+    if (!(await limit([LIMITS.magicLink.ip, clientIp(req)])).ok) {
+        return NextResponse.json({ error: 'Too many requests. Please try again in a few minutes.' }, { status: 429 });
+    }
+
     try {
         const client = await prisma.client.findUnique({ where: { email }, select: { id: true } });
-        if (client) {
+        // At most three emails per 15 minutes per account, silently. Links last 15 minutes and older ones stay
+        // valid, so someone else's requests cannot leave the client without a working link.
+        const send = client ? await limit([LIMITS.magicLink.email, email]) : null;
+        if (send?.ok) {
             const token = newToken();
             await prisma.magicLinkToken.create({
                 data: { email, token: hashToken(token), expiresAt: new Date(Date.now() + MAGIC_LINK_TTL_MS) },
@@ -47,7 +50,10 @@ export async function POST(req: Request) {
 <p><a href="${link}">Log in to your dashboard</a></p>
 <p>If you didn't request this, you can ignore this email.</p>`,
             });
-            if (error) console.error('Magic link email failed:', error);
+            if (error) {
+                console.error('Magic link email failed:', error);
+                await send.release();
+            }
         }
     } catch (error) {
         console.error('Magic link error:', error);

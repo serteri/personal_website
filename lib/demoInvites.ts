@@ -12,10 +12,14 @@ export const inviteLink = (token: string) => `${siteUrl()}/ai-receptionist?invit
 export const escapeHtml = (v: string) =>
     v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+export const MAX_DEMO_CALLS = 3;
+/** What an invite really allows: never more than three, whatever was stored. */
+export const callLimit = (i: Pick<DemoInvite, 'maxCalls'>) => Math.min(i.maxCalls, MAX_DEMO_CALLS);
+
 export type InviteState = 'ok' | 'expired' | 'exhausted';
 export function inviteState(i: Pick<DemoInvite, 'expiresAt' | 'callsUsed' | 'maxCalls'>): InviteState {
     if (i.expiresAt && i.expiresAt.getTime() <= Date.now()) return 'expired';
-    if (i.callsUsed >= i.maxCalls) return 'exhausted';
+    if (i.callsUsed >= callLimit(i)) return 'exhausted';
     return 'ok';
 }
 

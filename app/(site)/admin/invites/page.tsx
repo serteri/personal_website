@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { inviteLink, isAdmin } from "@/lib/demoInvites";
+import { callLimit, inviteLink, isAdmin } from "@/lib/demoInvites";
 import { getIndustry } from "@/lib/voice-demo-industries";
 import { AdminLogout, CallsCell, CreateInviteForm, InviteActions } from "@/components/AdminInvites";
 
@@ -80,7 +80,7 @@ export default async function InvitesPage() {
                         </div>
                       </td>
                       <td className="py-3 pr-4">
-                        <CallsCell id={i.id} used={i.callsUsed} max={i.maxCalls} />
+                        <CallsCell used={i.callsUsed} max={callLimit(i)} />
                       </td>
                       <td className="whitespace-nowrap py-3 pr-4 text-xs leading-relaxed text-slate-600">
                         <div>Created: {fmt(i.createdAt)}</div>

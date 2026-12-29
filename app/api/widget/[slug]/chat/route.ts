@@ -84,10 +84,6 @@ function transcriptOf(messages: { role: string; content: string }[], reply: stri
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    if (await limit(clientIp(req), LIMITS.widgetChat.ip, LIMITS.widgetChat.ipDay)) {
-        return NextResponse.json({ reply: 'You are sending messages very quickly. Please try again in a few minutes.' }, { status: 429 });
-    }
-
     let body;
     try {
         body = requestSchema.parse(await req.json());
@@ -113,9 +109,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         return NextResponse.json({ reply: "Sorry, the chat isn't available right now. Please call us instead." }, { status: 503 });
     }
 
-    // Per widget, so one client's traffic cannot use up another's.
-    if (await limit(widget.slug, LIMITS.widgetChat.widget)) {
-        return NextResponse.json({ reply: 'This chat is very busy today. Please call us instead.' }, { status: 429 });
+    // Everything is counted per widget, so one client's traffic cannot use up another's.
+    const visitor = `${widget.slug}|${clientIp(req)}`;
+    const quota = await limit([LIMITS.widgetChat.ip, visitor], [LIMITS.widgetChat.ipDay, visitor], [LIMITS.widgetChat.widget, widget.slug]);
+    if (!quota.ok) {
+        const reply =
+            quota.blocked === LIMITS.widgetChat.widget.name
+                ? 'This chat is very busy today. Please call us instead.'
+                : 'You are sending messages very quickly. Please try again in a few minutes.';
+        return NextResponse.json({ reply }, { status: 429 });
     }
 
     const controller = new AbortController();
@@ -144,6 +146,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         });
     } catch (error) {
         console.error('Widget chat error:', slug, error);
+        await quota.release();
         return NextResponse.json({ reply: "Sorry, I'm having trouble right now. Please try again, or call us directly." }, { status: 502 });
     } finally {
         clearTimeout(timer);

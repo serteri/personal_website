@@ -29,10 +29,6 @@ const contactSchema = z.object({
 const oneLine = (v: string) => v.replace(/[\r\n]+/g, ' ').trim();
 
 export async function POST(req: Request) {
-    if (await limit(clientIp(req), LIMITS.contact.ip)) {
-        return NextResponse.json({ message: 'Too many messages. Please try again in a few minutes.' }, { status: 429 });
-    }
-
     const body = await req.json().catch(() => null);
     // Honeypot: pretend success, send nothing.
     if (typeof body?.website === 'string' && body.website.trim() !== '') return NextResponse.json({ message: 'Message sent.' });
@@ -41,8 +37,10 @@ export async function POST(req: Request) {
     if (!parsed.success) {
         return NextResponse.json({ message: parsed.error.issues[0]?.message ?? 'Please check the form and try again.' }, { status: 400 });
     }
-    if (await limit('all', LIMITS.contact.all)) {
-        return NextResponse.json({ message: 'We cannot accept more messages today. Please email or call us instead.' }, { status: 429 });
+    const quota = await limit([LIMITS.contact.ip, clientIp(req)], [LIMITS.contact.all]);
+    if (!quota.ok) {
+        const message = quota.blocked === LIMITS.contact.all.name ? 'We cannot accept more messages today. Please email or call us instead.' : 'Too many messages. Please try again in a few minutes.';
+        return NextResponse.json({ message }, { status: 429 });
     }
     const { name, email, business, phone, message } = parsed.data;
 
@@ -72,6 +70,7 @@ export async function POST(req: Request) {
     });
 
     if (!emailed && !saved) {
+        await quota.release();
         return NextResponse.json({ message: 'We couldn’t send your message right now. Please email us directly or book a call.' }, { status: 502 });
     }
     return NextResponse.json({ message: 'Message sent.' });

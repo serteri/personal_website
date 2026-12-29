@@ -221,14 +221,6 @@ function json(body: ReceptionistResponse, status = 200, headers?: Record<string,
 }
 
 export async function POST(req: Request) {
-    if (await limit(clientIp(req), LIMITS.receptionist.ip, LIMITS.receptionist.ipDay)) {
-        return json(
-            { reply: 'You are sending messages very quickly. Please try again in a few minutes, or book a call.', showBookingCard: true },
-            429,
-            { 'Retry-After': '600' }
-        );
-    }
-
     let parsed;
     try {
         parsed = requestSchema.parse(await req.json());
@@ -259,8 +251,17 @@ export async function POST(req: Request) {
         );
     }
 
-    if (await limit('all', LIMITS.receptionist.all)) {
-        return json({ reply: 'The demo is very busy today. You can still book a 15-minute call with the team.', showBookingCard: true }, 429);
+    // Counted only for a message that will reach the AI, and handed back if no reply is produced.
+    const ip = clientIp(req);
+    const quota = await limit([LIMITS.receptionist.ip, ip], [LIMITS.receptionist.ipDay, ip], [LIMITS.receptionist.all]);
+    if (!quota.ok) {
+        const reply =
+            quota.blocked === LIMITS.receptionist.ip.name
+                ? 'You are sending messages very quickly. Please try again in a few minutes, or book a call.'
+                : quota.blocked === LIMITS.receptionist.ipDay.name
+                  ? "You've reached today's limit for the demo. You can still book a 15-minute call with the team."
+                  : 'The demo is very busy today. You can still book a 15-minute call with the team.';
+        return json({ reply, showBookingCard: true }, 429, { 'Retry-After': String(quota.retryAfter) });
     }
 
     const controller = new AbortController();
@@ -285,6 +286,7 @@ export async function POST(req: Request) {
         });
     } catch (error) {
         console.error('Receptionist error:', error);
+        await quota.release();
         return json(
             { reply: "Sorry, I'm having trouble right now. You can book a 15-minute call and we'll pick this up there.", showBookingCard: true },
             502

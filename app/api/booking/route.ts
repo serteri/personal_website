@@ -8,6 +8,7 @@ import { createCalendarEvent } from '@/lib/googleCalendar';
 import { manageUrlFor, sendBookingEmails } from '@/lib/bookingEmail';
 import { CLOSED_DAY_MESSAGE, SLOT_MINUTES, brisbaneInstant, isBookableDay, isValidDateStr, isValidSlot, isWithinWindow, overlaps, slotInterval } from '@/lib/slots';
 import { limit, LIMITS } from '@/lib/limits';
+import type { Quota } from '@/lib/limit';
 
 // Strict server-side validation. `date` is the Brisbane calendar day (YYYY-MM-DD), `time` a slot from lib/slots.
 const bookingSchema = z.object({
@@ -45,12 +46,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-    if (await limit(clientIp(req), LIMITS.booking.ip)) {
-        return NextResponse.json(
-            { message: 'Too many requests. Please try again in a minute.' },
-            { status: 429, headers: { 'Retry-After': '60' } }
-        );
-    }
+    // Set once a daily place is held; handed back unless the booking is saved.
+    let held: Quota | null = null;
+    let saved = false;
 
     try {
         const body = await req.json();
@@ -69,9 +67,10 @@ export async function POST(req: Request) {
             return NextResponse.json({ message: 'Please choose a future date and time.' }, { status: 400 });
         }
 
-        // Counted only for requests that could take a slot and send email.
-        if ((await limit(clientIp(req), LIMITS.booking.ipDay)) || (await limit('all', LIMITS.booking.all))) {
-            return NextResponse.json({ message: 'We cannot take more online bookings today. Please call or email us.' }, { status: 429 });
+        // Rejected input never counts. Short burst limit first, to protect the calendar lookup.
+        const ip = clientIp(req);
+        if (!(await limit([LIMITS.booking.ip, ip])).ok) {
+            return NextResponse.json({ message: 'Too many requests. Please try again in a minute.' }, { status: 429, headers: { 'Retry-After': '60' } });
         }
 
         const clash = () => NextResponse.json({ message: 'That time slot is no longer available.' }, { status: 409 });
@@ -79,6 +78,11 @@ export async function POST(req: Request) {
         // Fresh Google check (not cached) before taking the slot.
         const googleBusy = await getGoogleBusy(date, true);
         if (googleBusy.some(b => overlaps(slot, b))) return clash();
+
+        held = await limit([LIMITS.booking.ipDay, ip], [LIMITS.booking.all]);
+        if (!held.ok) {
+            return NextResponse.json({ message: 'We cannot take more online bookings today. Please call or email us.' }, { status: 429 });
+        }
 
         // Only database work runs inside the transaction; Google/Resend calls stay outside it.
         // Double-booking guard: check Bookings (incl. legacy hourly rows) + Availability blocks and insert atomically.
@@ -97,6 +101,7 @@ export async function POST(req: Request) {
         });
 
         if (!created) return clash();
+        saved = true;
 
         // Saved. Calendar event + emails are best-effort: a failure must never lose or fail the booking.
         const name = `${firstName} ${lastName}`;
@@ -124,5 +129,7 @@ export async function POST(req: Request) {
         }
         console.error("Booking API Error:", error);
         return NextResponse.json({ message: 'An unexpected error occurred' }, { status: 500 });
+    } finally {
+        if (!saved) await held?.release();
     }
 }
