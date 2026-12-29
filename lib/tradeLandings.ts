@@ -279,7 +279,7 @@ export const tradeLandings: TradeLanding[] = [
         slug: 'ai-receptionist-brisbane-air-conditioning',
         trade: 'air conditioning technicians',
         tradeSingular: 'air conditioning technician',
-        title: 'AI Receptionist for Brisbane Air Conditioning Techs',
+        title: 'AI Receptionist for Brisbane Air Con Techs',
         description:
             '24/7 AI receptionist for Brisbane air conditioning businesses: answers while you’re on the job, triages breakdowns and captures suburb and system type.',
         eyebrow: 'For Brisbane & South East Queensland air conditioning businesses',

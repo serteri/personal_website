@@ -42,7 +42,31 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
                     ← Back to projects
                 </Link>
 
-                <div className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-sm">
+                <p className={`mt-6 ${label}`}>
+                    Company-owned product · built and run by Altiq Design
+                    {cs.year ? ` · ${cs.year}` : ""}
+                </p>
+                <h1 className="mt-2 text-4xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{cs.title}</h1>
+                <p className="mt-4 text-lg text-muted">{cs.summary}</p>
+
+                <div className="mt-5 flex flex-wrap gap-2">
+                    {cs.tags.map((t) => (
+                        <span key={t} className="rounded-full border border-neutral-200 bg-stone-50 px-3 py-0.5 font-mono text-xs uppercase tracking-wider text-neutral-700">
+                            {t}
+                        </span>
+                    ))}
+                </div>
+
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <Link href="/booking" className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-blue-600 px-8 text-base font-semibold text-white shadow-sm hover:bg-blue-700">
+                        Book a Call
+                    </Link>
+                    <a href={cs.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-neutral-300 px-8 text-base font-semibold hover:border-blue-600 hover:text-blue-700">
+                        Visit live site ↗
+                    </a>
+                </div>
+
+                <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-sm">
                     {cs.coverImage ? (
                         <Image
                             src={cs.coverImage}
@@ -59,30 +83,6 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
                         </div>
                     )}
                 </div>
-
-                <p className={`mt-10 ${label}`}>
-                    Company-owned product · built and run by Altiq Design
-                    {cs.year ? ` · ${cs.year}` : ""}
-                </p>
-                <h1 className="mt-2 text-4xl font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{cs.title}</h1>
-                <p className="mt-4 text-lg text-muted">{cs.summary}</p>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                    {cs.tags.map((t) => (
-                        <span key={t} className="rounded-full border border-neutral-200 bg-stone-50 px-3 py-0.5 font-mono text-xs uppercase tracking-wider text-neutral-700">
-                            {t}
-                        </span>
-                    ))}
-                </div>
-
-                <a
-                    href={cs.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-8 inline-flex rounded-full bg-blue-600 px-8 py-3.5 text-base font-semibold text-white shadow-sm transition-all hover:-tranneutral-y-0.5 hover:shadow-md"
-                >
-                    Visit live site ↗
-                </a>
 
                 {cs.disclaimer && (
                     <p className="mt-8 rounded-xl border border-neutral-200/80 bg-stone-50 px-4 py-3 text-sm text-muted">{cs.disclaimer}</p>
@@ -149,6 +149,9 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
 
                 <section className="pt-10">
                     <h2 className="text-2xl font-semibold tracking-tight">Want something like this for your business?</h2>
+                    <Link href="/booking" className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-blue-600 px-8 font-semibold text-white hover:bg-blue-700 sm:w-auto">
+                        Book a Call
+                    </Link>
                     <ul className="mt-3 flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-8">
                         {services
                             .filter((sv) => sv.caseStudies.includes(cs.slug))
