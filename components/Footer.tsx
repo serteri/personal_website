@@ -1,18 +1,16 @@
 import Image from 'next/image';
 import { LOGO } from '@/lib/brand';
 import Link from 'next/link';
-import { services } from '@/lib/services';
+import { SERVICE_LINKS } from '@/lib/navLinks';
 import { tradeLandings } from '@/lib/tradeLandings';
 
 const columns = [
     {
         title: 'Services',
         links: [
-            // Homepage order: web, AI receptionist, software, then the two supporting services
-            ...services.slice(0, 1).map((s) => ({ name: s.title, href: `/services/${s.slug}` })),
-            { name: 'AI Voice & Receptionist', href: '/ai-receptionist' },
+            // Same names and order as the header menu, then the free audit
+            ...SERVICE_LINKS.map((s) => ({ name: s.label, href: s.href })),
             ...(process.env.WEBSITE_AUDIT_ENABLED?.trim() === 'true' ? [{ name: 'Free Website Audit', href: '/website-audit' }] : []),
-            ...services.slice(1).map((s) => ({ name: s.title, href: `/services/${s.slug}` })),
         ],
     },
     {
