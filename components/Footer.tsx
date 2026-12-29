@@ -21,6 +21,7 @@ const columns = [
         title: 'Company',
         links: [
             { name: 'Our Work', href: '/#work' },
+            { name: 'Guides', href: '/guides' },
             { name: 'About Serter Iyigunlu', href: '/about' },
             { name: 'Contact', href: '/contact' },
             { name: 'Book a call', href: '/booking' },

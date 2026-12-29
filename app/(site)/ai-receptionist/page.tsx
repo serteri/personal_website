@@ -272,6 +272,7 @@ export default function AiReceptionistPage() {
                     ))}
                   </ul>
                   <p className="mt-4 max-w-md text-xs text-neutral-500">Custom suburb and urgency rules are a Growth plan feature, not part of the pilot or Starter.</p>
+                  <p className="mt-2 text-sm"><Link href="/guides/ai-receptionist-cost-australia" className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-4">What an AI receptionist costs in Australia</Link></p>
                 </div>
                 <PlanCheckoutButton plan="pilot" className={`${btnPrimary} w-full md:w-auto`}>Start 30-Day Pilot — $99</PlanCheckoutButton>
               </div>
