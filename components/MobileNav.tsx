@@ -58,12 +58,12 @@ export default function MobileNav({ isOpen, closeMenu }: MobileNavProps) {
                                                         href={s.href}
                                                         onClick={closeMenu}
                                                         aria-current={active ? 'page' : undefined}
-                                                        className={`group flex min-h-[56px] items-center gap-3 rounded-lg px-2 py-2 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 motion-reduce:transition-none ${active ? 'bg-blue-50' : 'active:bg-slate-100'}`}
+                                                        className={`group flex min-h-[48px] items-center gap-3 min-[360px]:min-h-[56px] rounded-lg px-2 py-2 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 motion-reduce:transition-none ${active ? 'bg-blue-50' : 'active:bg-slate-100'}`}
                                                     >
                                                         <ServiceIcon href={s.href} active={active} />
                                                         <span className="min-w-0">
                                                             <span className={`block text-base font-medium ${active ? 'text-blue-700' : 'text-neutral-950'}`}>{s.label}</span>
-                                                            <span className="block text-sm leading-5 text-neutral-600">{s.description}</span>
+                                                            <span className="hidden text-sm leading-5 text-neutral-600 min-[360px]:block">{s.description}</span>
                                                         </span>
                                                     </Link>
                                                 </li>
