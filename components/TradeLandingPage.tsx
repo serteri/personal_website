@@ -41,13 +41,15 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
             <main>
                 {/* Hero */}
                 <section className="border-b border-neutral-200 bg-white px-4">
-                    <div className="mx-auto max-w-6xl py-20 md:py-28">
+                    <div className="mx-auto max-w-6xl pb-20 pt-8 md:py-28">
                         <p className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">{t.eyebrow}</p>
-                        <h1 className="mt-6 max-w-4xl text-balance text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl md:text-6xl">{t.h1}</h1>
-                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 md:text-xl">{t.subhead}</p>
-                        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
+                        <h1 className="mt-6 max-w-4xl text-balance text-[1.75rem] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-5xl md:text-6xl">{t.heading}</h1>
+                        <p className="mt-3 max-w-2xl text-balance text-lg font-medium leading-snug md:text-2xl">{t.tagline}</p>
+                        <p className="mt-4 max-w-xl text-base leading-relaxed text-neutral-600 md:mt-6 md:text-xl">{t.subhead}</p>
+                        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8 md:mt-10">
                             <Link href="/ai-receptionist#demo" className={`${btn} ${focus}`}>Try the live demo</Link>
                             <Link href="/ai-receptionist#pricing" className={`${textLink} ${focus}`}>Or start the 30-day pilot, $99 AUD →</Link>
+                            <Link href="/booking" className={`${textLink} ${focus}`}>Book a 20-minute call</Link>
                         </div>
                         <p className="mt-8 font-mono text-xs uppercase tracking-[0.12em] text-neutral-500">$99 AUD 30-day pilot · $0 setup fee · keep your existing number · cancel anytime</p>
                     </div>
@@ -158,6 +160,31 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                                     <p className="mt-3 leading-relaxed text-neutral-600">{s.text}</p>
                                 </div>
                             ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* Price and next step */}
+                <section className="border-t border-neutral-200 bg-stone-50 px-4 py-20 md:py-24">
+                    <div className="mx-auto max-w-6xl">
+                        <h2 className="max-w-3xl text-2xl font-semibold tracking-tight md:text-3xl">What it costs a {t.tradeSingular} business</h2>
+                        <dl className="mt-10 grid gap-x-10 md:grid-cols-3">
+                            {[
+                                ['30-day pilot', '$99 AUD once', '100 voice minutes. No setup fee.'],
+                                ['Starter', '$149 AUD a month', '150 voice minutes, then $0.60 a minute.'],
+                                ['Growth', '$249 AUD a month', '400 voice minutes, then $0.50 a minute.'],
+                            ].map(([name, price, note]) => (
+                                <div key={name} className="border-t border-neutral-950 py-6">
+                                    <dt className="text-lg font-semibold tracking-tight">{name}</dt>
+                                    <dd className="mt-2 text-2xl font-semibold">{price}</dd>
+                                    <dd className="mt-2 leading-relaxed text-neutral-600">{note}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8">
+                            <Link href="/booking" className={`${btn} ${focus}`}>Book a 20-minute call</Link>
+                            <Link href="/contact" className={`${textLink} ${focus}`}>Send an enquiry</Link>
+                            <Link href="/ai-receptionist#pricing" className={`${textLink} ${focus}`}>Compare what each plan includes →</Link>
                         </div>
                     </div>
                 </section>

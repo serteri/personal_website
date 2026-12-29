@@ -4,7 +4,7 @@
 import { after } from 'next/server';
 import prisma from '@/lib/prisma';
 import { ALERT_EMAIL, escapeHtml, sendMail } from '@/lib/demoInvites';
-import { createLimit, DAY, type Entry, type Rule } from './limit';
+import { configured, createLimit, DAY, type Entry, type Rule } from './limit';
 
 const rule = (name: string, max: number, seconds: number): Rule => ({ name, max, seconds });
 const watched = (name: string, max: number, seconds = DAY): Rule => ({ name, max, seconds, alert: true });
@@ -17,7 +17,7 @@ export const LIMITS = {
     demoFollowUp: { ip: rule('followup.ip', 8, 10 * MIN), all: watched('followup.all', 60) },
     // Paid voice minutes, capped at three per call. "now" keeps demos well below the account's
     // concurrent-call allowance, which paying clients' phone agents share.
-    webCall: { ip: rule('call.ip', 20, 10 * MIN), now: rule('call.now', 5, 3 * MIN), all: watched('call.all', 40) },
+    webCall: { ip: rule('call.ip', 20, 10 * MIN), now: rule('call.now', 5, 3 * MIN), all: watched('call.all', configured(process.env.DEMO_DAILY_CALL_LIMIT, 10)) },
     // Paid AI replies on the public demo.
     receptionist: { ip: rule('chat.ip', 20, 10 * MIN), ipDay: rule('chat.ipday', 30, DAY), all: watched('chat.all', 300) },
     // Clients' own chat widgets: counted per widget, never against the public demo.

@@ -10,7 +10,8 @@ export interface TradeLanding {
     title: string; // before the "| Altiq Design" template
     description: string;
     eyebrow: string;
-    h1: string;
+    heading: string // the <h1>: what people search for
+    tagline: string;
     subhead: string;
     scenariosTitle: string;
     scenariosIntro: string;
@@ -35,11 +36,12 @@ export const tradeLandings: TradeLanding[] = [
         slug: 'ai-receptionist-brisbane-plumbers',
         trade: 'plumbers',
         tradeSingular: 'plumber',
-        title: '24/7 AI Receptionist for Brisbane Plumbers',
+        title: 'AI Receptionist for Plumbers in Brisbane',
+        heading: 'AI receptionist for Brisbane plumbers',
         description:
             '24/7 AI receptionist for Brisbane plumbers: answers after hours, triages burst pipes and blocked drains, and sends you the suburb and callback number.',
         eyebrow: 'For Brisbane & South East Queensland plumbers',
-        h1: 'Stop losing burst-pipe jobs while you’re under a house.',
+        tagline: 'Stop losing burst-pipe jobs while you’re under a house.',
         subhead:
             'Your phone rings when you’re in a roof cavity, on a tools-down job or asleep. Sam, our AI receptionist, answers every call 24/7, works out what’s wrong, where and how urgent, and sends you the details so you can call back the jobs worth chasing first.',
         scenariosTitle: 'Built around the calls plumbers actually get',
@@ -128,6 +130,14 @@ export const tradeLandings: TradeLanding[] = [
         ],
         faqs: [
             {
+                q: 'Does it connect to ServiceM8, Tradify or simPRO?',
+                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard, so you can add the job to the system you already use.',
+            },
+            {
+                q: 'What happens when my minutes run out?',
+                a: 'On the 30-day pilot, calls stop being answered once the 100 minutes are used. On Starter and Growth, extra minutes are charged at $0.60 and $0.50 a minute.',
+            },
+            {
                 q: 'How much does an AI receptionist for a plumbing business cost?',
                 a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
@@ -157,11 +167,12 @@ export const tradeLandings: TradeLanding[] = [
         slug: 'ai-receptionist-brisbane-electricians',
         trade: 'electricians',
         tradeSingular: 'electrician',
-        title: 'AI Receptionist for Brisbane Electricians',
+        title: 'AI Receptionist for Electricians in Brisbane',
+        heading: 'AI receptionist for Brisbane electricians',
         description:
             'After-hours call answering for Brisbane electricians. An AI receptionist that triages outages and switchboard faults and sends you the job details.',
         eyebrow: 'For Brisbane & South East Queensland electricians',
-        h1: 'Don’t let a power outage call go to voicemail while you’re on a switchboard.',
+        tagline: 'Don’t let a power outage call go to voicemail while you’re on a switchboard.',
         subhead:
             'You can’t answer the phone with your hands in a live board, and the caller with no power won’t wait for a callback. Sam, our AI receptionist, answers every call 24/7, finds out what’s happening and how urgent it is, and sends you the details so the right jobs get your call first.',
         scenariosTitle: 'Built around the calls electricians actually get',
@@ -250,6 +261,14 @@ export const tradeLandings: TradeLanding[] = [
         ],
         faqs: [
             {
+                q: 'Does it connect to ServiceM8, Tradify or simPRO?',
+                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard, so you can add the job to the system you already use.',
+            },
+            {
+                q: 'What happens when my minutes run out?',
+                a: 'On the 30-day pilot, calls stop being answered once the 100 minutes are used. On Starter and Growth, extra minutes are charged at $0.60 and $0.50 a minute.',
+            },
+            {
                 q: 'How much does an AI receptionist for an electrical business cost?',
                 a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
@@ -258,7 +277,7 @@ export const tradeLandings: TradeLanding[] = [
                 a: 'Forwarding calls takes about 10 seconds from your phone settings. We configure Sam with your business name and hours so it handles calls like your own front desk. Custom suburb and urgent/routine rules are part of the Growth plan.',
             },
             {
-                q: 'Does it sound Australian, and what do customers think?',
+                q: 'Does it sound Australian?',
                 a: 'Sam speaks in natural, friendly Australian English and uses local suburb names. It doesn’t pretend to be a human if asked. Judge the voice yourself with the live voice demo on this page before you commit to anything.',
             },
             {
@@ -279,11 +298,12 @@ export const tradeLandings: TradeLanding[] = [
         slug: 'ai-receptionist-brisbane-air-conditioning',
         trade: 'air conditioning technicians',
         tradeSingular: 'air conditioning technician',
-        title: 'AI Receptionist for Brisbane Air Con Techs',
+        title: 'AI Receptionist for Air Con Techs in Brisbane',
+        heading: 'AI receptionist for Brisbane air conditioning businesses',
         description:
             '24/7 AI receptionist for Brisbane air conditioning businesses: answers while you’re on the job, triages breakdowns and captures suburb and system type.',
         eyebrow: 'For Brisbane & South East Queensland air conditioning businesses',
-        h1: 'Don’t miss the AC breakdown call while you’re in a roof cavity.',
+        tagline: 'Don’t miss the AC breakdown call while you’re in a roof cavity.',
         subhead:
             'When Brisbane hits 35°C+, every dead air conditioner calls at once, and nobody leaves a voicemail. Sam, our AI receptionist, answers every call 24/7, finds out what’s wrong, what system it is and how urgent, and sends you the details so you can return the right calls first.',
         scenariosTitle: 'Built around Brisbane summer HVAC calls',
@@ -371,6 +391,14 @@ export const tradeLandings: TradeLanding[] = [
             { title: 'You get an instant job summary', text: 'The fault, suburb, system type, urgency and callback number reach you straight away, so you can return the no-cooling call first and quote the ducted job when you’re off the tools.' },
         ],
         faqs: [
+            {
+                q: 'Does it connect to ServiceM8, Tradify or simPRO?',
+                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard, so you can add the job to the system you already use.',
+            },
+            {
+                q: 'What happens when my minutes run out?',
+                a: 'On the 30-day pilot, calls stop being answered once the 100 minutes are used. On Starter and Growth, extra minutes are charged at $0.60 and $0.50 a minute.',
+            },
             {
                 q: 'How much does an AI receptionist for an air conditioning business cost?',
                 a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',

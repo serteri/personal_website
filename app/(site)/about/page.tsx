@@ -15,13 +15,13 @@ export const metadata: Metadata = pageMetadata({
 
 export default function About() {
     return (
-       <div className="bg-[#F8FAFC] text-ink">
+       <main className="bg-[#F8FAFC] text-ink">
              <AboutHero />
               <PhilosophySection />
               <ValuesSection />
                 <CallToAction/>
 
-       </div>
+       </main>
 
     )
 }

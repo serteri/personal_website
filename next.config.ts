@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     return [
       // Later entries win for the same header, so the site-wide default comes first.
       { source: "/:path*", headers: [{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] },
+      // The same build is also served on *.vercel.app addresses; only the real domain belongs in search.
+      { source: "/:path*", has: [{ type: "host" as const, value: ".*\\.vercel\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
       {
         source: "/embed/:path*",
         headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
