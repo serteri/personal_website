@@ -12,6 +12,7 @@ import type { Metadata } from 'next';
 import Analytics from '@/components/Analytics';
 import { PRIVACY_GUARD } from '@/lib/analytics';
 import { OG_IMAGE, SITE, jsonLd } from '@/lib/seo';
+import { LOGO_URL } from '@/lib/brand';
 
 const SITE_TITLE = 'Brisbane Web Design, Software & AI Solutions | Altiq Design';
 const SITE_DESCRIPTION =
@@ -47,6 +48,8 @@ const localBusinessJsonLd = {
     '@type': 'ProfessionalService',
     name: 'Altiq Design',
     url: SITE,
+    logo: LOGO_URL,
+    image: LOGO_URL,
     telephone: '+61432672696',
     email: 'serter@altiqdesign.com',
     description: SITE_DESCRIPTION,
@@ -77,8 +80,6 @@ export default async function RootLayout({
             <head>
                 {/* Must stay first: keeps private tokens away from analytics */}
                 <script dangerouslySetInnerHTML={{ __html: PRIVACY_GUARD }} />
-                {/* MANUEL OLARAK EKLEYECEĞİNİZ SATIR */}
-                <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="any" />
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: localBusinessJson }} />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

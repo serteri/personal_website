@@ -1,3 +1,5 @@
+import Image from 'next/image';
+import { LOGO } from '@/lib/brand';
 import Link from 'next/link';
 import { services } from '@/lib/services';
 import { tradeLandings } from '@/lib/tradeLandings';
@@ -36,7 +38,7 @@ const Footer = () => (
         <div className="mx-auto max-w-6xl">
             <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.2fr_1fr_1fr_1fr]">
                 <div className="col-span-2 sm:col-span-1">
-                    <p className="font-semibold uppercase tracking-tight text-ink">Altiqdesign</p>
+                    <Image {...LOGO} unoptimized className="h-10 w-auto" />
                     <p className="mt-2">Albion, Brisbane QLD</p>
                     <p>
                         <a href="tel:+61432672696" className={link}>0432 672 696</a>
