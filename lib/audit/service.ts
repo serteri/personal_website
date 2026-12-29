@@ -111,7 +111,7 @@ export async function getAudit(id: string, deps: Pick<Deps, 'store' | 'now'>): P
     return reply(200, run.report ? { status: run.status, report: run.report } : { status: 'failed' });
 }
 
-export const CONSENT_TEXT = 'I agree that Altiq Design may contact me about this website audit. This does not subscribe me to marketing emails.';
+export const CONSENT_TEXT = 'I agree that Altiq Design may contact me about this website audit, and keep the audited website address with my request until I ask for it to be deleted. This does not subscribe me to marketing emails.';
 
 export async function submitLead(
     body: Record<string, unknown>,
