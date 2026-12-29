@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { escapeHtml, sendMail } from '@/lib/demoInvites';
 import { ownerEmail } from '@/lib/bookingEmail';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const isLimited = createRateLimiter(5, 10 * 60 * 1000);
 
 const optional = (max: number) => z.string().trim().max(max).optional().transform((v) => v || undefined);
 
@@ -29,7 +29,7 @@ const contactSchema = z.object({
 const oneLine = (v: string) => v.replace(/[\r\n]+/g, ' ').trim();
 
 export async function POST(req: Request) {
-    if (isLimited(clientIp(req))) {
+    if (await limit(clientIp(req), LIMITS.contact.ip)) {
         return NextResponse.json({ message: 'Too many messages. Please try again in a few minutes.' }, { status: 429 });
     }
 
@@ -40,6 +40,9 @@ export async function POST(req: Request) {
     const parsed = contactSchema.safeParse(body);
     if (!parsed.success) {
         return NextResponse.json({ message: parsed.error.issues[0]?.message ?? 'Please check the form and try again.' }, { status: 400 });
+    }
+    if (await limit('all', LIMITS.contact.all)) {
+        return NextResponse.json({ message: 'We cannot accept more messages today. Please email or call us instead.' }, { status: 429 });
     }
     const { name, email, business, phone, message } = parsed.data;
 

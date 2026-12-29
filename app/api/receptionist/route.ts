@@ -2,10 +2,10 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { services } from '@/lib/services';
 import { caseStudies } from '@/lib/caseStudies';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
+import { limit, LIMITS } from '@/lib/limits';
 
 const MAX_USER_MESSAGES = 12; // per demo session
-const isLimited = createRateLimiter(20, 10 * 60 * 1000); // 20 requests / 10 min / IP
 
 const requestSchema = z.object({
     messages: z
@@ -221,7 +221,7 @@ function json(body: ReceptionistResponse, status = 200, headers?: Record<string,
 }
 
 export async function POST(req: Request) {
-    if (isLimited(clientIp(req))) {
+    if (await limit(clientIp(req), LIMITS.receptionist.ip, LIMITS.receptionist.ipDay)) {
         return json(
             { reply: 'You are sending messages very quickly. Please try again in a few minutes, or book a call.', showBookingCard: true },
             429,
@@ -257,6 +257,10 @@ export async function POST(req: Request) {
             { reply: "The live demo isn't connected yet. You can still book a 15-minute call and we'll walk you through it.", showBookingCard: true },
             503
         );
+    }
+
+    if (await limit('all', LIMITS.receptionist.all)) {
+        return json({ reply: 'The demo is very busy today. You can still book a 15-minute call with the team.', showBookingCard: true }, 429);
     }
 
     const controller = new AbortController();

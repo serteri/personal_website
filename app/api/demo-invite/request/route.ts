@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { DEFAULT_INDUSTRY, INDUSTRY_KEYS } from '@/lib/voice-demo-industries';
 import { ALERT_EMAIL, escapeHtml, inviteLink, inviteState, newInviteToken, sendMail } from '@/lib/demoInvites';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const byIp = createRateLimiter(3, 60 * 60 * 1000);
 const DAY = 24 * 60 * 60 * 1000;
 
 const bodySchema = z.object({
@@ -30,12 +30,17 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Please check your details and try again.' }, { status: 400 });
     }
     if (body.website?.trim()) return NextResponse.json(OK); // bots: pretend success, do nothing
-    if (byIp(clientIp(req))) {
+    if (await limit(clientIp(req), LIMITS.demoRequest.ip)) {
         return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
     }
     if (!process.env.RESEND_API_KEY?.trim()) {
         console.error('Demo invite request misconfigured: RESEND_API_KEY missing');
         return NextResponse.json({ error: 'Requests are temporarily unavailable.' }, { status: 503 });
+    }
+
+    // Per address, then a site-wide ceiling: new addresses and new IPs cannot run up the bill.
+    if ((await limit(body.email, LIMITS.demoRequest.email)) || (await limit('all', LIMITS.demoRequest.all))) {
+        return NextResponse.json({ error: 'Too many requests. Please try again later, or contact us.' }, { status: 429 });
     }
 
     // One inbound invite per email per 24h: re-send the same link instead of minting new free calls.

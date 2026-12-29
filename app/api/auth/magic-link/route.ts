@@ -2,14 +2,13 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { Resend } from 'resend';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { hashToken, newToken, MAGIC_LINK_TTL_MS, siteUrl } from '@/lib/clientAuth';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const byIp = createRateLimiter(10, 15 * 60 * 1000);
-const byEmail = createRateLimiter(3, 15 * 60 * 1000); // stops mail-bombing one address
 const bodySchema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
 
 const GENERIC = 'If you have a registered account, a login link has been sent.';
@@ -21,7 +20,8 @@ export async function POST(req: Request) {
     } catch {
         return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
     }
-    if (byIp(clientIp(req)) || byEmail(email)) {
+    // Checked before the account lookup, so known and unknown addresses behave the same.
+    if (await limit(clientIp(req), LIMITS.magicLink.ip) || (await limit(email, LIMITS.magicLink.email)) || (await limit('all', LIMITS.magicLink.all))) {
         return NextResponse.json({ error: 'Too many requests. Please try again in a few minutes.' }, { status: 429 });
     }
 

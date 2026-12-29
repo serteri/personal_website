@@ -5,10 +5,8 @@ import GitHubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcrypt";
 import prisma from "@/lib/prisma";
-import { createRateLimiter } from "@/lib/rateLimit";
+import { limit, LIMITS } from "@/lib/limits";
 
-// Per account and per server instance: slows password guessing without a new service.
-const tooManyAttempts = createRateLimiter(10, 15 * 60 * 1000);
 const INVALID = "Invalid email or password.";
 
 export const authOptions: AuthOptions = {
@@ -35,7 +33,7 @@ export const authOptions: AuthOptions = {
                 if (!credentials?.email || !credentials?.password) {
                     throw new Error(INVALID);
                 }
-                if (tooManyAttempts(credentials.email.trim().toLowerCase())) {
+                if (await limit(credentials.email.trim().toLowerCase(), LIMITS.signIn.account)) {
                     throw new Error("Too many attempts. Please try again later.");
                 }
 

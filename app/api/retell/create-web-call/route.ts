@@ -1,19 +1,19 @@
 import { NextResponse } from 'next/server';
 import { after } from 'next/server';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { readInviteCookie } from '@/lib/inviteSession';
 import { ALERT_EMAIL, escapeHtml, inviteState, sendMail } from '@/lib/demoInvites';
 import { getIndustry, resolveAgentId } from '@/lib/voice-demo-industries';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const isLimited = createRateLimiter(20, 10 * 60 * 1000); // blunt per-IP guard on top of per-invite limits
 const FORBIDDEN = { error: 'This demo link is invalid, expired, or has no calls left.' };
 
 export async function POST(req: Request) {
-    if (isLimited(clientIp(req))) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
+    if (await limit(clientIp(req), LIMITS.webCall.ip)) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
 
     const apiKey = process.env.RETELL_API_KEY?.trim();
     if (!apiKey) {
@@ -35,6 +35,8 @@ export async function POST(req: Request) {
         console.error('Voice demo misconfigured: no Retell agent ID', { industry: industry.key, envVar: industry.envVar });
         return NextResponse.json({ error: 'Voice demo is not configured on the server.' }, { status: 500 });
     }
+
+    if (await limit('all', LIMITS.webCall.all)) return NextResponse.json({ error: 'The voice demo is busy today. Please try again tomorrow.' }, { status: 429 });
 
     // Reserve one call atomically (two concurrent requests can't both take the last call)
     const reserved = await prisma.demoInvite.updateMany({

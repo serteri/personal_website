@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { readInviteCookie } from '@/lib/inviteSession';
 import { ALERT_EMAIL, escapeHtml, sendMail } from '@/lib/demoInvites';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const isLimited = createRateLimiter(8, 10 * 60 * 1000);
 
 const bodySchema = z.discriminatedUnion('kind', [
     z.object({
@@ -26,7 +26,7 @@ const oneLine = (v: string) => v.replace(/[\r\n]+/g, ' ').trim();
 // Post-demo actions from the invite link: callback request (phone only) or 1-click feedback.
 // The invite supplies name/email, so visitors only type a phone number. Always emails the owner.
 export async function POST(req: Request) {
-    if (isLimited(clientIp(req))) return NextResponse.json({ message: 'Too many requests. Please try again later.' }, { status: 429 });
+    if (await limit(clientIp(req), LIMITS.demoFollowUp.ip)) return NextResponse.json({ message: 'Too many requests. Please try again later.' }, { status: 429 });
 
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ message: parsed.error.issues[0]?.path[0] === 'phone' ? 'Please enter a valid phone number.' : 'Invalid request.' }, { status: 400 });
@@ -38,6 +38,8 @@ export async function POST(req: Request) {
     // Any real invite (even used up) may follow up; expiry only matters for making calls.
     const invite = await prisma.demoInvite.findUnique({ where: { token } });
     if (!invite) return NextResponse.json({ message: 'Invalid link.' }, { status: 404 });
+
+    if (await limit('all', LIMITS.demoFollowUp.all)) return NextResponse.json({ message: 'Too many requests. Please try again later.' }, { status: 429 });
 
     const details = `<ul>
 <li><strong>Business:</strong> ${escapeHtml(invite.businessName)}</li>

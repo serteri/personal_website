@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { ADMIN_COOKIE, ADMIN_TTL_SECONDS, adminCookieOptions, adminSecretMatches, createAdminCookieValue } from '@/lib/demoInvites';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 
-const isLimited = createRateLimiter(5, 10 * 60 * 1000); // brute-force guard
 const bodySchema = z.object({ secret: z.string().min(1).max(200) });
 
 export async function POST(req: Request) {
-    if (isLimited(clientIp(req))) return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
+    if (await limit(clientIp(req), LIMITS.adminLogin.ip) || (await limit('all', LIMITS.adminLogin.all))) return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
     const cookieValue = createAdminCookieValue();
     if (!cookieValue) return NextResponse.json({ error: 'ADMIN_SECRET is not configured.' }, { status: 500 });
 

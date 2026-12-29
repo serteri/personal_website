@@ -2,15 +2,15 @@ import { NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import type { ChatWidget } from '@prisma/client';
 import prisma from '@/lib/prisma';
-import { createRateLimiter, clientIp } from '@/lib/rateLimit';
+import { clientIp } from '@/lib/rateLimit';
 import { callLlm, extractJson, llmConfigured } from '@/lib/llm';
 import { escapeHtml, sendMail } from '@/lib/demoInvites';
+import { limit, LIMITS } from '@/lib/limits';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const MAX_USER_MESSAGES = 20;
-const isLimited = createRateLimiter(40, 10 * 60 * 1000); // per IP
 
 const requestSchema = z.object({
     conversationId: z.string().uuid(),
@@ -84,7 +84,7 @@ function transcriptOf(messages: { role: string; content: string }[], reply: stri
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    if (isLimited(clientIp(req))) {
+    if (await limit(clientIp(req), LIMITS.widgetChat.ip, LIMITS.widgetChat.ipDay)) {
         return NextResponse.json({ reply: 'You are sending messages very quickly. Please try again in a few minutes.' }, { status: 429 });
     }
 
@@ -111,6 +111,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     if (!llmConfigured()) {
         console.error('Widget chat misconfigured: no ANTHROPIC_API_KEY / OPENAI_API_KEY');
         return NextResponse.json({ reply: "Sorry, the chat isn't available right now. Please call us instead." }, { status: 503 });
+    }
+
+    // Per widget, so one client's traffic cannot use up another's.
+    if (await limit(widget.slug, LIMITS.widgetChat.widget)) {
+        return NextResponse.json({ reply: 'This chat is very busy today. Please call us instead.' }, { status: 429 });
     }
 
     const controller = new AbortController();

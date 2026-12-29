@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { clientIp } from '@/lib/rateLimit';
 import { z } from 'zod';
 import { randomBytes } from 'crypto';
 import { getDbBusy, getGoogleBusy } from '@/lib/availability';
 import { createCalendarEvent } from '@/lib/googleCalendar';
 import { manageUrlFor, sendBookingEmails } from '@/lib/bookingEmail';
 import { CLOSED_DAY_MESSAGE, SLOT_MINUTES, brisbaneInstant, isBookableDay, isValidDateStr, isValidSlot, isWithinWindow, overlaps, slotInterval } from '@/lib/slots';
+import { limit, LIMITS } from '@/lib/limits';
 
 // Strict server-side validation. `date` is the Brisbane calendar day (YYYY-MM-DD), `time` a slot from lib/slots.
 const bookingSchema = z.object({
@@ -19,33 +21,6 @@ const bookingSchema = z.object({
     website: z.string().max(200).optional(), // honeypot: real users never fill this
 });
 
-// Best-effort per-IP rate limit (in memory: per server instance).
-const RATE_LIMIT = 3;
-const RATE_WINDOW_MS = 60_000;
-const hits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-    const now = Date.now();
-    const recent = (hits.get(ip) ?? []).filter(t => now - t < RATE_WINDOW_MS);
-    if (recent.length >= RATE_LIMIT) {
-        hits.set(ip, recent);
-        return true;
-    }
-    recent.push(now);
-    hits.set(ip, recent);
-    if (hits.size > 5000) {
-        for (const [key, times] of hits) {
-            if (times.every(t => now - t >= RATE_WINDOW_MS)) hits.delete(key);
-        }
-    }
-    return false;
-}
-
-function clientIp(req: Request): string {
-    return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-        || req.headers.get('x-real-ip')
-        || 'unknown';
-}
 
 // Public endpoint: returns ONLY the date and time slot of upcoming bookings.
 // Never select or return personal data (name, email, phone, ids) here.
@@ -70,7 +45,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-    if (isRateLimited(clientIp(req))) {
+    if (await limit(clientIp(req), LIMITS.booking.ip)) {
         return NextResponse.json(
             { message: 'Too many requests. Please try again in a minute.' },
             { status: 429, headers: { 'Retry-After': '60' } }
@@ -92,6 +67,11 @@ export async function POST(req: Request) {
         const slot = slotInterval(date, time);
         if (slot.start <= Date.now()) {
             return NextResponse.json({ message: 'Please choose a future date and time.' }, { status: 400 });
+        }
+
+        // Counted only for requests that could take a slot and send email.
+        if ((await limit(clientIp(req), LIMITS.booking.ipDay)) || (await limit('all', LIMITS.booking.all))) {
+            return NextResponse.json({ message: 'We cannot take more online bookings today. Please call or email us.' }, { status: 429 });
         }
 
         const clash = () => NextResponse.json({ message: 'That time slot is no longer available.' }, { status: 409 });
