@@ -8,6 +8,8 @@ export interface Guide {
     intro: string;
     sections: { heading: string; paragraphs?: string[]; list?: string[] }[];
     related: { href: string; label: string };
+    sources?: { label: string; url: string }[];
+    sourcesChecked?: string; // ISO date the source pages were read
 }
 
 export const guides: Guide[] = [
@@ -29,14 +31,14 @@ export const guides: Guide[] = [
                 ],
             },
             {
-                heading: 'A triage script you can copy',
-                paragraphs: ['Use it yourself, give it to whoever answers for you, or use it to test an answering service.'],
+                heading: 'A call script for taking details, not diagnosing',
+                paragraphs: ['Use it yourself, give it to whoever answers for you, or use it to test an answering service. Whoever answers should not name a cause, and should not ask the caller to reset, unplug, open or test anything.'],
                 list: [
-                    'Is anyone hurt, or is there smoke, fire, sparking or a burning smell? If yes: move away from it and call 000.',
-                    'Is there a fallen or damaged power line? If yes: stay well clear and call the electricity distributor’s emergency line.',
-                    'Is the whole property without power, or only part of it?',
-                    'Do the neighbours have power? If they don’t, it is probably a network outage, not a job for you.',
-                    'Will the safety switch or breaker reset, or does it trip again straight away?',
+                    'Is anyone hurt or in danger, or is there fire or smoke? If yes: call 000 now.',
+                    'Is a powerline down or damaged? If yes: stay at least 10 metres away and call 000. In South East Queensland the distributor is Energex, 13 19 62; elsewhere it is Ergon Energy, 13 16 70.',
+                    'Is there a burning smell, sparking or water on anything electrical? If yes: don’t touch it, keep clear, and treat the call as urgent.',
+                    'Is the whole property without power, or only part of it? If neighbours are out too, suggest the caller checks with the distributor.',
+                    'Has a safety switch or breaker tripped and stayed off? Write it down. A safety switch that can’t be reset may mean a fault that needs a licensed electrician.',
                     'Is anything that depends on power at risk, such as medical equipment or refrigerated stock?',
                     'What is the address, the best callback number, and is the caller the owner, tenant or property manager?',
                 ],
@@ -53,9 +55,15 @@ export const guides: Guide[] = [
             },
             {
                 heading: 'What ours does and doesn’t do',
-                paragraphs: ['Altiq’s AI receptionist answers forwarded calls, asks triage questions and sends a written summary to your email and dashboard. It does not book into your calendar, transfer the call to you or connect to job software. If you need those, choose a service that shows them working.'],
+                paragraphs: ['Altiq’s AI receptionist is set up and managed for you. It answers forwarded calls, takes the details and sends a written summary to your email and dashboard. It does not diagnose faults. Calendar booking and call transfer are integrations we configure for a particular business at onboarding and switch on only after they pass testing. It does not connect to job software.'],
             },
         ],
+        sources: [
+            { label: 'Electrical Safety Office Queensland: powerlines and underground cables', url: 'https://www.electricalsafety.qld.gov.au/electrical-safety-outside-home/powerlines-and-underground-cables' },
+            { label: 'Electrical Safety Office Queensland: frequently asked questions (safety switches)', url: 'https://www.electricalsafety.qld.gov.au/frequently-asked-questions' },
+            { label: 'Queensland Government: utilities contacts', url: 'https://www.qld.gov.au/emergency/emergencies-services/utilities-contact' },
+        ],
+        sourcesChecked: '2026-12-29',
         related: { href: '/ai-receptionist-brisbane-electricians', label: 'AI receptionist for Brisbane electricians' },
     },
     {
@@ -69,15 +77,15 @@ export const guides: Guide[] = [
             {
                 heading: 'Safety first',
                 list: [
-                    'Smell of gas: don’t use switches or flames, get out, turn the gas off at the meter if it is safe, and call 000 or the gas emergency line from outside.',
-                    'Water near a switchboard or power points: stay out of the water and don’t touch electrical fittings. Call an electrician, or 000 if anyone is in danger.',
+                    'Smell of gas: don’t light anything and don’t turn electrical devices, including light switches, on or off. If you can still smell it, turn off the gas supply and contact the gas supplier or a gasfitter. If you can still smell gas after that, call 000. Fire, explosion or an uncontrolled leak: call 000 immediately.',
+                    'Water on or near anything electrical: don’t touch or use it. Call a licensed electrician, or 000 if anyone is in danger.',
                 ],
             },
             {
                 heading: 'The questions',
                 list: [
                     'Is water running right now?',
-                    'Can you turn it off at the fixture, or at the water meter?',
+                    'If it is safe and nowhere near anything electrical, can you turn the water off at the fixture or the water meter?',
                     'Is sewage coming up inside the house or yard?',
                     'Is anyone without any water, toilet or hot water?',
                     'Is water getting into ceilings, walls, floors or a neighbouring unit?',
@@ -96,10 +104,15 @@ export const guides: Guide[] = [
                 heading: 'Making it work when you’re under a house',
                 paragraphs: [
                     'Put the script where whoever answers can see it. If nobody answers, choose a voicemail message that asks for the address and whether water is still running, so you can sort messages quickly.',
-                    'Altiq’s AI receptionist can ask standard triage questions on forwarded calls and send you a written summary. It does not transfer calls or book into your calendar, so urgent jobs still depend on you seeing the summary and ringing back.',
+                    'Altiq’s AI receptionist is set up and managed for you. It asks the agreed questions on forwarded calls and sends you a written summary. It does not diagnose. Calendar booking and call transfer are integrations we configure for a particular business at onboarding and switch on only after they pass testing; without them, urgent jobs depend on you seeing the summary and ringing back.',
                 ],
             },
         ],
+        sources: [
+            { label: 'Queensland Government: using natural gas and LPG safely', url: 'https://www.qld.gov.au/emergency/safety/home/gas/gas-safety' },
+            { label: 'Queensland Government: utilities contacts', url: 'https://www.qld.gov.au/emergency/emergencies-services/utilities-contact' },
+        ],
+        sourcesChecked: '2026-12-29',
         related: { href: '/ai-receptionist-brisbane-plumbers', label: 'AI receptionist for Brisbane plumbers' },
     },
     {
@@ -108,7 +121,7 @@ export const guides: Guide[] = [
         seoTitle: 'AI Receptionist Cost in Australia: What You Pay For',
         description: 'What AI receptionists charge Australian small businesses, how minute and call limits work, and the questions that change the real monthly price.',
         updated: '2026-12-29',
-        intro: 'On Australian provider pages we read in December 2026, monthly plans ran from about $20 to about $500, and setup ranged from nothing to about $1,000. The headline price tells you little until you know how many calls it covers and what it does with them.',
+        intro: 'On four Australian provider pages we read on 29 December 2026 (listed below), monthly plans ran from $19 to $497, and one also charged a one-off setup fee of $997. The headline price tells you little until you know how many calls it covers and what it does with them.',
         sections: [
             {
                 heading: 'What changes the price',
@@ -130,7 +143,7 @@ export const guides: Guide[] = [
                     '30-day pilot: $99 AUD once, 100 voice minutes, no setup fee. Calls stop being answered when the minutes are used.',
                     'Starter: $149 AUD a month, 150 voice minutes, then $0.60 a minute.',
                     'Growth: $249 AUD a month, 400 voice minutes, then $0.50 a minute, with custom suburb and urgency rules.',
-                    'None of these books into your calendar, transfers calls or connects to job software.',
+                    'Setup is done for you. Calendar booking and call transfer are not included by default: we configure them for a particular business at onboarding and switch them on only after they pass testing.',
                 ],
             },
             {
@@ -138,6 +151,13 @@ export const guides: Guide[] = [
                 paragraphs: ['If you miss only a few calls a month, a better voicemail message and a habit of ringing back within the hour may be enough. If your callers must be booked on the spot, pick a service that demonstrably books into the system you use.'],
             },
         ],
+        sources: [
+            { label: 'Giday: answering service for tradies ($19 to $299 a month, GST included)', url: 'https://giday.com.au/for-tradies/' },
+            { label: 'AnswR: AI receptionist Brisbane ($99, $199 and $399 monthly plans, and pay as you go)', url: 'https://www.answr.com.au/locations/brisbane' },
+            { label: 'Chime Labs: AI receptionist for tradies ($99 to $399 a month plus GST)', url: 'https://chimelabs.ai/ai-receptionist-for-tradies' },
+            { label: 'TradieUp: AI receptionist for electricians ($997 setup and $497 a month)', url: 'https://tradieup.com.au/electricians' },
+        ],
+        sourcesChecked: '2026-12-29',
         related: { href: '/ai-receptionist', label: 'AI receptionist for Brisbane businesses' },
     },
 ];

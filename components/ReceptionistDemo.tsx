@@ -234,7 +234,7 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                     ))}
                 </div>
             )}
-            <p className="mt-3 text-[11px] text-neutral-400">Demo only: nothing is saved or booked. Current plans send you the details to call back; they do not book into your calendar.</p>
+            <p className="mt-3 text-[11px] text-neutral-400">Demo only: nothing is saved or booked. Live calendar booking is set up per business at onboarding and switched on after testing.</p>
         </div>
     );
 }

@@ -48,6 +48,17 @@ export default async function Page({ params }: Props) {
                         )}
                     </section>
                 ))}
+                {g.sources && (
+                    <section className="mt-12">
+                        <h2 className="text-lg font-semibold tracking-tight">Sources</h2>
+                        {g.sourcesChecked && <p className="mt-2 text-sm text-neutral-500">Read on {new Date(g.sourcesChecked).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}. Pages can change.</p>}
+                        <ul className="mt-3 list-disc pl-5 text-sm leading-relaxed text-neutral-700">
+                            {g.sources.map((x) => (
+                                <li key={x.url}><a href={x.url} rel="noreferrer nofollow" target="_blank" className="inline-flex min-h-[44px] items-center break-words underline underline-offset-4">{x.label}</a></li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
                 <aside className="mt-12 border-t border-neutral-950 pt-6">
                     <p className="flex flex-col gap-x-8 sm:flex-row sm:flex-wrap">
                         <Link href={g.related.href} className={link}>{g.related.label}</Link>

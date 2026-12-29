@@ -10,15 +10,15 @@ import TrackServiceView from "@/components/TrackServiceView";
 import { SITE, jsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-    title: 'AI Receptionist Brisbane: 24/7 Call Answering',
+    title: 'AI Receptionist Brisbane: Set Up and Managed for You',
     description:
-        'A 24/7 AI voice and chat receptionist for Brisbane tradies and clinics. Keep your number and get instant job summaries. From $99 AUD.',
+        'A done-for-you AI receptionist for Brisbane tradies and clinics. We set it up and manage it. Keep your number. From $99 AUD.',
     path: '/ai-receptionist',
 });
 
 const steps = [
-  { n: "01", title: "Keep your existing business number", text: "No new number, no new phone. Your customers keep calling the number they already know." },
-  { n: "02", title: "Forward missed and after-hours calls", text: "Switch on call forwarding from your phone settings in about 10 seconds. Calls you can't pick up go to your AI receptionist." },
+  { n: "01", title: "We set it up for you", text: "You tell us your trade, hours and how you like calls handled. We build your receptionist and test it with you before it goes live." },
+  { n: "02", title: "Forward missed and after-hours calls", text: "Keep your existing number. Switch on call forwarding from your phone settings in about 10 seconds." },
   {
     n: "03",
     title: "Get an instant job summary",
@@ -71,6 +71,8 @@ const inclusions: { row: string; pilot: string; starter: string; growth: string 
   { row: "Price (AUD)", pilot: "$99 once, 30 days", starter: "$149 a month", growth: "$249 a month" },
   { row: "Voice minutes included", pilot: "100", starter: "150 a month", growth: "400 a month" },
   { row: "When minutes run out", pilot: "Calls stop being answered", starter: "$0.60 per extra minute", growth: "$0.50 per extra minute" },
+  { row: "Setup and go-live test call, done by us", pilot: "Included", starter: "Included", growth: "Included" },
+  { row: "Calendar booking or call transfer", pilot: "On request, after testing", starter: "On request, after testing", growth: "On request, after testing" },
   { row: "Web chat", pilot: "Included", starter: "Included", growth: "Included" },
   { row: "Job summaries", pilot: "Included", starter: "Included", growth: "Included" },
   { row: "Custom suburb and urgency rules", pilot: "Not included", starter: "Not included", growth: "Included" },
@@ -143,7 +145,7 @@ export default function AiReceptionistPage() {
               AI Receptionist for Brisbane Businesses
             </h1>
             <p className="hero-rise mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 md:text-xl" style={{ animationDelay: "140ms" }}>
-              Never miss another job call. A 24/7 AI voice and chat receptionist answers the calls you forward to it, captures the job details and sends you an instant summary while you&apos;re on the tools.
+              A done-for-you AI receptionist, not another app to configure. We set it up, test it with you and adjust it. It answers the calls you forward, takes the job details and sends you a summary while you&apos;re on the tools.
             </p>
             <div className="hero-rise mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-8" style={{ animationDelay: "220ms" }}>
               <a href="#demo" className={`${btnPrimary} ${focusLight}`}>Try the live demo</a>
@@ -179,7 +181,7 @@ export default function AiReceptionistPage() {
         {/* How it works */}
         <section className="bg-stone-50 px-4 py-24 md:py-36">
           <div className="mx-auto max-w-6xl">
-            <EditorialHeader index="02" eyebrow="How it works" title="Live in three simple steps" />
+            <EditorialHeader index="02" eyebrow="How it works" title="Done for you in three steps" />
             <ol className="mt-14 grid md:mt-20 md:grid-cols-3 md:gap-x-10">
               {steps.map((s, i) => (
                 <li key={s.n} className="border-t border-neutral-300 py-8 md:py-10">

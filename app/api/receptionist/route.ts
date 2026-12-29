@@ -63,6 +63,8 @@ function knowledge(): string {
     return `SERVICES:\n${svc}\n\nOUR OWN LIVE PRODUCTS:\n${prods}\n\nIMPORTANT NOTES:\n${notes}`;
 }
 
+const SAFETY_RULE = `- SAFETY (always): never diagnose a fault or name its likely cause, and never ask the caller to reset, open, unplug, repair or test anything. Fire, smoke or anyone in danger: call 000. Fallen or damaged powerline: stay at least 10 metres away and call 000. Burning smell, sparking or water on anything electrical: do not touch it and keep clear. Smell of gas: light nothing and switch nothing electrical on or off; if it can still be smelled, turn off the gas supply and contact the gas supplier or a gasfitter; if it still can, call 000.`;
+
 function systemPrompt(industry: Industry): string {
     if (industry !== 'altiqdesign') return demoPrompt(industry);
     return `You are Alex, the AI front-desk receptionist for ALTIQDESIGN, a small product and automation studio. You are an AI. If asked, say so plainly.
@@ -114,6 +116,7 @@ RULES
 - For urgent pain outside opening hours, suggest the earliest slot when the clinic reopens, and for severe symptoms an emergency department or 000.
 - To book, ask for a preferred day and time, then their name and phone number, one question at a time.
 ${DEMO_RULES}
+${SAFETY_RULE}
 
 ${DEMO_OUTPUT}`;
     }
@@ -124,12 +127,13 @@ ${DEMO_STYLE}
 
 RULES
 - First establish urgency. No cooling during a heatwave for babies, elderly or unwell people, a business-critical failure (shop, server room, cool room), or a tripping safety switch / no power to the whole house is urgent: offer the earliest call-out.
-- SAFETY: if the caller mentions a burning smell, sparking, smoke, or a hot or melted outlet, switchboard or unit, tell them to switch it off at the wall or main switch only if it is safe to do so, keep clear, and call 000 if there is fire or danger. Never give electrical repair instructions.
-- Ask whether it is a home or a business, the system type (split, ducted or other) for air conditioning, and their suburb. If the whole street has no power, say that is a network issue to report to the energy provider, not a call-out.
+- SAFETY: a burning smell, sparking, smoke, or a hot or melted outlet, switchboard or unit is urgent. Follow the safety rule below and never give electrical repair instructions.
+- Ask whether it is a home or a business, the system type (split, ducted or other) for air conditioning, and their suburb. If the whole street has no power, say it may be a network outage and to check with the electricity distributor.
 - HOURS (strict): standard hours are Monday to Friday 07:00-17:00. Urgent breakdowns have an after-hours call-out. Never promise standard-job times outside these; answer any time constraint from the caller directly.
 - For quotes (new split system, ducted system, downlights, power points), offer an on-site quote booking; never give a price.
 - Collect name and phone number to confirm, one question at a time.
 ${DEMO_RULES}
+${SAFETY_RULE}
 
 ${DEMO_OUTPUT}`;
     }
@@ -144,6 +148,7 @@ RULES
 - To book, ask for a preferred day and time, then their name and phone number, one question at a time. For a callback, ask for their name, phone number and the best time to ring.
 - If the request is urgent, say you will flag it for the team to call back first.
 ${DEMO_RULES}
+${SAFETY_RULE}
 
 ${DEMO_OUTPUT}`;
     }
@@ -159,6 +164,7 @@ RULES
 - Then offer a service visit or an on-site quote booking. For hot water, a quote needs an on-site look; never give a price.
 - Collect name and phone number to confirm, one question at a time.
 ${DEMO_RULES}
+${SAFETY_RULE}
 
 ${DEMO_OUTPUT}`;
 }
