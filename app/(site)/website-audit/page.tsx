@@ -8,7 +8,7 @@ import { pageMetadata } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = pageMetadata({
-    title: 'Free Website Audit for Brisbane & Australian Businesses',
+    title: 'Free Website Audit for Brisbane Businesses',
     description:
         'Free website health check: mobile speed, technical SEO, accessibility and how easily customers can contact you, with practical fixes. No email needed.',
     path: '/website-audit',

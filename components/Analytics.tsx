@@ -23,7 +23,7 @@ gtag('js', new Date());
 export default function Analytics() {
     usePathname(); // re-render on navigation so a blocked document never mounts the GA scripts
 
-    // One delegated listener covers every booking and phone link, so no link can be double-wired.
+    // One delegated listener covers every booking, phone and email link, so no link can be double-wired.
     useEffect(() => {
         const onClick = (e: MouseEvent) => {
             const a = (e.target as Element | null)?.closest?.('a[href]');
@@ -31,6 +31,7 @@ export default function Analytics() {
             if (!href) return;
             const page = window.location.pathname;
             if (href.startsWith('tel:')) track('phone_click', { page_path: page });
+            else if (href.startsWith('mailto:')) track('email_click', { page_path: page }); // never the address
             else if (href === '/booking' || href.startsWith('/booking?')) track('booking_cta_click', { page_path: page });
         };
         document.addEventListener('click', onClick, true);
