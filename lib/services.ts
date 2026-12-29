@@ -290,7 +290,7 @@ export const services: Service[] = [
         seo: {
             title: "AI App Rescue: Fix Lovable, Bolt & Cursor Apps",
             description: "Brisbane studio that fixes AI-built prototypes: security, database and architecture work so a Lovable, Bolt or Cursor app is ready for real users.",
-            h1: "AI-App Rescue & Hardening",
+            h1: "Fix your Lovable, Bolt or Cursor app before launch",
         },
         benefits: ["Know what is risky before real users find it.", "Keep the work you have already done where it is sound.", "Get a written map of how the app is put together."],
         local: { title: "Brisbane-based review", text: "Our Brisbane studio reviews the code, database and deployment, ranks the problems by risk and fixes the worst first." },
@@ -310,6 +310,18 @@ export const services: Service[] = [
                 ],
             },
             {
+                title: "Before you launch: six things to check",
+                intro: "You can check most of these yourself. If one fails, fix it before real users sign up.",
+                items: [
+                    { title: "Secret keys", text: "No service-role, payment or AI provider keys in the browser code or the repository. A key that has leaked needs replacing, not just removing." },
+                    { title: "Access rules", text: "Sign in as two different test users and try to open each other's records. With Supabase, check row level security is on for every table." },
+                    { title: "Admin pages and API routes", text: "Open them while signed out. They should refuse, on the server and not only in the menu." },
+                    { title: "Payments", text: "Webhook signatures are checked, and access changes when a payment fails or is refunded." },
+                    { title: "Abuse limits", text: "Anything that sends email, calls an AI model or costs money has a limit." },
+                    { title: "Backups", text: "You know how to restore the database, and you have tried it once." },
+                ],
+            },
+            {
                 title: "Initial technical assessment",
                 intro: "A proposed first step before any rebuild. The fee and exact scope are agreed in writing before work starts.",
                 items: [
@@ -321,6 +333,7 @@ export const services: Service[] = [
             },
         ],
         faqs: [
+            { q: "Is my Lovable, Bolt or Cursor app safe to launch?", a: "It depends on what was generated, not on the tool. Check secret keys, access rules between users, admin routes, payment webhooks and backups first." },
             { q: "Do you need to rebuild it from scratch?", a: "Not by default. The assessment is there to separate what is sound from what needs replacing." },
             { q: "Which tools' projects do you take on?", a: "Projects started with Lovable, Bolt, Cursor and similar. What matters is access to the source code." },
             { q: "Can you look at it if it is already live?", a: "Yes. Tell us it is live so risky issues are looked at first and nothing is changed on production without your approval." },

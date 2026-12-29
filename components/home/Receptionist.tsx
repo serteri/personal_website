@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import JobSummaryCard from '@/components/JobSummaryCard';
+import { tradeLandings } from '@/lib/tradeLandings';
 import { eyebrow, focusOnDark, h2, primaryButton, section, textLink, wrap } from './ui';
 
 export default function Receptionist() {
@@ -28,6 +29,13 @@ export default function Receptionist() {
                             30-day pilot: $99 AUD <span aria-hidden="true">→</span>
                         </Link>
                     </div>
+                    <nav aria-label="AI receptionist by trade" className="mt-6 flex flex-wrap gap-x-5 text-sm">
+                        {tradeLandings.map((t) => (
+                            <Link key={t.slug} href={`/${t.slug}`} className={`${focusOnDark} inline-flex min-h-[44px] items-center text-slate-300 underline underline-offset-4 hover:text-white`}>
+                                For {t.trade}
+                            </Link>
+                        ))}
+                    </nav>
                 </div>
                 <div className="mx-auto w-full max-w-md">
                     <JobSummaryCard

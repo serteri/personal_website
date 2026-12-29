@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLimit, DAY, memoryStore, windowStart } from '../lib/limit.ts';
+import { configured, createLimit, DAY, memoryStore, windowStart } from '../lib/limit.ts';
 
 const T = Date.parse('2026-12-29T10:07:30Z');
 const ip = { name: 'x.ip', max: 2, seconds: 600 };
@@ -87,4 +87,9 @@ test('still limits, per instance, when the store is down', async (t) => {
     assert.ok(!(await limit([ip, 'a'])).ok);
     await first.release(); // goes to the same fallback store
     assert.ok((await limit([ip, 'a'])).ok);
+});
+
+test('a configured limit must be a whole number of at least 1', () => {
+    assert.equal(configured('25', 10), 25);
+    for (const bad of [undefined, '', '0', '-3', '2.5', 'ten']) assert.equal(configured(bad, 10), 10);
 });

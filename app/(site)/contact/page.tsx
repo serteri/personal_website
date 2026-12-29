@@ -15,7 +15,7 @@ const EMAIL = 'serter@altiqdesign.com';
 
 export default function ContactPage() {
     return (
-        <div className="min-h-screen bg-stone-50 px-4 py-16 sm:py-20">
+        <main className="min-h-screen bg-stone-50 px-4 py-16 sm:py-20">
             <div className="mx-auto max-w-5xl">
                 <h1 className="text-4xl font-bold tracking-tight text-neutral-900 sm:text-5xl">Contact us</h1>
                 <p className="mt-4 max-w-2xl text-lg text-neutral-600">
@@ -58,6 +58,6 @@ export default function ContactPage() {
                     </aside>
                 </div>
             </div>
-        </div>
+        </main>
     );
 }

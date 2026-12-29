@@ -42,6 +42,9 @@ export const DAY = 86_400;
 export const ALERT_AT = 0.8;
 export const SITE = 'all';
 
+/** A limit set by an environment variable: a whole number of 1 or more, otherwise the default. */
+export const configured = (value: string | undefined, fallback: number) => (Number.isInteger(Number(value)) && Number(value) >= 1 ? Number(value) : fallback);
+
 // Begins with the UTC date, so the daily cleanup removes yesterday's windows and keeps today's.
 export function windowStart(now: number, seconds: number): string {
     const iso = new Date(now - (now % (seconds * 1000))).toISOString();
