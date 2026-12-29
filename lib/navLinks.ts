@@ -6,13 +6,13 @@ export const NAV_LINKS = [
     { label: 'Contact', href: '/contact' },
 ] as const
 
-// Shown under "Services" in both menus.
+// Shown under "Services" in both menus, in this order.
 export const SERVICE_LINKS = [
-    { label: 'Web Design & Website Development', href: '/services/conversion-websites' },
-    { label: 'AI Voice & Receptionist', href: '/ai-receptionist' },
-    { label: 'Custom Software & Web Apps', href: '/services/mvp-saas-engineering' },
-    { label: 'Document & Workflow Automation', href: '/services/document-workflow-automation' },
-    { label: 'AI-App Rescue & Hardening', href: '/services/ai-app-rescue' },
+    { label: 'Web Design & Development', href: '/services/conversion-websites', description: 'Fast, mobile-first sites built to win enquiries' },
+    { label: 'AI Phone Receptionists', href: '/ai-receptionist', description: 'Set up and managed for you, for calls you miss' },
+    { label: 'AI App Rescue & Repair', href: '/services/ai-app-rescue', description: 'Make AI-built prototypes safe for real users' },
+    { label: 'Business Workflow Automation', href: '/services/document-workflow-automation', description: 'Replace manual paperwork and repetitive admin' },
+    { label: 'Custom Software & Web Apps', href: '/services/mvp-saas-engineering', description: 'Web apps with accounts, payments and databases' },
 ] as const
 
 export const NAV_CTA = { label: 'Book a Call', href: '/booking' } as const
