@@ -82,10 +82,10 @@ export default function Navbar() {
             }}
             transition={{ type: 'spring', stiffness: 200, damping: 25 }}
         >
-            <div className="mx-auto flex h-full w-full max-w-[75rem] items-center justify-between px-4 sm:px-6">
+            <div className="mx-auto flex h-full w-full max-w-[75rem] items-center justify-between px-3 min-[360px]:px-4 sm:px-6">
                 {/* Logo */}
                 <Link href="/" className="flex min-h-[44px] shrink-0 items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
-                    <Image {...LOGO} unoptimized priority className="h-7 w-auto min-[360px]:h-8 min-[380px]:h-9 lg:h-11" />
+                    <Image {...LOGO} unoptimized priority className="h-5 w-auto min-[360px]:h-[22px] min-[390px]:h-6 md:h-[30px] lg:h-8" />
                 </Link>
 
                 {/* MASAÜSTÜ NAV COMPONENT'İ */}
@@ -95,7 +95,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-1 md:hidden">
                     <Link
                         href={NAV_CTA.href}
-                        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700"
+                        className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg bg-blue-600 px-2.5 min-[360px]:px-3.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-700"
                     >
                         {NAV_CTA.label}
                     </Link>

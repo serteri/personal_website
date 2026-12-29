@@ -8,7 +8,7 @@ export const dynamic = 'force-static';
 // Social card served at a stable URL (/og) so every page's metadata can point at it.
 export async function GET() {
     const file = await readFile(join(process.cwd(), 'public', LOGO.src));
-    const logo = `data:image/png;base64,${file.toString('base64')}`;
+    const logo = `data:image/svg+xml;base64,${file.toString('base64')}`;
     return new ImageResponse(
         (
             <div
@@ -25,7 +25,7 @@ export async function GET() {
                 }}
             >
                 <div style={{ display: 'flex' }}>
-                    <img src={logo} width={521} height={120} alt="" />
+                    <img src={logo} width={727} height={100} alt="" />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <div style={{ fontSize: 28, color: '#475569', letterSpacing: 4, marginBottom: 20 }}>BRISBANE</div>

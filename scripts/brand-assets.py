@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Derive web logo and icon files from the Canva exports in public/brand/ (needs Pillow).
+"""Derive the icon files from the A-mark export in public/brand/ (needs Pillow).
 
-The exports have a solid white background. This trims the margins and, where the
-file sits on a tinted or translucent surface, turns the white into transparency.
-Run from the repository root after replacing an export: python3 scripts/brand-assets.py
+The export has a solid white background. This trims the margins and, for the favicon,
+turns the white into transparency. The header logo (altiq-logo-horizontal-web.svg) is
+not generated here. Run from the repository root after replacing the export: python3 scripts/brand-assets.py
 """
 from PIL import Image, ImageChops
 
@@ -56,9 +56,6 @@ def load(name):
     return Image.open(f'public/brand/{name}.png').convert('RGB')
 
 
-logo = trim(cut_out(load('altiq-logo-horizontal')))
-logo.save('public/brand/altiq-logo-horizontal-web.png', optimize=True)
-
 mark = trim(cut_out(load('altiq-icon')))
 square(mark, 48, 0.02).save('app/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
 square(mark, 192, 0.02).save('app/icon.png', optimize=True)
@@ -67,4 +64,4 @@ square(mark, 180, 0.12, white).convert('RGB').save('app/apple-icon.png', optimiz
 for size in (192, 512):
     square(mark, size, 0.12, white).convert('RGB').save(f'public/brand/icon-{size}.png', optimize=True)
 
-print('logo', logo.size, 'mark', mark.size)
+print('mark', mark.size)
