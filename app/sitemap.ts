@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { caseStudies } from '@/lib/caseStudies';
+import { guides } from '@/lib/guides';
 import { services } from '@/lib/services';
 import { tradeLandings } from '@/lib/tradeLandings';
 
@@ -12,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ['/ai-receptionist', 0.9],
         ['/what-we-do', 0.8],
         ['/booking', 0.8],
+        ['/guides', 0.6],
         ...(process.env.WEBSITE_AUDIT_ENABLED?.trim() === 'true' ? [['/website-audit', 0.8] as [string, number]] : []),
         ['/about', 0.6],
         ['/contact', 0.6],
@@ -20,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [
         ...pages.map(([path, priority]) => ({ url: `${SITE}${path}`, priority })),
         ...tradeLandings.map((t) => ({ url: `${SITE}/${t.slug}`, priority: 0.8 })),
+        ...guides.map((g) => ({ url: `${SITE}/guides/${g.slug}`, priority: 0.7, lastModified: g.updated })),
         ...services.map((s) => ({ url: `${SITE}/services/${s.slug}`, priority: 0.8 })),
         ...caseStudies.map((c) => ({ url: `${SITE}/case-studies/${c.slug}`, priority: 0.7 })),
     ];

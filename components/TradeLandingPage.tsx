@@ -2,6 +2,7 @@ import Link from 'next/link'
 import EditorialHeader from '@/components/EditorialHeader'
 import JobSummaryCard from '@/components/JobSummaryCard'
 import PlanCheckoutButton from '@/components/PlanCheckoutButton'
+import { guides } from '@/lib/guides'
 import { tradeLandings, type TradeLanding } from '@/lib/tradeLandings'
 
 const SITE = 'https://www.altiqdesign.com'
@@ -28,6 +29,7 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
         mainEntity: t.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     }
     const others = tradeLandings.filter((o) => o.slug !== t.slug)
+    const guide = guides.find((g) => g.related.href === `/${t.slug}`)
 
     const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600'
     const focusDark = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400'
@@ -186,6 +188,11 @@ export default function TradeLandingPage({ t }: { t: TradeLanding }) {
                             <Link href="/contact" className={`${textLink} ${focus}`}>Send an enquiry</Link>
                             <Link href="/ai-receptionist#pricing" className={`${textLink} ${focus}`}>Compare what each plan includes →</Link>
                         </div>
+                        {guide && (
+                            <p className="mt-4">
+                                <Link href={`/guides/${guide.slug}`} className={`${textLink} ${focus}`}>Guide: {guide.title}</Link>
+                            </p>
+                        )}
                     </div>
                 </section>
 

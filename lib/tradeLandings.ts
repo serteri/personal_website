@@ -73,7 +73,7 @@ export const tradeLandings: TradeLanding[] = [
             'Water that can’t be isolated, or flooding inside the home',
             'No hot water for a household with babies, elderly or unwell people',
             'Sewage overflow or an unusable toilet with no alternative',
-            'Anything the caller describes as a gas smell: on the Growth plan you can set Sam to tell them to leave the area and call the gas emergency line and 000 first, then take their details',
+            'Anything the caller describes as a gas smell, which should follow Queensland gas safety advice: light nothing, switch nothing on or off, and call 000 if the smell stays once the gas is off',
         ],
         routine: [
             'Dripping taps, running toilets and low pressure',
@@ -131,7 +131,7 @@ export const tradeLandings: TradeLanding[] = [
         faqs: [
             {
                 q: 'Does it connect to ServiceM8, Tradify or simPRO?',
-                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard, so you can add the job to the system you already use.',
+                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard. Calendar booking and call transfer can be configured for your business at onboarding, and are switched on only after they pass testing.',
             },
             {
                 q: 'What happens when my minutes run out?',
@@ -143,7 +143,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How long does setup take?',
-                a: 'Call forwarding itself takes about 10 seconds from your phone settings. We configure Sam with your business name and hours so it answers like your own front desk. Custom suburb and urgency rules are part of the Growth plan.',
+                a: 'Call forwarding itself takes about 10 seconds from your phone settings. We do the setup: your business name, hours and trade questions, then a test call with you before it goes live. Custom suburb and urgency rules are part of the Growth plan.',
             },
             {
                 q: 'Does it sound Australian, and will customers know it’s an AI?',
@@ -151,7 +151,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How does it tell an emergency from a routine job?',
-                a: 'It asks the same questions you would: is water still running, can it be isolated, is anyone without hot water, how many fixtures are affected. Those answers set the urgency on your summary. Standard triage questions apply on every plan. Custom urgent and routine rules, such as telling callers to call 000 or the gas emergency line first, are part of the Growth plan.',
+                a: 'It asks the same questions you would: is water still running, can it be isolated, is anyone without hot water, how many fixtures are affected. Those answers set the urgency on your summary. Standard triage questions apply on every plan. Safety wording for emergencies is set up on every plan; custom urgent and routine rules are part of the Growth plan.',
             },
             {
                 q: 'Can I keep my existing phone number?',
@@ -180,15 +180,15 @@ export const tradeLandings: TradeLanding[] = [
         scenarios: [
             {
                 title: 'Power outages',
-                text: 'Sam asks whether the whole house or just some circuits are out, and whether the neighbours have power. A street-wide outage is a network issue, not your job, so you don’t race out to it; a house-only fault goes to you flagged urgent.',
+                text: 'Sam asks whether the whole house or just some circuits are out, and whether the neighbours have power. If neighbours are out too it may be a network outage, so the caller can check with the distributor; a house-only fault goes to you flagged urgent.',
             },
             {
                 title: 'Switchboard trips & safety switch faults',
-                text: 'It captures what keeps tripping, whether the safety switch (RCD) resets, when it started and whether it followed rain, a new appliance or storm activity. That’s the detail you need to decide between a same-day visit and a morning visit.',
+                text: 'It captures what tripped, whether it has stayed off (without asking the caller to reset anything), when it started and whether it followed rain, a new appliance or storm activity. That’s the detail you need to decide between a same-day visit and a morning visit.',
             },
             {
                 title: 'Burning smells, sparks & hot outlets',
-                text: 'These are safety situations. On the Growth plan you can set Sam to tell the caller to switch off at the main if it’s safe to do so, keep clear and call 000 if there’s fire or danger, and then capture their details so you can follow up.',
+                text: 'These are safety situations. The caller should not touch anything, should keep clear and call 000 if there is fire or danger. Safety wording is agreed and tested with you before your line goes live, on every plan.',
             },
             {
                 title: 'Quote requests while you’re on-site',
@@ -221,14 +221,14 @@ export const tradeLandings: TradeLanding[] = [
         questions: [
             'Is the whole property without power, or only some circuits?',
             'Do your neighbours have power?',
-            'Does the safety switch or breaker reset, or trip again straight away?',
+            'Has a safety switch or breaker tripped and stayed off?',
             'Is there any burning smell, sparking or heat from an outlet or board?',
             'Is it a house, unit or commercial site, and who approves the work?',
         ],
         examples: [
             {
                 urgency: 'Urgent',
-                title: 'Safety switch will not reset • Coorparoo',
+                title: 'Safety switch stays off • Coorparoo',
                 caller: 'Daniel K. (fictional)',
                 fields: [
                     { label: 'Power', value: 'Half the house off' },
@@ -262,7 +262,7 @@ export const tradeLandings: TradeLanding[] = [
         faqs: [
             {
                 q: 'Does it connect to ServiceM8, Tradify or simPRO?',
-                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard, so you can add the job to the system you already use.',
+                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard. Calendar booking and call transfer can be configured for your business at onboarding, and are switched on only after they pass testing.',
             },
             {
                 q: 'What happens when my minutes run out?',
@@ -274,7 +274,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How quickly can I be set up?',
-                a: 'Forwarding calls takes about 10 seconds from your phone settings. We configure Sam with your business name and hours so it handles calls like your own front desk. Custom suburb and urgent/routine rules are part of the Growth plan.',
+                a: 'Forwarding calls takes about 10 seconds from your phone settings. We do the setup: your business name, hours and trade questions, then a test call with you before it goes live. Custom suburb and urgent/routine rules are part of the Growth plan.',
             },
             {
                 q: 'Does it sound Australian?',
@@ -282,7 +282,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How does it handle urgent faults vs quotes?',
-                a: 'It listens for the signals electricians care about: a whole-house outage while neighbours have power, a safety switch that won’t reset, or any burning smell. Those come through flagged urgent. Quotes and planned work, like downlights or an EV charger, are captured as routine enquiries with the details you need to call back, so they don’t interrupt your night. Custom urgent and routine rules, including telling callers to call 000 for fire or danger, are part of the Growth plan.',
+                a: 'It listens for the signals electricians care about: a whole-house outage while neighbours have power, a safety switch that won’t reset, or any burning smell. Those come through flagged urgent. Quotes and planned work, like downlights or an EV charger, are captured as routine enquiries with the details you need to call back, so they don’t interrupt your night. Safety wording for emergencies is set up on every plan; custom urgent and routine rules are part of the Growth plan.',
             },
             {
                 q: 'Can I keep my existing phone number?',
@@ -334,7 +334,7 @@ export const tradeLandings: TradeLanding[] = [
         urgent: [
             'No cooling during a heatwave for babies, elderly or unwell people',
             'Commercial or business-critical failures: server rooms, cool rooms, shops and offices mid-trading-day',
-            'Burning smell, sparking or a tripping breaker from the unit: on the Growth plan you can set Sam to tell callers to switch it off at the wall or main and call 000 if there’s fire or danger',
+            'Burning smell, sparking or a tripping breaker from the unit: the caller should not touch it, keep clear and call 000 if there’s fire or danger',
             'Water pouring from an indoor unit or ceiling',
         ],
         routine: [
@@ -393,7 +393,7 @@ export const tradeLandings: TradeLanding[] = [
         faqs: [
             {
                 q: 'Does it connect to ServiceM8, Tradify or simPRO?',
-                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard, so you can add the job to the system you already use.',
+                a: 'Not directly today. Each call becomes a written summary that is emailed to you and shown in your dashboard. Calendar booking and call transfer can be configured for your business at onboarding, and are switched on only after they pass testing.',
             },
             {
                 q: 'What happens when my minutes run out?',
@@ -413,7 +413,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How does it tell an urgent breakdown from a quote request?',
-                a: 'It asks what you would: is anyone at risk from the heat, is it a home or a business, is anything business-critical like a server room or cool room, and is there a burning smell or water leak. Those answers set the urgency on your summary. Quotes for installs and ducted systems are captured as routine enquiries. Custom urgent and routine rules, including telling callers to call 000 for fire or danger, are part of the Growth plan.',
+                a: 'It asks what you would: is anyone at risk from the heat, is it a home or a business, is anything business-critical like a server room or cool room, and is there a burning smell or water leak. Those answers set the urgency on your summary. Quotes for installs and ducted systems are captured as routine enquiries. Safety wording for emergencies is set up on every plan; custom urgent and routine rules are part of the Growth plan.',
             },
             {
                 q: 'Can I keep my existing phone number?',

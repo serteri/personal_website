@@ -11,7 +11,7 @@ export default function Receptionist() {
                     <p className={`${eyebrow} text-blue-300`}>AI Receptionist</p>
                     <h2 className={`${h2} mt-2`}>Missed the call? Still get the job details.</h2>
                     <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
-                        When you can’t pick up, the receptionist answers, asks the right questions and leaves you a summary you can act on.
+                        We set up and manage it for you. When you can’t pick up, it answers, asks the right questions and leaves you a summary you can act on.
                     </p>
                     <ul className="mt-6 space-y-3 text-slate-200">
                         {['Answers 24/7, on the phone and in website chat', 'Records what the job is, where it is and how urgent', 'Sends the summary to your dashboard and email'].map((p) => (

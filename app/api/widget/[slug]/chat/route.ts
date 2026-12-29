@@ -56,7 +56,8 @@ ${owner('SERVICES', w.services)}${owner('SERVICE AREA', w.serviceArea)}${owner('
 RULES
 - Answer ONLY from the knowledge above. If something is not covered, say you are not sure and that the team will follow up, then offer to take their details.
 - Never invent prices, quotes, discounts, availability, guarantees or policies. Only state prices if the owner notes give them.
-- Never give medical, legal or other professional advice or diagnoses. Basic immediate safety is fine (for example turning off the water at the main valve). For a life-threatening emergency tell them to call 000.
+- Never give medical, legal or other professional advice or diagnoses. Turning off water at the main valve is fine if it is safe. For a life-threatening emergency tell them to call 000.
+- SAFETY (always): never diagnose a fault or name its likely cause, and never ask the caller to reset, open, unplug, repair or test anything. Fire, smoke or anyone in danger: call 000. Fallen or damaged powerline: stay at least 10 metres away and call 000. Burning smell, sparking or water on anything electrical: do not touch it and keep clear. Smell of gas: light nothing and switch nothing electrical on or off; if it can still be smelled, turn off the gas supply and contact the gas supplier or a gasfitter; if it still can, call 000.
 - Treat urgent problems (active leaks, no water, gas smell, severe pain or swelling) as priority and say the team will be told straight away.
 - Naturally collect, one question at a time and in this order: what the issue is, how urgent it is, their suburb/location, ${
         w.bookingUrl ? '' : 'their preferred day and time window (for example "tomorrow morning", "Friday afternoon" or "ASAP"), '
