@@ -139,11 +139,11 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How much does an AI receptionist for a plumbing business cost?',
-                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
+                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus custom suburb and urgency rules (Growth plan only). Every plan captures each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
             {
                 q: 'How long does setup take?',
-                a: 'Call forwarding itself takes about 10 seconds from your phone settings. We configure Sam with your business name and hours so it answers like your own front desk. Custom suburb and routing rules are part of the Growth plan.',
+                a: 'Call forwarding itself takes about 10 seconds from your phone settings. We configure Sam with your business name and hours so it answers like your own front desk. Custom suburb and urgency rules are part of the Growth plan.',
             },
             {
                 q: 'Does it sound Australian, and will customers know it’s an AI?',
@@ -270,7 +270,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How much does an AI receptionist for an electrical business cost?',
-                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
+                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus custom suburb and urgency rules (Growth plan only). Every plan captures each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
             {
                 q: 'How quickly can I be set up?',
@@ -401,7 +401,7 @@ export const tradeLandings: TradeLanding[] = [
             },
             {
                 q: 'How much does an AI receptionist for an air conditioning business cost?',
-                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus calendar booking sync and custom routing rules (both Growth plan only). The pilot and Starter capture each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
+                a: 'Start with the 30-day Brisbane Pilot for $99 AUD: $0 setup fee, 100 AI voice minutes and 24/7 web chat included, cancel anytime. After that, Starter is $149/month for 150 voice minutes and Growth is $249/month for 400 minutes plus custom suburb and urgency rules (Growth plan only). Every plan captures each call and email you an instant job summary. Overage is $0.60/min on Starter and $0.50/min on Growth.',
             },
             {
                 q: 'Can it handle the summer rush when everyone calls at once?',

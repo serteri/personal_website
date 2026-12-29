@@ -22,7 +22,7 @@ const steps = [
   {
     n: "03",
     title: "Get an instant job summary",
-    text: "Each call becomes a short summary with urgency, issue, suburb and callback number, sent to your dashboard and email straight away. Growth plan: callers can also be booked into your Google Calendar or Cal.com.",
+    text: "Each call becomes a short summary with urgency, issue, suburb and callback number, sent to your dashboard and email straight away.",
   },
 ];
 
@@ -73,8 +73,7 @@ const inclusions: { row: string; pilot: string; starter: string; growth: string 
   { row: "When minutes run out", pilot: "Calls stop being answered", starter: "$0.60 per extra minute", growth: "$0.50 per extra minute" },
   { row: "Web chat", pilot: "Included", starter: "Included", growth: "Included" },
   { row: "Job summaries", pilot: "Included", starter: "Included", growth: "Included" },
-  { row: "Calendar booking sync", pilot: "Not included", starter: "Not included", growth: "Google Calendar or Cal.com" },
-  { row: "Custom suburb and routing rules", pilot: "Not included", starter: "Not included", growth: "Included" },
+  { row: "Custom suburb and urgency rules", pilot: "Not included", starter: "Not included", growth: "Included" },
 ];
 
 const pilotFeatures = ["$0 setup fee", "100 AI voice minutes", "24/7 Web Chat included", "Instant job summaries", "Cancel anytime"];
@@ -104,10 +103,9 @@ const plans: { key: "starter" | "growth"; name: string; price: string; features:
     features: [
       "Everything in Starter, plus:",
       "400 AI voice minutes / month",
-      "Google Calendar / Cal.com booking sync (Growth plan only)",
       {
-        text: "Custom suburb & call routing rules (Growth plan only)",
-        note: "Define your exact Brisbane service suburbs (politely declining out-of-area jobs) and set rules for emergencies vs. quotes—like transferring urgent calls to your mobile while logging routine enquiries.",
+        text: "Custom suburb & urgency rules (Growth plan only)",
+        note: "We set up the suburbs you service (politely declining out-of-area jobs) and your rules for what counts as urgent, so each summary arrives flagged the way you would sort it.",
       },
       "$0.50/min overage",
     ],
@@ -273,7 +271,7 @@ export default function AiReceptionistPage() {
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-4 max-w-md text-xs text-neutral-500">Calendar booking sync and custom routing rules are Growth plan features, not part of the pilot or Starter.</p>
+                  <p className="mt-4 max-w-md text-xs text-neutral-500">Custom suburb and urgency rules are a Growth plan feature, not part of the pilot or Starter.</p>
                 </div>
                 <PlanCheckoutButton plan="pilot" className={`${btnPrimary} w-full md:w-auto`}>Start 30-Day Pilot — $99</PlanCheckoutButton>
               </div>

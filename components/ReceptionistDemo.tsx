@@ -234,7 +234,7 @@ function DemoSlotPicker({ summary, onPick }: { summary: LeadSummary | null; onPi
                     ))}
                 </div>
             )}
-            <p className="mt-3 text-[11px] text-neutral-400">Calendar booking is a Growth plan feature. Demo only: nothing is saved or booked.</p>
+            <p className="mt-3 text-[11px] text-neutral-400">Demo only: nothing is saved or booked. Current plans send you the details to call back; they do not book into your calendar.</p>
         </div>
     );
 }
