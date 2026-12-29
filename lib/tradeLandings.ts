@@ -73,7 +73,7 @@ export const tradeLandings: TradeLanding[] = [
             'Water that can’t be isolated, or flooding inside the home',
             'No hot water for a household with babies, elderly or unwell people',
             'Sewage overflow or an unusable toilet with no alternative',
-            'Anything the caller describes as a gas smell: move to a safe place, no flames or switches, call the gas emergency number from there, and 000 if there is immediate danger',
+            'Anything the caller describes as a gas smell: move to a safe place, no flames or switches, call 1800 427 532 (mains gas) from there, and 000 if there is immediate danger',
         ],
         routine: [
             'Dripping taps, running toilets and low pressure',
