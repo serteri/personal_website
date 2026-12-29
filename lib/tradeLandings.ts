@@ -73,7 +73,7 @@ export const tradeLandings: TradeLanding[] = [
             'Water that can’t be isolated, or flooding inside the home',
             'No hot water for a household with babies, elderly or unwell people',
             'Sewage overflow or an unusable toilet with no alternative',
-            'Anything the caller describes as a gas smell, which should follow Queensland gas safety advice: light nothing, switch nothing on or off, and call 000 if the smell stays once the gas is off',
+            'Anything the caller describes as a gas smell: move to a safe place, no flames or switches, call 1800 427 532 (mains gas) from there, and 000 if there is immediate danger',
         ],
         routine: [
             'Dripping taps, running toilets and low pressure',
