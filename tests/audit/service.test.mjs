@@ -107,6 +107,8 @@ test('contact requests need consent, a choice and a finished audit', async () =>
     assert.equal(t.leads[0].email, 'sam@example.com');
     assert.ok(!/[\r\n]/.test(t.leads[0].name));
     assert.equal(t.leads[0].consentText, CONSENT_TEXT);
+    assert.ok(t.leads[0].website.startsWith('http'), 'the audited address is kept on the request');
+    assert.ok(!/[?#]/.test(t.leads[0].website), 'no query or fragment is stored');
     await send({});
     await send({});
     assert.equal((await send({})).status, 429);

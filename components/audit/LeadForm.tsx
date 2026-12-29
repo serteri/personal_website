@@ -37,7 +37,7 @@ export default function LeadForm({ id }: { id: string }) {
             });
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
-                track('audit_report_requested');
+                if (!f.get('company')) track('audit_report_requested'); // honeypot submissions are not enquiries
                 return setStatus('sent');
             }
             // Only the server's own wording is shown, never a browser error message.
@@ -75,7 +75,7 @@ export default function LeadForm({ id }: { id: string }) {
             <label className="mt-3 flex items-start gap-3 text-sm text-slate-700">
                 <input type="checkbox" name="consent" data-field="consent" aria-required="true" {...marks('consent')} className="mt-0.5 h-5 w-5 shrink-0" />
                 <span>
-                    I agree that Altiq Design may contact me about this website audit. This does not subscribe me to marketing emails. See our{' '}
+                    I agree that Altiq Design may contact me about this website audit, and keep the audited website address with my request until I ask for it to be deleted. This does not subscribe me to marketing emails. See our{' '}
                     <Link href="/privacy-policy" className="underline">Privacy Policy</Link>.
                 </span>
             </label>
