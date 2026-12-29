@@ -77,7 +77,7 @@ export const guides: Guide[] = [
             {
                 heading: 'Safety first',
                 list: [
-                    'Smell of gas: don’t light anything and don’t turn electrical devices, including light switches, on or off. If you can still smell it, turn off the gas supply and contact the gas supplier or a gasfitter. If you can still smell gas after that, call 000. Fire, explosion or an uncontrolled leak: call 000 immediately.',
+                    'Smell of gas: move to a safe place, don’t light anything and don’t touch electrical switches. From there, call the gas emergency number on your bill or meter (Australian Gas Networks: 1800 427 532). Don’t go into a dangerous area or delay leaving. Fire, explosion or an uncontrolled leak: call 000 immediately.',
                     'Water on or near anything electrical: don’t touch or use it. Call a licensed electrician, or 000 if anyone is in danger.',
                 ],
             },
@@ -111,6 +111,7 @@ export const guides: Guide[] = [
         sources: [
             { label: 'Queensland Government: using natural gas and LPG safely', url: 'https://www.qld.gov.au/emergency/safety/home/gas/gas-safety' },
             { label: 'Queensland Government: utilities contacts', url: 'https://www.qld.gov.au/emergency/emergencies-services/utilities-contact' },
+            { label: 'Australian Gas Networks: report a leak', url: 'https://www.australiangasnetworks.com.au/safety' },
         ],
         sourcesChecked: '2026-12-29',
         related: { href: '/ai-receptionist-brisbane-plumbers', label: 'AI receptionist for Brisbane plumbers' },
