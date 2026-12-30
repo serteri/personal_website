@@ -47,6 +47,12 @@ export default async function Page({ params }: Props) {
                                 {s.list.map((i) => <li key={i}>{i}</li>)}
                             </ul>
                         )}
+                        {s.code && (
+                            <figure className="mt-4">
+                                <figcaption className="text-sm text-neutral-500">{s.code.label}</figcaption>
+                                <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-xl bg-neutral-950 p-4 text-sm leading-relaxed text-neutral-100"><code>{s.code.text}</code></pre>
+                            </figure>
+                        )}
                     </section>
                 ))}
                 {g.sources && (
@@ -61,9 +67,15 @@ export default async function Page({ params }: Props) {
                     </section>
                 )}
                 <aside className="mt-12 border-t border-neutral-950 pt-6">
+                    {g.cta && (
+                        <>
+                            <h2 className="text-xl font-semibold tracking-tight">{g.cta.heading}</h2>
+                            <p className="mt-2 leading-relaxed text-neutral-700">{g.cta.text}</p>
+                        </>
+                    )}
                     <p className="flex flex-col gap-x-8 sm:flex-row sm:flex-wrap">
                         <Link href={g.related.href} className={link}>{g.related.label}</Link>
-                        <Link href="/ai-receptionist#demo" className={link}>Try the live demo</Link>
+                        {!g.cta && <Link href="/ai-receptionist#demo" className={link}>Try the live demo</Link>}
                         <Link href="/booking" className={link}>Book a 20-minute call</Link>
                     </p>
                 </aside>
