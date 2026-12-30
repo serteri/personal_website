@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getService, services } from "@/lib/services";
 import { getCaseStudy } from "@/lib/caseStudies";
 import TrackServiceView from "@/components/TrackServiceView";
+import AppRescueForm from "@/components/AppRescueForm";
 import { SITE, jsonLd, pageMetadata } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
@@ -39,7 +40,9 @@ export default async function ServicePage({ params }: { params: Params }) {
             name: s.title,
             description: s.seo.description,
             url,
-            areaServed: { "@type": "AdministrativeArea", name: "Brisbane, QLD, Australia" },
+            areaServed: s.delivery
+                ? [{ "@type": "AdministrativeArea", name: "Brisbane, QLD, Australia" }, { "@type": "Country", name: "Australia" }, "Worldwide (remote)"]
+                : { "@type": "AdministrativeArea", name: "Brisbane, QLD, Australia" },
             provider: { "@type": "ProfessionalService", name: "Altiq Design", url: SITE },
         },
         {
@@ -75,16 +78,68 @@ export default async function ServicePage({ params }: { params: Params }) {
                     <h1 className="mt-6 max-w-4xl text-balance text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-6xl">{s.seo.h1}</h1>
                     <p className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-600 md:text-xl">{s.summary}</p>
                     <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-                        <Link href="/booking" className={btn}>
-                            Book a Call
-                        </Link>
-                        <Link href="/contact" className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>
-                            Or send an enquiry
-                        </Link>
+                        {s.cta ? (
+                            <>
+                                <a href="#enquiry" className={btn}>{s.cta}</a>
+                                <Link href="/booking" className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>
+                                    Or book a call
+                                </Link>
+                            </>
+                        ) : (
+                            <>
+                                <Link href="/booking" className={btn}>
+                                    Book a Call
+                                </Link>
+                                <Link href="/contact" className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>
+                                    Or send an enquiry
+                                </Link>
+                            </>
+                        )}
                     </div>
+                    {s.delivery && <p className="mt-6 max-w-xl text-neutral-600">{s.delivery}</p>}
+                    {s.technologies && (
+                        <div className="mt-8">
+                            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-neutral-500">Technologies we work with</h2>
+                            <ul className="mt-3 flex flex-wrap gap-2">
+                                {s.technologies.map((t) => (
+                                    <li key={t} className="rounded-full border border-neutral-300 px-3 py-1 text-sm text-neutral-800">{t}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     {timeline && <p className="mt-6 font-mono text-xs uppercase tracking-[0.12em] text-neutral-500">Typical timeline from kickoff: {timeline}</p>}
                 </div>
             </section>
+
+            {s.packages && (
+                <section id="packages" aria-labelledby="packages-title" className="scroll-mt-20 border-b border-neutral-200 bg-stone-50 px-4 py-20 md:py-24">
+                    <div className="mx-auto max-w-6xl">
+                        <h2 id="packages-title" className="text-2xl font-semibold tracking-tight md:text-3xl">Ways to start</h2>
+                        <p className="mt-4 max-w-2xl leading-relaxed text-neutral-600">Scope and price are agreed in writing before any work starts. Prices are in Australian dollars.</p>
+                        <ul className="mt-10 grid gap-5 lg:grid-cols-3">
+                            {s.packages.map((p) => (
+                                <li key={p.name} className="flex flex-col rounded-2xl border border-neutral-300 bg-white p-6">
+                                    <h3 className="text-lg font-semibold tracking-tight">{p.name}</h3>
+                                    <p className="mt-2 text-3xl font-semibold tracking-tight">{p.price}</p>
+                                    <p className="mt-3 text-neutral-700">{p.summary}</p>
+                                    <ul className="mt-5 space-y-2 border-t border-neutral-200 pt-5 text-sm text-neutral-700">
+                                        {p.includes.map((item) => (
+                                            <li key={item} className="flex gap-2.5">
+                                                <span aria-hidden="true">✓</span>
+                                                {item}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                    <p className="mt-5 text-sm text-neutral-600">{p.limits}</p>
+                                    <a href="#enquiry" className={`mt-auto inline-flex min-h-[44px] items-center pt-4 text-sm font-semibold underline underline-offset-4 ${focus}`}>
+                                        Ask about the {p.name}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+            )}
 
             {/* Benefits + local context */}
             <section className="bg-white px-4 py-20 md:py-24">
@@ -154,7 +209,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                         {i === 0 && (
                             <p className="mt-6 text-neutral-700">
                                 Not sure which applies?{" "}
-                                <Link href="/contact" className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>Describe the problem in an enquiry</Link>
+                                <Link href={s.cta ? "#enquiry" : "/contact"} className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>Describe the problem in an enquiry</Link>
                             </p>
                         )}
                     </div>
@@ -184,8 +239,8 @@ export default async function ServicePage({ params }: { params: Params }) {
             {s.relatedProducts && s.relatedProducts.length > 0 && (
                 <section className="bg-white px-4 py-24 md:py-32">
                     <div className="mx-auto max-w-6xl">
-                        <EditorialHeader index="03" eyebrow="Selected work" title="Our own products, built by us" />
-                        <ul className="mt-14 grid gap-x-10 gap-y-14 md:mt-20 md:grid-cols-2">
+                        <EditorialHeader index="03" eyebrow="Selected work" title="Our own products, built by us" description={s.productsNote} />
+                        <ul className={`mt-14 grid gap-x-10 gap-y-14 md:mt-20 ${s.relatedProducts.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
                             {s.relatedProducts.map((prod) => (
                                 <li key={prod.name} className="flex flex-col">
                                     {prod.image && (
@@ -222,11 +277,11 @@ export default async function ServicePage({ params }: { params: Params }) {
             <section className="bg-stone-50 px-4 py-24 md:py-32">
                 <div className="mx-auto max-w-6xl">
                     <EditorialHeader index="04" eyebrow="Process" title="How it works" />
-                    <ol className="mt-14 grid gap-x-10 md:mt-20 md:grid-cols-3">
+                    <ol className={`mt-14 grid gap-x-8 md:mt-20 ${s.process.length > 3 ? "md:grid-cols-2 lg:grid-cols-5" : "md:grid-cols-3"}`}>
                         {s.process.map((step, i) => (
                             <li key={step.title} className="border-t border-neutral-300 py-8">
                                 <span className="font-mono text-xs tracking-[0.16em] text-neutral-500">{String(i + 1).padStart(2, "0")}</span>
-                                <h3 className="mt-6 text-2xl font-semibold tracking-tight">{step.title}</h3>
+                                <h3 className={`mt-6 font-semibold tracking-tight ${s.process.length > 3 ? "text-lg" : "text-2xl"}`}>{step.title}</h3>
                                 <p className="mt-3 leading-relaxed text-neutral-600">{step.text}</p>
                             </li>
                         ))}
@@ -249,6 +304,18 @@ export default async function ServicePage({ params }: { params: Params }) {
                     </ul>
                 </div>
             </nav>
+
+            {s.cta && (
+                <section id="enquiry" aria-labelledby="enquiry-title" className="scroll-mt-20 border-t border-neutral-200 bg-stone-50 px-4 py-20 md:py-24">
+                    <div className="mx-auto max-w-3xl">
+                        <h2 id="enquiry-title" className="text-3xl font-semibold tracking-tight">{s.cta}</h2>
+                        <p className="mt-4 leading-relaxed text-neutral-600">Describe it in your own words. We’ll reply by email and say plainly whether we can help.</p>
+                        <div className="mt-8 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+                            <AppRescueForm />
+                        </div>
+                    </div>
+                </section>
+            )}
 
             {/* Closing CTA */}
             <section className="bg-neutral-950 px-4 py-24 text-white md:py-32">
