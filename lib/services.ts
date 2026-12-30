@@ -311,12 +311,13 @@ export const services: Service[] = [
                 price: "A$299",
                 summary: "A narrow first assessment with written findings, for one web app.",
                 includes: [
-                    "One app and one code repository",
+                    "One application and one code repository",
+                    "Up to two hours of focused technical review",
                     "Sign-in and access rules, secrets handling, data model, deployment and dependencies, plus the payment flow if there is one",
                     "Written findings ranked by risk, with what to fix first and what can stay",
-                    "One 30-minute call to go through them",
+                    "One 30-minute consultation to go through them",
                 ],
-                limits: "No fixes, penetration test or compliance certification. We confirm your app fits this scope before you pay.",
+                limits: "Larger assessments are quoted separately. No fixes, penetration test or compliance certification. We confirm your app fits this scope before you pay.",
             },
             {
                 name: "App Repair Sprint",
@@ -339,7 +340,7 @@ export const services: Service[] = [
                     "Small fixes, dependency updates and a check of errors and deployments",
                     "Email support on business days",
                 ],
-                limits: "Unused hours do not carry over. No 24/7 or emergency cover. New features and larger work are quoted separately.",
+                limits: "Unused hours do not carry over. No 24/7 emergency support. New features and larger work are quoted separately.",
             },
         ],
         sections: [
@@ -371,7 +372,7 @@ export const services: Service[] = [
         faqs: [
             { q: "Is my Lovable, Bolt or Cursor app safe to launch?", a: "It depends on what was generated, not on the tool. Check secret keys, access rules between users, admin routes, payment webhooks and backups first." },
             { q: "Do you need to rebuild it from scratch?", a: "Not by default. The assessment is there to separate what is sound from what needs replacing." },
-            { q: "Which projects do you take on?", a: "Web apps started with Lovable, Bolt, Cursor and similar tools, where we can read the source code. If yours uses something outside the technologies listed, tell us and we'll say before quoting whether we can help." },
+            { q: "Which projects do you take on?", a: "Web apps started with Lovable, Bolt, Cursor and similar tools, where we can read the source code. Supabase projects are assessed individually, and we'll say before quoting whether we can help. The same applies to anything else outside the technologies listed." },
             { q: "How long will the repairs take?", a: "We can't say before seeing the code. After the assessment we agree the scope and an expected timeframe in writing." },
             { q: "Can you guarantee my app will be secure?", a: "No. We fix and check the issues in the agreed scope and tell you what was not covered. No review can promise there is nothing left, and we don't issue compliance certificates." },
             { q: "Can you look at it if it is already live?", a: "Yes. Tell us it is live so risky issues are looked at first and nothing is changed on production without your approval." },
