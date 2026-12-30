@@ -15,10 +15,14 @@ export const appGuides: Guide[] = [
         intro: 'When an app breaks, the tempting move is to keep prompting until something changes. That often fixes one symptom and creates another. Work out which layer is failing first, then change one thing at a time.',
         sections: [
             {
+                heading: 'About these steps',
+                paragraphs: ['These are general debugging steps for web apps. We have not tested them inside a Lovable project, and Lovable’s menus and features change, so check its current documentation. Examples marked “untested” have not been run against the service they refer to.'],
+            },
+            {
                 heading: '1. Stop and save where you are',
                 list: [
-                    'Find the last version that worked in Lovable’s version history, and note it.',
-                    'Connect the project to GitHub if you haven’t, so you can see exactly which files each change touched.',
+                    'Note the last version that worked, using your builder’s version history if it has one.',
+                    'Get the code into Git if it isn’t already, so you can see exactly which files each change touched.',
                     'Back up the database separately. Reverting code does not undo changes to your data or database structure.',
                 ],
             },
@@ -53,7 +57,7 @@ Started:   after adding team invitations`,
                     'Log both values that the database call returns. An empty array with a null error, while you can see rows in the dashboard, points to an access policy or a filter rather than a broken screen.',
                 ],
                 code: {
-                    label: 'Temporary debugging code (remove afterwards)',
+                    label: 'Temporary debugging code, untested example (remove afterwards)',
                     text: `const { data, error } = await supabase.from('projects').select('*');
 console.log({ data, error });
 // { data: [], error: null }  -> check the SELECT policy and any filters
@@ -64,7 +68,7 @@ console.log({ data, error });
                 heading: 'Example: 404 on refresh after moving to Vercel',
                 paragraphs: ['If your project is a Vite single-page app, this file in the project root sends every route to the app. Don’t use it for a server-rendered project: check which you have first.'],
                 code: {
-                    label: 'vercel.json',
+                    label: 'vercel.json, untested example',
                     text: `{
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }`,
@@ -73,8 +77,8 @@ console.log({ data, error });
             {
                 heading: '4. Then fix one thing',
                 list: [
-                    'For an error Lovable can see, try its “Try to fix” button once or twice.',
-                    'If it comes back, stop. Use Plan mode to ask for the root cause and the files involved before any code changes.',
+                    'If the same error returns after an automatic fix, stop repeating it.',
+                    'Ask the AI tool for the root cause and the files involved before it changes any code.',
                     'Ask for the smallest change that fixes your written fault, then repeat your steps.',
                     'If fixes have tangled the code, revert to the working version and describe the fault again.',
                 ],
@@ -95,7 +99,6 @@ console.log({ data, error });
             },
         ],
         sources: [
-            { label: 'Lovable: debug and improve your app', url: 'https://docs.lovable.dev/prompting/prompting-debugging' },
             { label: 'Supabase: row level security', url: 'https://supabase.com/docs/guides/database/postgres/row-level-security' },
         ],
         cta: { heading: 'Stuck on the same fault?', text: 'Tell us what it does and what it should do. Please don’t send passwords or keys.' },
@@ -176,11 +179,11 @@ async function grantAccess(userId: string | null, sessionId: string) {
             {
                 heading: 'Using Supabase Edge Functions instead',
                 paragraphs: [
-                    'Two things differ. The function must not require a Supabase login token, so turn that check off for this function only, and keep the Stripe signature check. In the Edge runtime, use constructEventAsync rather than constructEvent.',
+                    'We have not deployed or tested an Edge Function for this guide, so follow Supabase’s own example, linked below. Two things to check: the function must not require a Supabase login token (keep the Stripe signature check), and signature verification there uses constructEventAsync.',
                     'Database updates from a webhook have no signed-in user. They need a server-side secret key; with the public key, row level security can leave the update changing nothing.',
                 ],
                 code: {
-                    label: 'supabase/config.toml',
+                    label: 'supabase/config.toml, untested example',
                     text: `[functions.stripe-webhook]
 verify_jwt = false`,
                 },
@@ -281,7 +284,7 @@ grep -rhoE "eyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+" dist .next/s
                 heading: '5. Supabase: what can the public key read?',
                 paragraphs: ['The public (anon or publishable) key is visible to visitors by design, so row level security is what protects your tables. Run this against a table that has test rows. Private data should come back as [] or an error. Repeat for every table, and also try writing.'],
                 code: {
-                    label: 'Public key only, never the secret key',
+                    label: 'Untested example. Public key only, never the secret key',
                     text: `curl "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=*" \\
   -H "apikey: YOUR_PUBLIC_KEY"`,
                 },
