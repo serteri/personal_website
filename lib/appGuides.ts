@@ -12,11 +12,11 @@ export const appGuides: Guide[] = [
         seoTitle: 'How to Fix a Broken Lovable App Before Launch',
         description: 'Lovable app blank, losing data or working only in preview? A step-by-step way to find the failing layer and fix it without making it worse.',
         updated: written,
-        intro: 'When an app breaks, the tempting move is to keep prompting until something changes. That often fixes one symptom and creates another. Work out which layer is failing first, then change one thing at a time.',
+        intro: 'When an app breaks, the tempting move is to keep prompting until something changes. That can fix one symptom and create another. Work out which layer is failing first, then change one thing at a time.',
         sections: [
             {
                 heading: 'About these steps',
-                paragraphs: ['These are general debugging steps for web apps. We have not tested them inside a Lovable project, and Lovable’s menus and features change, so check its current documentation. Examples marked “untested” have not been run against the service they refer to.'],
+                paragraphs: ['These are general debugging steps for web apps. We have not tested them inside a Lovable project, and Lovable’s menus and features change, so check its current documentation.'],
             },
             {
                 heading: '1. Stop and save where you are',
@@ -43,7 +43,7 @@ Started:   after adding team invitations`,
                 heading: '3. Find the failing layer',
                 paragraphs: ['Open your browser’s developer tools (F12 on most computers), repeat the steps and look at the Console and Network tabs. Match what you see.'],
                 list: [
-                    'Blank page and a red error in the Console: the front end is crashing. Check the first error, not the last. A missing environment variable is a common cause after moving hosts.',
+                    'Blank page and a red error in the Console: the front end is crashing. Check the first error, not the last. A missing environment variable is one possible cause after moving hosts.',
                     'A request returns 401 or 403: the user isn’t signed in as far as the server is concerned, or an access rule is refusing them.',
                     'A request returns 500: the server code failed. The reason is usually in the backend or function logs, not in the browser.',
                     'No error, but the list is empty: with Supabase row level security switched on and no matching read policy, a query returns no rows rather than an error.',
@@ -53,26 +53,7 @@ Started:   after adding team invitations`,
             },
             {
                 heading: 'Example: the empty list with no error',
-                paragraphs: [
-                    'Log both values that the database call returns. An empty array with a null error, while you can see rows in the dashboard, points to an access policy or a filter rather than a broken screen.',
-                ],
-                code: {
-                    label: 'Temporary debugging code, untested example (remove afterwards)',
-                    text: `const { data, error } = await supabase.from('projects').select('*');
-console.log({ data, error });
-// { data: [], error: null }  -> check the SELECT policy and any filters
-// { data: null, error: {…} } -> read error.message`,
-                },
-            },
-            {
-                heading: 'Example: 404 on refresh after moving to Vercel',
-                paragraphs: ['If your project is a Vite single-page app, this file in the project root sends every route to the app. Don’t use it for a server-rendered project: check which you have first.'],
-                code: {
-                    label: 'vercel.json, untested example',
-                    text: `{
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}`,
-                },
+                paragraphs: ['A database that uses row level security can return an empty result with no error when no policy lets this user read the rows. If you can see the rows as the database owner but not in the app, check the read policy and any filters before changing the screen.'],
             },
             {
                 heading: '4. Then fix one thing',
@@ -116,7 +97,7 @@ console.log({ data, error });
                 heading: 'Checkout won’t open',
                 list: [
                     'Read the server or function log for Stripe’s error message.',
-                    '“No such price” usually means the price ID and the secret key are from different modes or accounts.',
+                    'If the error is about the price, check that the price ID and the secret key come from the same mode and account.',
                     'The secret key belongs on the server only. Anything in browser code is public.',
                     'Check the success and cancel URLs point at your real domain, not localhost or a preview address.',
                 ],
@@ -180,17 +161,13 @@ async function grantAccess(userId: string | null, sessionId: string) {
             {
                 heading: 'Using Supabase Edge Functions instead',
                 paragraphs: [
-                    'We have not deployed or tested an Edge Function for this guide, so follow Supabase’s own example, linked below. Two things to check: the function must not require a Supabase login token (keep the Stripe signature check), and signature verification there uses constructEventAsync.',
+                    'We have not deployed or tested an Edge Function for this guide, so follow Supabase’s own example, linked below. Two things to check there: Stripe cannot send a Supabase login token, so the function must not require one (keep the Stripe signature check), and use constructEventAsync for that check.',
                     'Database updates from a webhook have no signed-in user. They need a server-side secret key; with the public key, row level security can leave the update changing nothing.',
                 ],
-                code: {
-                    label: 'supabase/config.toml, untested example',
-                    text: `[functions.stripe-webhook]
-verify_jwt = false`,
-                },
             },
             {
                 heading: 'Duplicates, retries and order',
+                paragraphs: ['The retry and ordering points come from Stripe’s documentation. We have not tested them in a sandbox.'],
                 list: [
                     'The same event can arrive more than once. Make the update idempotent, for example by storing the Checkout Session ID in a column that must be unique.',
                     'If you also record processed event IDs, record them after the work succeeds. Recording first and then failing makes the retry skip the work.',
@@ -213,7 +190,7 @@ stripe trigger checkout.session.completed`,
             },
             {
                 heading: 'Then run one full checkout',
-                paragraphs: ['A triggered event doesn’t carry your user ID, so also pay once through your own app in test mode with a Stripe test card. Check that access appears, then cancel or refund and check that it goes away.'],
+                paragraphs: ['Untested sandbox steps: we have not run these. A triggered event won’t carry your user ID, so also pay once through your own app in test mode with a Stripe test card. Check that access appears, then cancel or refund and check that it goes away.'],
             },
             {
                 heading: 'Works in test, fails live',
@@ -237,7 +214,7 @@ stripe trigger checkout.session.completed`,
         slug: 'ai-built-app-security-checklist',
         title: 'AI-built app security: a practical pre-launch checklist',
         seoTitle: 'AI-Built App Security: Pre-Launch Checklist',
-        description: 'Eight security tests you can run on a Lovable, Bolt or Cursor app before launch: exposed keys, access rules, APIs, payments and backups.',
+        description: 'Seven security tests you can run on a Lovable, Bolt or Cursor app before launch: exposed keys, access rules, APIs, payments and backups.',
         updated: written,
         intro: 'A checklist only helps if you can tell whether you pass. Each item here is a test with a result. Run them on an app you own, with test accounts and made-up data.',
         sections: [
@@ -282,16 +259,7 @@ grep -rhoE "eyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+" dist .next/s
                 },
             },
             {
-                heading: '5. Supabase: what can the public key read?',
-                paragraphs: ['The public (anon or publishable) key is visible to visitors by design, so row level security is what protects your tables. Run this against a table that has test rows. Private data should come back as [] or an error. Repeat for every table, and also try writing.'],
-                code: {
-                    label: 'Untested example. Public key only, never the secret key',
-                    text: `curl "https://YOUR-PROJECT.supabase.co/rest/v1/profiles?select=*" \\
-  -H "apikey: YOUR_PUBLIC_KEY"`,
-                },
-            },
-            {
-                heading: '6. Does the server trust the browser?',
+                heading: '5. Does the server trust the browser?',
                 list: [
                     'Change a price, plan or user ID in a request. The server should look these up itself.',
                     'Send empty, very long and wrong-type values. You should get a clear refusal, not a crash.',
@@ -299,11 +267,11 @@ grep -rhoE "eyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+" dist .next/s
                 ],
             },
             {
-                heading: '7. Can someone run up your bill?',
+                heading: '6. Can someone run up your bill?',
                 paragraphs: ['Anything that sends email or SMS, calls an AI model or stores uploads needs a limit on the server, per user and overall. Test it in a safe environment with the provider’s test mode, and set a spending cap or alert where the provider offers one.'],
             },
             {
-                heading: '8. Can you recover?',
+                heading: '7. Can you recover?',
                 list: [
                     'Run npm audit --omit=dev and look at high and critical findings. Read each one before upgrading.',
                     'Restore a backup into a separate database once, and check the data is there.',
