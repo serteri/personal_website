@@ -1,9 +1,9 @@
 // Guides for founders with AI-built web apps. Each one links to the AI App Rescue service.
-// Facts about other products were checked against their documentation on the sourcesChecked date.
+// Facts about other products: see the sources on each guide. Add sourcesChecked only after reading those pages.
 import type { Guide } from './guides';
 
 const rescue = { href: '/services/ai-app-rescue', label: 'AI App Rescue: assessment and repair' };
-const checked = '2026-12-30';
+const written = '2026-12-30';
 
 export const appGuides: Guide[] = [
     {
@@ -11,7 +11,7 @@ export const appGuides: Guide[] = [
         title: 'How to fix a broken Lovable app before launch',
         seoTitle: 'How to Fix a Broken Lovable App Before Launch',
         description: 'Lovable app blank, losing data or working only in preview? A step-by-step way to find the failing layer and fix it without making it worse.',
-        updated: checked,
+        updated: written,
         intro: 'When an app breaks, the tempting move is to keep prompting until something changes. That often fixes one symptom and creates another. Work out which layer is failing first, then change one thing at a time.',
         sections: [
             {
@@ -98,7 +98,6 @@ console.log({ data, error });
             { label: 'Lovable: debug and improve your app', url: 'https://docs.lovable.dev/prompting/prompting-debugging' },
             { label: 'Supabase: row level security', url: 'https://supabase.com/docs/guides/database/postgres/row-level-security' },
         ],
-        sourcesChecked: checked,
         cta: { heading: 'Stuck on the same fault?', text: 'Tell us what it does and what it should do. Please don’t send passwords or keys.' },
         related: rescue,
     },
@@ -107,7 +106,7 @@ console.log({ data, error });
         title: 'Stripe payments not working in your AI-built app?',
         seoTitle: 'Stripe Payments Not Working in Your AI App?',
         description: 'Paid but no access, webhook errors, or fine in test and broken live: how to diagnose Stripe in a Lovable, Bolt or Cursor app, with code.',
-        updated: checked,
+        updated: written,
         intro: 'First decide which of three faults you have: checkout won’t open, the customer pays but your app doesn’t change, or it works in test mode and fails live. Each has different causes.',
         sections: [
             {
@@ -227,7 +226,6 @@ stripe trigger checkout.session.completed`,
             { label: 'Stripe CLI reference', url: 'https://docs.stripe.com/stripe-cli/use-cli' },
             { label: 'Supabase: handling Stripe webhooks', url: 'https://supabase.com/docs/guides/functions/examples/stripe-webhooks' },
         ],
-        sourcesChecked: checked,
         cta: { heading: 'Money taken but access not granted?', text: 'Describe where it stops. Send no keys, customer details or card data.' },
         related: rescue,
     },
@@ -236,7 +234,7 @@ stripe trigger checkout.session.completed`,
         title: 'AI-built app security: a practical pre-launch checklist',
         seoTitle: 'AI-Built App Security: Pre-Launch Checklist',
         description: 'Eight security tests you can run on a Lovable, Bolt or Cursor app before launch: exposed keys, access rules, APIs, payments and backups.',
-        updated: checked,
+        updated: written,
         intro: 'A checklist only helps if you can tell whether you pass. Each item here is a test with a result. Run them on an app you own, with test accounts and made-up data.',
         sections: [
             {
@@ -318,7 +316,6 @@ grep -rhoE "eyJ[A-Za-z0-9_-]+\\.eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+" dist .next/s
             { label: 'Supabase: row level security', url: 'https://supabase.com/docs/guides/database/postgres/row-level-security' },
             { label: 'Next.js: environment variables', url: 'https://nextjs.org/docs/pages/guides/environment-variables' },
         ],
-        sourcesChecked: checked,
         cta: { heading: 'Failed a test?', text: 'Tell us which one. Don’t send the key or the data you found.' },
         related: rescue,
     },
