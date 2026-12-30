@@ -115,7 +115,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                 <section id="packages" aria-labelledby="packages-title" className="scroll-mt-20 border-b border-neutral-200 bg-stone-50 px-4 py-20 md:py-24">
                     <div className="mx-auto max-w-6xl">
                         <h2 id="packages-title" className="text-2xl font-semibold tracking-tight md:text-3xl">Ways to start</h2>
-                        <p className="mt-4 max-w-2xl leading-relaxed text-neutral-600">Scope and price are agreed in writing before any work starts. Prices are in Australian dollars.</p>
+                        <p className="mt-4 max-w-2xl leading-relaxed text-neutral-600">Scope and price are agreed in writing before any work starts. Prices are in Australian dollars and include GST where it applies.</p>
                         <ul className="mt-10 grid gap-5 lg:grid-cols-3">
                             {s.packages.map((p) => (
                                 <li key={p.name} className="flex flex-col rounded-2xl border border-neutral-300 bg-white p-6">
