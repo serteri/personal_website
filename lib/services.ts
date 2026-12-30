@@ -39,6 +39,12 @@ export interface Service {
     relatedProducts?: RelatedProduct[];
     sections?: ServiceSection[];
     faqs?: { q: string; a: string }[];
+    // Used by the app rescue page only; every field is optional.
+    cta?: string; // primary button, scrolls to the enquiry form
+    delivery?: string; // where the service is delivered
+    technologies?: string[];
+    packages?: { name: string; price: string; summary: string; includes: string[]; limits: string }[];
+    productsNote?: string;
 }
 
 export const services: Service[] = [
@@ -270,32 +276,73 @@ export const services: Service[] = [
         slug: "ai-app-rescue",
         number: "04",
         title: "AI-App Rescue & Hardening",
-        scope: "1–2 WEEKS",
+        scope: "SCOPED AFTER REVIEW",
         description:
-            "Stuck with a half-built Lovable, Bolt, or Cursor prototype? We fix the architecture, security, and database to get it production-ready.",
+            "Stuck with an unfinished or unreliable AI-built app? We assess it, agree what to repair, fix it and hand it back with notes.",
         summary:
-            "We take a prototype built with Lovable, Bolt, or Cursor and make it safe to put real users on. Architecture, security, and database fixes in 1–2 weeks.",
+            "For web apps built with Lovable, Bolt, Cursor and similar tools that are unfinished, unreliable or risky to launch. We assess the code first, agree a scope in writing, then repair and verify it.",
+        cta: "Tell us about your app",
+        delivery: "Based in Brisbane. App support is delivered remotely, across Australia and internationally.",
+        technologies: ["React", "Next.js", "TypeScript", "Vercel", "PostgreSQL", "Neon", "Stripe", "API integrations"],
         whoFor: [
             "Founders whose AI-built prototype works in demos but not in production.",
             "Teams unsure whether their app's authentication, data access, or secrets are safe.",
-            "Anyone whose prototype slows down or breaks when real users arrive.",
+            "Owners of an app that is half finished, breaks when changed or has stalled.",
         ],
         included: [
             "Code and architecture review with a written findings list",
-            "Security fixes: authentication, access rules, secrets handling",
+            "Repairs to authentication, access rules and secrets handling",
             "Database schema clean-up and migrations",
-            "Move to a proper production deployment",
+            "Deployment to your own hosting",
             "Handover notes explaining how the app is structured",
         ],
         seo: {
             title: "AI App Rescue: Fix Lovable, Bolt & Cursor Apps",
-            description: "Brisbane studio that fixes AI-built prototypes: security, database and architecture work so a Lovable, Bolt or Cursor app is ready for real users.",
-            h1: "Fix your Lovable, Bolt or Cursor app before launch",
+            description: "Fix an unfinished or unreliable Lovable, Bolt or Cursor app. Assessment, scoped repair and handover from a Brisbane studio, delivered remotely.",
+            h1: "Fix what’s holding back your Lovable, Bolt or Cursor app",
         },
         benefits: ["Know what is risky before real users find it.", "Keep the work you have already done where it is sound.", "Get a written map of how the app is put together."],
-        local: { title: "Brisbane-based review", text: "Our Brisbane studio reviews the code, database and deployment, ranks the problems by risk and fixes the worst first." },
+        local: { title: "Brisbane-based, working remotely", text: "Our studio is in Albion, Brisbane. Code review and repair work is done remotely, so we can take on apps from anywhere in Australia or overseas, with calls arranged around your time zone." },
         related: ["mvp-saas-engineering"],
-        caseStudies: [],
+        caseStudies: ["logivisa", "flightagent", "provider-shield"],
+        packages: [
+            {
+                name: "Application Health Check",
+                price: "A$299",
+                summary: "A narrow first assessment with written findings, for one web app.",
+                includes: [
+                    "One application and one code repository",
+                    "Up to two hours of focused technical review",
+                    "Sign-in and access rules, secrets handling, data model, deployment and dependencies, plus the payment flow if there is one",
+                    "Written findings ranked by risk, with what to fix first and what can stay",
+                    "One 30-minute consultation to go through them",
+                ],
+                limits: "Larger assessments are quoted separately. No fixes, penetration test or compliance certification. We confirm your app fits this scope before you pay.",
+            },
+            {
+                name: "App Repair Sprint",
+                price: "From A$750",
+                summary: "A defined set of fixes, agreed in writing before work starts.",
+                includes: [
+                    "A written list of what will be fixed and how it will be checked",
+                    "Fixes made on a separate branch for you to review",
+                    "Verification against the agreed list",
+                    "Handover notes",
+                ],
+                limits: "The price depends on the agreed scope. Work outside the list is quoted separately.",
+            },
+            {
+                name: "Application Care",
+                price: "From A$399/month",
+                summary: "Ongoing maintenance for an app we have assessed.",
+                includes: [
+                    "Up to 3 hours of work a month",
+                    "Small fixes, dependency updates and a check of errors and deployments",
+                    "Email support on business days",
+                ],
+                limits: "Unused hours do not carry over. No 24/7 emergency support. New features and larger work are quoted separately.",
+            },
+        ],
         sections: [
             {
                 title: "Problems we are asked about",
@@ -321,28 +368,28 @@ export const services: Service[] = [
                     { title: "Backups", text: "You know how to restore the database, and you have tried it once." },
                 ],
             },
-            {
-                title: "Initial technical assessment",
-                intro: "A proposed first step before any rebuild. The fee and exact scope are agreed in writing before work starts.",
-                items: [
-                    { title: "What we look at", text: "Repository, data model, authentication and access rules, payment flow if there is one, secrets handling, dependencies and deployment." },
-                    { title: "What you get", text: "A written findings list ranked by risk, what to fix first, what can stay and an estimate for the fixes." },
-                    { title: "What it does not include", text: "Fixing the issues, a formal penetration test or a compliance certification." },
-                    { title: "What we need from you", text: "Read access to the code, a description of what the app should do and a test login. Please don't send live passwords or keys by email." },
-                ],
-            },
         ],
         faqs: [
             { q: "Is my Lovable, Bolt or Cursor app safe to launch?", a: "It depends on what was generated, not on the tool. Check secret keys, access rules between users, admin routes, payment webhooks and backups first." },
             { q: "Do you need to rebuild it from scratch?", a: "Not by default. The assessment is there to separate what is sound from what needs replacing." },
-            { q: "Which tools' projects do you take on?", a: "Projects started with Lovable, Bolt, Cursor and similar. What matters is access to the source code." },
+            { q: "Which projects do you take on?", a: "Web apps started with Lovable, Bolt, Cursor and similar tools, where we can read the source code. Supabase projects are assessed individually, and we'll say before quoting whether we can help. The same applies to anything else outside the technologies listed." },
+            { q: "How long will the repairs take?", a: "We can't say before seeing the code. After the assessment we agree the scope and an expected timeframe in writing." },
+            { q: "Can you guarantee my app will be secure?", a: "No. We fix and check the issues in the agreed scope and tell you what was not covered. No review can promise there is nothing left, and we don't issue compliance certificates." },
             { q: "Can you look at it if it is already live?", a: "Yes. Tell us it is live so risky issues are looked at first and nothing is changed on production without your approval." },
         ],
         process: [
-            { title: "Discovery & Design", text: "Review the code, database and deployment. Rank issues by risk." },
-            { title: "Build & Test", text: "Fix the highest-risk issues first, test, then restructure what blocks growth." },
-            { title: "Launch & Support", text: "Deploy the hardened version, hand over a clear map of the codebase, and stay on for support." },
+            { title: "Assessment", text: "We review the code, data model and deployment, and write down the problems ranked by risk. We need read access to the code and a test login, shared securely after you hire us, never through the form." },
+            { title: "Scoped repair", text: "We agree in writing what will be fixed and the price, then make those changes without touching your live app until you approve." },
+            { title: "Verification", text: "Each agreed fix is checked against how you expect the app to behave, and you review the result." },
+            { title: "Handover", text: "You get the code, notes on what changed, how the app is put together and what is still outstanding." },
+            { title: "Ongoing care (optional)", text: "Monthly maintenance within set limits, if you want us to stay on." },
         ],
+        relatedProducts: [
+            { name: "LogiVisa", url: "https://logivisa.com", image: "/projects/logivisa.png", benefit: "Occupation and visa research tools built with Next.js, TypeScript and PostgreSQL. Points are calculated by ordinary code rather than an AI model." },
+            { name: "FlightAgent", url: "https://flightagent.io", image: "/projects/flightagent.png", benefit: "Flight disruption alerts with scheduled checks and email. Eligibility rules are covered by automated tests, and test environments don't email real people." },
+            { name: "ProviderShield", url: "https://providershield.com.au", image: "/projects/providershield.png", benefit: "Document review software built with Next.js, TypeScript and Neon PostgreSQL, where AI suggests and a person decides." },
+        ],
+        productsNote: "These are products we built and run ourselves. They are not client rescue projects.",
     },
 ];
 

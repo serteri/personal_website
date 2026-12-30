@@ -38,7 +38,7 @@ export const caseStudies: (CaseStudy & { coverImage?: string })[] = [
             { title: "AI suggests, people decide", text: "AI-assisted findings are labelled and left for a person to confirm, and each finding shows its source evidence and why it was raised." },
             { title: "Works only from supplied records", text: "Note wording is improved using only the facts the provider's team entered, rather than letting the model add detail." },
             { title: "Australian-region processing for sensitive data", text: "The product's trust centre lists AI inference, document storage, database hosting and application compute in Australian regions." },
-            { title: "Try before an account", text: "The first document check needs no sign-up, so a provider can see a result before handing over contact details." },
+            { title: "A sample before an account", text: "The public page shows a review built from invented data, and documents are only accepted from signed-in users." },
         ],
         screenshots: [
             { src: "/projects/providershield.png", alt: "ProviderShield home page", caption: "Public home page" },
@@ -55,7 +55,7 @@ export const caseStudies: (CaseStudy & { coverImage?: string })[] = [
             "Document check for PDF and DOCX files, listing missing details and unclear sections, with a history of previous checks.",
             "Timesheet conflict check from CSV, PDF or DOCX that finds overlapping shifts and double bookings.",
             "Participant records and note version history.",
-            "A free document check that needs no sign-up. It makes suggestions; the provider's team reviews and decides.",
+            "A public sample review built from invented data, so a provider can see the kind of findings before signing up.",
             // TODO(serter): confirm the RAG-based assistant over NDIS rules is live on the site, then add it back here. It is not mentioned on the public homepage.
         ],
         stack: ["Next.js", "TypeScript", "Tailwind", "Prisma", "Neon PostgreSQL", "Vercel"],

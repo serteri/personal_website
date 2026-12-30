@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { AppWindow, Globe, PhoneCall } from 'lucide-react';
-import { eyebrow, focusOnLight, h2, textLink, wrap } from './ui';
+import { AppWindow, Globe, PhoneCall, Wrench } from 'lucide-react';
+import { eyebrow, focusOnDark, focusOnLight, h2, primaryButton, textLink, wrap } from './ui';
 
 const services = [
     {
@@ -35,7 +35,22 @@ export default function Services() {
             <div className={wrap}>
                 <p className={`${eyebrow} text-blue-700`}>Services</p>
                 <h2 className={`${h2} mt-2 text-navy`}>More enquiries, fewer missed calls, less admin</h2>
-                <ul className="mt-5 grid gap-4 md:grid-cols-3 md:gap-5">
+                <div className="mt-5 grid gap-5 rounded-2xl bg-navy p-5 text-white shadow-sm sm:p-6 md:grid-cols-[1.6fr_1fr] md:items-center">
+                    <div>
+                        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-cyan-200">
+                            <Wrench aria-hidden="true" className="h-6 w-6" />
+                        </span>
+                        <p className="mt-4 text-sm font-semibold text-cyan-200">Built an app with AI and got stuck?</p>
+                        <h3 className="mt-1 text-2xl font-bold tracking-tight">AI App Rescue</h3>
+                        <p className="mt-3 max-w-xl text-slate-200">We assess unfinished or unreliable AI-built web apps, agree what to fix, then repair and hand them back. Delivered remotely across Australia and internationally.</p>
+                    </div>
+                    <div className="md:justify-self-end">
+                        <Link href="/services/ai-app-rescue" className={`${primaryButton} ${focusOnDark} w-full md:w-auto`}>
+                            Get your app assessed <span aria-hidden="true" className="ml-1.5">→</span>
+                        </Link>
+                    </div>
+                </div>
+                <ul className="mt-4 grid gap-4 md:mt-5 md:grid-cols-3 md:gap-5">
                     {services.map(({ icon: Icon, ...s }) => (
                         <li key={s.href} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-lg sm:p-6">
                             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy text-cyan-200">
@@ -61,9 +76,6 @@ export default function Services() {
                     <span className="text-sm">Also:</span>
                     <Link href="/services/document-workflow-automation" className={`${textLink} ${focusOnLight} text-navy`}>
                         Document &amp; workflow automation
-                    </Link>
-                    <Link href="/services/ai-app-rescue" className={`${textLink} ${focusOnLight} text-navy`}>
-                        AI-app rescue &amp; hardening
                     </Link>
                 </p>
             </div>
