@@ -137,6 +137,7 @@ console.log({ data, error });
                 heading: 'A webhook handler for Next.js',
                 paragraphs: [
                     'When you create the Checkout Session, set client_reference_id to your user’s ID so the webhook knows who paid. In the handler, read the body as text. Parsing it as JSON first breaks signature verification.',
+                    'We tested this handler with locally signed sample events. We have not run it against a Stripe account, so try it in your own sandbox first.',
                 ],
                 code: {
                     label: 'app/api/stripe/webhook/route.ts',
@@ -203,7 +204,7 @@ verify_jwt = false`,
                 heading: 'Test it before real money',
                 paragraphs: ['With the Stripe CLI, forward test events to your machine. The CLI prints its own signing secret, which differs from the one for your dashboard endpoint.'],
                 code: {
-                    label: 'Two terminals',
+                    label: 'Two terminals, not run against a Stripe account',
                     text: `stripe listen --events checkout.session.completed \\
   --forward-to localhost:3000/api/stripe/webhook
 
