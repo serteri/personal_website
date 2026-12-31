@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { guides } from '@/lib/guides';
 import { pageMetadata } from '@/lib/seo';
 
-export const metadata = pageMetadata({ title: 'Guides for Brisbane Trades and Small Businesses', description: 'Practical guides on after-hours calls, emergency triage and AI receptionist costs for Brisbane trades and small businesses.', path: '/guides' });
+export const metadata = pageMetadata({ title: 'Guides for Small Businesses and App Founders', description: 'Practical guides on fixing AI-built apps, after-hours calls and AI receptionist costs, from a Brisbane studio.', path: '/guides' });
 
 export default function Page() {
     return (

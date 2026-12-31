@@ -5,6 +5,7 @@ import EditorialHeader from "@/components/EditorialHeader";
 import { notFound } from "next/navigation";
 import { getService, services } from "@/lib/services";
 import { getCaseStudy } from "@/lib/caseStudies";
+import { guides } from "@/lib/guides";
 import TrackServiceView from "@/components/TrackServiceView";
 import AppRescueForm from "@/components/AppRescueForm";
 import { SITE, jsonLd, pageMetadata } from "@/lib/seo";
@@ -294,7 +295,7 @@ export default async function ServicePage({ params }: { params: Params }) {
                 <div className="mx-auto max-w-6xl">
                     <h2 className="text-xl font-semibold tracking-tight">Related</h2>
                     <ul className="mt-4 flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-8">
-                        {[...related, ...examples].map((l) => (
+                        {[...related, ...examples, ...guides.filter((g) => g.related.href === `/services/${s.slug}`).map((g) => ({ href: `/guides/${g.slug}`, label: g.title }))].map((l) => (
                             <li key={l.href}>
                                 <Link href={l.href} className={`inline-flex min-h-[44px] items-center font-medium underline underline-offset-4 ${focus}`}>
                                     {l.label}

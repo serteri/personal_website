@@ -1,4 +1,6 @@
 // Practical guides. Every statement about Altiq's service must match what the plans do today.
+import { appGuides } from './appGuides';
+
 export interface Guide {
     slug: string;
     title: string; // <h1>
@@ -6,7 +8,8 @@ export interface Guide {
     description: string;
     updated: string; // ISO date
     intro: string;
-    sections: { heading: string; paragraphs?: string[]; list?: string[] }[];
+    sections: { heading: string; paragraphs?: string[]; list?: string[]; code?: { label: string; text: string } }[];
+    cta?: { heading: string; text: string }; // replaces the receptionist links under the article
     related: { href: string; label: string };
     sources?: { label: string; url: string }[];
     sourcesChecked?: string; // ISO date the source pages were read
@@ -162,6 +165,7 @@ export const guides: Guide[] = [
         sourcesChecked: '2026-12-29',
         related: { href: '/ai-receptionist', label: 'AI receptionist for Brisbane businesses' },
     },
+    ...appGuides,
 ];
 
 export const getGuide = (slug: string) => guides.find((g) => g.slug === slug);
