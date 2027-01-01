@@ -142,8 +142,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         let leadCaptured = false;
         const lead = parsed.success ? parsed.data.lead : null;
         if (lead && lead.issue && (lead.phone || lead.email)) {
-            leadCaptured = true;
-            await saveLead(widget, conversationId, lead, transcriptOf(messages, reply));
+            // Only true once the row is stored, so a database fault is not reported as a captured lead.
+            leadCaptured = await saveLead(widget, conversationId, lead, transcriptOf(messages, reply));
         }
 
         return NextResponse.json({
@@ -163,10 +163,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
 type Lead = NonNullable<z.infer<typeof replySchema>['lead']>;
 
-async function saveLead(widget: ChatWidget, conversationId: string, lead: Lead, transcript: string) {
+async function saveLead(widget: ChatWidget, conversationId: string, lead: Lead, transcript: string): Promise<boolean> {
     try {
         const existing = await prisma.widgetLead.findUnique({ where: { conversationId }, select: { id: true, widgetId: true } });
-        if (existing && existing.widgetId !== widget.id) return; // conversationId belongs to another widget
+        if (existing && existing.widgetId !== widget.id) return false; // conversationId belongs to another widget
         // Later turns enrich the same row; never overwrite known details with nulls
         const known = {
             ...(lead.callerName && { callerName: lead.callerName }),
@@ -180,7 +180,7 @@ async function saveLead(widget: ChatWidget, conversationId: string, lead: Lead, 
         };
         if (existing) {
             await prisma.widgetLead.update({ where: { id: existing.id }, data: known });
-            return;
+            return true;
         }
         const created = await prisma.widgetLead.create({ data: { widgetId: widget.id, conversationId, ...known } });
         // Notify once, when the lead is first captured
@@ -193,8 +193,10 @@ async function saveLead(widget: ChatWidget, conversationId: string, lead: Lead, 
                 })
             );
         }
+        return true;
     } catch (error) {
         console.error('Widget lead save failed:', error);
+        return false;
     }
 }
 
