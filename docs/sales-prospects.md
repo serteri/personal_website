@@ -9,7 +9,8 @@ Vercel builds do **not** run migrations, and `prisma/schema.prisma` already diff
 Apply the SQL by hand in the Neon SQL Editor.
 
 1. In Neon, create a branch of the production database (this is the backup).
-2. Run `prisma/checks/verify-schema.sql` and keep the output. `WidgetLead.preferredTime = false` confirms the
+2. Run `prisma/checks/count-rows.sql` before and after steps 3 and 4 (live traffic can add rows; none should disappear).
+   Then run `prisma/checks/verify-schema.sql` and keep the output. `WidgetLead.preferredTime = false` confirms the
    suspected cause of the `/admin/widgets` error. If it is `true`, the cause is something else: open the Vercel
    function log for `/admin/widgets` and find the Prisma error before going further.
 3. Run `prisma/migrations/20270101000000_widget_lead_repair/migration.sql` (safe to repeat), then reload `/admin/widgets`.

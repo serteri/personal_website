@@ -1,4 +1,6 @@
 -- Adds the Sales Prospects tables. Changes no existing table or row.
+-- One transaction: either every table is created or none is.
+BEGIN;
 -- CreateTable
 CREATE TABLE "Prospect" (
     "id" TEXT NOT NULL,
@@ -111,3 +113,4 @@ ALTER TABLE "Prospect" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ProspectEvent" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ResearchRun" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Suppression" ENABLE ROW LEVEL SECURITY;
+COMMIT;
