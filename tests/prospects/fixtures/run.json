@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "run": { "runId": "fixture-2027-01-01", "completedAt": "2027-01-01T06:00:00+10:00", "model": "fixture-model", "modelCostUsd": 0.42, "searchCostUsd": 0.1 },
+  "prospects": [
+    {
+      "companyName": "Example Air Conditioning (fixture)",
+      "website": "https://www.example-aircon.test/",
+      "industry": "HVAC",
+      "location": "Brisbane QLD",
+      "contact": { "role": "Office manager" },
+      "email": "info@example-aircon.test",
+      "researchedAt": "2027-01-01T05:00:00+10:00",
+      "discoverySource": "offline fixture",
+      "assessment": {
+        "category": "A",
+        "opportunityScore": 78,
+        "evidenceStrength": "moderate",
+        "buyingIntent": "low",
+        "bestFitService": "ai-receptionist",
+        "services": [
+          { "service": "conversion-websites", "fit": "possible" },
+          { "service": "mvp-saas-engineering", "fit": "none" },
+          { "service": "document-workflow-automation", "fit": "weak" },
+          { "service": "ai-app-rescue", "fit": "none" },
+          { "service": "ai-receptionist", "fit": "strong", "notes": "Phone-only contact." }
+        ],
+        "observations": [{ "text": "No online enquiry form.", "sourceUrl": "https://www.example-aircon.test/contact", "quote": "Call us to book." }],
+        "assumptions": ["After-hours calls are missed."],
+        "proposedSolution": "After-hours call capture.",
+        "nextAction": "Owner review"
+      },
+      "outreachEvidence": {
+        "emailSourceUrl": "https://www.example-aircon.test/contact",
+        "recipientRole": "Office",
+        "offerRelevance": "Handles bookings",
+        "restrictions": { "found": false }
+      },
+      "draft": {
+        "recipient": "info@example-aircon.test",
+        "subject": "After-hours calls",
+        "body": "Hi,\n\nFixture draft from Serter at Altiq Design (altiqdesign.com), Albion.\n\nReply 'no thanks' and I won't contact you again.",
+        "quality": { "passed": true },
+        "gmailStatus": "SAVED",
+        "gmailDraftId": "fixture-draft-1"
+      }
+    },
+    {
+      "companyName": "Example Studio (fixture)",
+      "website": "https://example-studio.test",
+      "researchedAt": "2027-01-01T05:10:00+10:00",
+      "assessment": { "category": "C" }
+    }
+  ]
+}

@@ -276,3 +276,93 @@ model WidgetLead {
 
   @@index([widgetId, createdAt])
 }
+
+// ---------- Sales Prospects (docs/sales-prospects.md) ----------
+// Research columns are written by the OpenClaw import. Owner columns (stage, eligibility, consent, DNC)
+// are written by the admin panel; the import only ever makes them stricter.
+
+model Prospect {
+  id           String  @id @default(uuid())
+  domain       String? @unique
+  nameKey      String
+  companyName  String
+  website      String?
+  industry     String?
+  location     String?
+  contactName  String?
+  contactRole  String?
+  email        String?
+  phone        String?
+  researchedAt    DateTime
+  discoverySource String?
+
+  category         String?
+  opportunityScore Int?
+  evidenceStrength String?
+  buyingIntent     String?
+  bestFitService   String?
+  proposedSolution String?
+  nextAction       String?
+  assessment       Json?
+  outreachEvidence Json?
+
+  draftRecipient String?
+  draftSubject   String?
+  draftBody      String?
+  draftQuality   Json?
+  gmailStatus    String    @default("NOT_CREATED")
+  gmailDraftId   String?
+  draftUpdatedAt DateTime?
+
+  stage               String    @default("RESEARCHED")
+  stageSetByOwner     Boolean   @default(false)
+  eligibility         String    @default("HOLD")
+  consentBasis        String?
+  reviewNotes         String?
+  reviewedAt          DateTime?
+  approvedFingerprint String?
+  doNotContact        Boolean   @default(false)
+  doNotContactAt      DateTime?
+
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  events    ProspectEvent[]
+
+  @@index([nameKey])
+  @@index([email])
+  @@index([stage])
+}
+
+model ProspectEvent {
+  id         String   @id @default(uuid())
+  prospectId String
+  prospect   Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  type       String
+  summary    String
+  data       Json?
+  runId      String?
+  createdAt  DateTime @default(now())
+
+  @@index([prospectId, createdAt])
+}
+
+model ResearchRun {
+  id            String   @id @default(uuid())
+  runId         String   @unique
+  payloadHash   String
+  model         String?
+  modelCostUsd  Float?
+  searchCostUsd Float?
+  completedAt   DateTime
+  result        Json
+  createdAt     DateTime @default(now())
+}
+
+// Do Not Contact keys ("domain:x", "email:y", "name:z"). Outlives any change to the prospect's details.
+model Suppression {
+  key        String   @id
+  prospectId String
+  createdAt  DateTime @default(now())
+
+  @@index([prospectId])
+}
